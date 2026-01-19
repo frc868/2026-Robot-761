@@ -21,7 +21,7 @@ jobs:
     - uses: actions/checkout@v4
     
     - name: Update Git settings to set directory as safe
-      run: git config --global --add safe.directory /__w/2026-Robot-868/2026-Robot-868
+      run: git config --global --add safe.directory /__w/2026-Robot-761/2026-Robot-761
     
     - name: Check out the submodule
       run: git submodule update --init
