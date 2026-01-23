@@ -15,7 +15,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 
-import com.techhounds.houndutil.houndlib.subsystems.BaseShooter;
+import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Acceleration;
@@ -31,7 +31,7 @@ import frc.robot.subsystems.Shooter.Constants.*;
 //Gets rid of yellow lines  
  //@SuppressWarnings("unused")
 
-public class Shooter extends SubsystemBase implements BaseShooter{
+public class Shooter extends SubsystemBase implements BaseFlywheel{
 
     public static final class Constants {
 
