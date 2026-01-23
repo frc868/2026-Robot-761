@@ -4,14 +4,12 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 import static edu.wpi.first.units.Units.Second;
 
-import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.controls.VelocityVoltage;
@@ -31,7 +29,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.Shooter.Constants.*;
 
 //Gets rid of yellow lines  
- @SuppressWarnings("unused")
+ //@SuppressWarnings("unused")
 
 public class Shooter extends SubsystemBase implements BaseShooter{
 
@@ -76,7 +74,6 @@ public class Shooter extends SubsystemBase implements BaseShooter{
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
 
-    private double goalVelocity;
 
     private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
     private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
@@ -151,7 +148,6 @@ public class Shooter extends SubsystemBase implements BaseShooter{
     @Override
     public Command spinAtVelocityCommand(Supplier<Double> goalVelocitySupplier) {
        return run(() -> {
-            goalVelocity = goalVelocitySupplier.get();
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         }).withName("shooter.spinAtVelocity");
     }                           
