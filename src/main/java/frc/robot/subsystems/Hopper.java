@@ -1,0 +1,74 @@
+package frc.robot.subsystems;
+
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+public class Hopper extends SubsystemBase {
+    public static final class Constants {
+        public static final class MOTOR {
+            /**
+             * CAN IDs identify devices on the CAN Bus. 
+             * This one is currently on -1 since I don't know the intended ID yet. 
+             */
+            public static final int CAN_ID = -1;
+            /**
+             * Current limit in amps. DON'T SET THIS ABOVE 40. 
+             * 15 is being used as a placeholder for now. 
+             */
+            public static final double CURRENT_LIMIT = 15;
+            /** Whether the motor should go clockwise (forward) or counterclockwise (reverse) */
+            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+        }
+        /** Static friction override voltage */
+        public static final double kS = 0.0; //Placeholder
+        /** Velocity maintenance voltage */
+        public static final double kV = 0.0; //Placeholder
+        /** Acceleration induction voltage */
+        public static final double kA = 0.0; //Placeholder
+        /** Motion intensity */
+        public static final double kP = 0.0; //Placeholder
+        /** Motion change dampening */
+        public static final double kD = 0.0; //Placeholder
+        /** Motion profile max acceleration */
+        public static final double MAX_ACCELERATION = 0.0; //Placeholder
+        /** Motion profile max change */
+        public static final double MAX_JERK = 0.0; //Placeholder
+        /** Motor to wheel(s) gear ratio */
+        public static final double GEAR_RATIO = 1.0; //Placeholder
+    }
+    /** Motor controller object */
+    private TalonFX motor = new TalonFX(MOTOR.CAN_ID);
+    /** Motor configuration object */
+    private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+    /**
+     * Motion magic controller
+     * For feedback, feedforward, and motion profiling
+    */
+    private MotionMagicVelocityVoltage mmRequest = new MotionMagicVelocityVoltage(0);
+    /**
+     * Hopper object constructor
+     * Call this in RobotContainer.java
+     */
+    public Hopper() {
+        motorConfig.MotorOutput
+            .withInverted(MOTOR.INVERTED)
+            .withNeutralMode(NeutralModeValue.Coast);
+        motorConfig.CurrentLimits
+            .withStatorCurrentLimit(MOTOR.CURRENT_LIMIT)
+            .withStatorCurrentLimitEnable(true); //Keep this on "true"
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        motorConfig.Slot0.kP = kP;
+        motorConfig.Slot0.kD = kD;
+        motorConfig.Slot0.kS = kS;
+        motorConfig.Slot0.kV = kV;
+        motorConfig.Slot0.kA = kA;
+        motorConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
+        motorConfig.MotionMagic.MotionMagicJerk = MAX_JERK;
+        motor.getConfigurator().apply(motorConfig);
+        System.out.println("Hopper initialized");
+    }
+}
