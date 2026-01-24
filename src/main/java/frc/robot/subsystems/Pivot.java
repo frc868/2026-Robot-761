@@ -11,14 +11,15 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.PositionTracker;
-import com.techhounds.houndutil.houndlib.subsystems.BaseSingleJointedArm;
+import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.Constants;
 
-public class Pivot extends SubsystemBase implements BaseSingleJointedArm<frc.robot.subsystems.Pivot.Constants.Position> {
+public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsystems.Pivot.Constants.Position> {
 
     public static final class Constants {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
