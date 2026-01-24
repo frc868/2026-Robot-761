@@ -14,25 +14,30 @@ import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.Pivot.Constants.Position;
 
 public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsystems.Pivot.Constants.Position> {
 
     public static final class Constants {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
 
-        public static final double CURRENT_LIMIT = 0;
+        /**Current limit for pivot */
+        public static final double CURRENT_LIMIT = 0; // TODO find good value
 
-        public static final double POSITION_TOLERANCE = 0.0;
+        /**Acceptable range for goal position (used for atGoal command) */
+        public static final double GOAL_POSITION_RANGE = 0.0; // TODO find good value
 
+        /**CAN_ID for pivot motor */
         public static final int CAN_ID = 1;
 
+        /**Enum for pivot positions */
         public static enum Position {
-        L1(0.0),
-        L2(0.0); // TODO
+        L1(0.0), // TODO find good value
+        L2(0.0), // TODO find good value
+        HARD_STOP(0.0); // TODO find good value
         public final double position;
 
             private Position(final double position) {
@@ -54,19 +59,22 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
      public static final class MM {
             /** Proportional term constant which drives error to zero proportionally. */
             public static final double kP = 0; // TODO find good value
-            /** Voltage required to overcome motor's static friction. */
+            /**
+             * Integral term constant which overcomes steady-state error. Should be used
+             * with caution due to integral windup.
+             */
             public static final double kI = 0; // TODO find good value
-            /** Voltage required to maintain constant velocity on motor. */
+            /** Derivative term constant which dampens rate of error correction. */
             public static final double kD = 0; // TODO find good value
         }
 
     public static final class MOTIONMAGIC {
             /** Target cruise velocity along course of motion. */
-            public static final double CRUISE_VELOCITY = 0; // TODO
+            public static final double CRUISE_VELOCITY = 0; // TODO find good value
             /** Target acceleration of beginning and end of course of motion. */
-            public static final double ACCELERATION = 0; // TODO
+            public static final double ACCELERATION = 0; // TODO find good value
             /** Target jerk along course of motion. */
-            public static final double JERK = 0; // TODO
+            public static final double JERK = 0; // TODO find good value
         }
     }
 
@@ -78,14 +86,14 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
      */
     private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Constants.Position.L1.position);
     /** Request object for setting elevator motors' voltage directly. */
-    private final VoltageOut voltageRequest = new VoltageOut(0);
+    private final VoltageOut voltageRequest = new VoltageOut(0); // TODO find good value
     /** Request object for stopping the motor. */
     private final NeutralOut stopRequest = new NeutralOut();
 
-    private PositionTracker positionTracker;
-
+    /** Tracks whether the pivot has been initialized (for example, if position has been reset). */
     private boolean initialized = false;
 
+    /** Method for applying configs to pivot motor  */
     public Pivot(PositionTracker positionTracker) {
         motorConfigs.MotorOutput.Inverted = Constants.INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = Constants.CURRENT_LIMIT;
@@ -107,6 +115,7 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
         motor.setNeutralMode(NeutralModeValue.Brake);
     }
 
+    /** Safety check for running commands */
     public ControlRequest outputRequestWithSafeties(ControlRequest controlRequest) {
         if (!initialized) {
             return stopRequest;
@@ -114,13 +123,13 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
         return controlRequest;
     }
 
+    /** Calculates if the pivot is at its goal position. */
     public boolean atGoal() {
-        return Math.abs(getPosition() - motionMagicVoltageRequest.Position) < Constants.POSITION_TOLERANCE;
+        return Math.abs(getPosition() - motionMagicVoltageRequest.Position) < Constants.GOAL_POSITION_RANGE;
     }
 
     @Override
     public double getPosition() {        
-        // TODO Auto-generated method stub
         return motor.getPosition().getValueAsDouble();
     }
 
@@ -142,27 +151,36 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
     }
 
     @Override
-    public Command movePositionDeltaCommand(Supplier delta) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'movePositionDeltaCommand'");
+    public Command movePositionDeltaCommand(Supplier<Double> delta) {
+        return moveToArbitraryPositionCommand(() -> getPosition() + delta.get())
+                .withName("Pivot.movePositionDeltaCommand");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'holdCurrentPositionCommand'");
+        return runOnce(() -> {
+            double currentPosition = getPosition();
+
+            if (currentPosition >= Position.HARD_STOP.position) {
+                motor.setControl(stopRequest);
+            } else {
+                motor.setControl(outputRequestWithSafeties(
+                        motionMagicVoltageRequest.withPosition(currentPosition).withEnableFOC(true)));
+            }
+        }).withName("pivot.holdCurrentPositionCommand");
     }
 
     @Override
     public Command resetPositionCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'resetPositionCommand'");
+        return runOnce(() -> {
+            resetPosition();
+            initialized = true;
+        }).withName("Pivot.resetPositionCommand");
     }
 
     @Override
-    public Command setOverridenSpeedCommand(Supplier speed) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setOverridenSpeedCommand'");
+    public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
+        return runEnd(() -> setVoltage(0.0 * speed.get()), () -> setVoltage(0)).withName("Pivot.setOveriddenSpeedCommand");
     }
 
     @Override
