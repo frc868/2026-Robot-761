@@ -11,20 +11,33 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import frc.robot.subsystems.Climber.Constants;
+import edu.wpi.first.wpilibj2.command.Commands;
 
-public class Climber extends SubsystemBase implements BaseLinearMechanism{
+public class Climber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
     private final NeutralOut stopRequest = new NeutralOut();
+    private double goalPosition = 0;
+
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+    }
+
     public static final class Constants{
 
         public static final class SUBSYSTEM_CONSTANTS{
+
+            public static final double ACCELERATION = 0.0;
+            public static final double VELOCITY = 0.0;
+            public static final double JERK = 0.0;
 
             public static final double CURRENT_LIMIT = 0.0;
             public static final double KS = 0.0;
@@ -36,6 +49,19 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
             public static final double KD = 0.0;
            //plz help
 
+            public static enum CLIMBER_POSITION{
+
+                ORIGIN(0.0);
+
+
+                public final double value;
+
+                private CLIMBER_POSITION(double v){
+                    this.value = v;
+                }
+
+
+        }
 
         }
 
@@ -120,6 +146,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
     @Override
     public void resetPosition() {
         leftMotor.setPosition(0);
+        rightMotor.setPosition(0);
     }
 
     @Override
@@ -131,8 +158,12 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'moveToCurrentGoalCommand'");
+        
+        return run(() -> {
+
+                leftMotor.setControl(positionRequest.withPosition(goalPosition));
+        }).withName("elevator.moveToCurrentGoal");
+        
     }
 
     @Override
@@ -142,15 +173,16 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
     }
 
     @Override
-    public Command moveToArbitraryPositionCommand(Supplier goalPositionSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'moveToArbitraryPositionCommand'");
+    public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
+        return Commands.sequence(
+                runOnce(() -> goalPosition = goalPositionSupplier.get()),
+                moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
     }
 
     @Override
-    public Command movePositionDeltaCommand(Supplier delta) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'movePositionDeltaCommand'");
+    public Command movePositionDeltaCommand(Supplier<Double> delta) {
+        return moveToArbitraryPositionCommand(() -> goalPosition += delta.get())
+                .withName("elevator.movePositionDelta");
     }
 
     @Override
