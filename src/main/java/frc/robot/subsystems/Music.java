@@ -37,7 +37,7 @@ public class Music extends SubsystemBase{
         orchestra.addInstrument(motor);
     }
 
-        /**
+    /**
      *Changes the selected song incrementing the list by x
     * @param increment number to increment should be -1 or 1
     * @return the command
@@ -52,21 +52,22 @@ public class Music extends SubsystemBase{
         });
     }
 
-public Command playCommand() {
-    return runOnce(() -> {
-        System.out.println("Playing " + songList.get(number));
-        orchestra.play();
-    });
-}
+    public Command playCommand() {
+        return runOnce(() -> {
+            System.out.println("Playing " + songList.get(number));
+            orchestra.play();
+        });
+    }
 
-//Below command are redundant but nice to have
-public Command stopCommand() {
-    System.out.println("stopping");
-    return runOnce(() -> orchestra.stop());
-}
-public Command pauseCommand() {
-    System.out.println("paused");
-    return runOnce(() -> orchestra.pause());
-}
+    //Below command are redundant but nice to have
+    public Command stopCommand() {
+        System.out.println("stopping");
+        return runOnce(() -> orchestra.stop());
+    }
+    
+    public Command pauseCommand() {
+        System.out.println("paused");
+        return runOnce(() -> orchestra.pause());
+    }
 
 }
