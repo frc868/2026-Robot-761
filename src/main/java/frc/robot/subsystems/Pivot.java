@@ -17,9 +17,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import static frc.robot.subsystems.Pivot.Constants.*;
 import frc.robot.subsystems.Pivot.Constants.Position;
 
-public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsystems.Pivot.Constants.Position> {
+public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
@@ -98,17 +99,17 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
         motorConfigs.MotorOutput.Inverted = Constants.INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = Constants.CURRENT_LIMIT;
 
-        motorConfigs.Slot0.kS = frc.robot.subsystems.Pivot.Constants.FEEDFORWARD.kS;
-        motorConfigs.Slot0.kG = frc.robot.subsystems.Pivot.Constants.FEEDFORWARD.kG;
-        motorConfigs.Slot0.kV = frc.robot.subsystems.Pivot.Constants.FEEDFORWARD.kV;
-        motorConfigs.Slot0.kA = frc.robot.subsystems.Pivot.Constants.FEEDFORWARD.kA;
-        motorConfigs.Slot0.kP = frc.robot.subsystems.Pivot.Constants.MM.kP;
-        motorConfigs.Slot0.kI = frc.robot.subsystems.Pivot.Constants.MM.kI;
-        motorConfigs.Slot0.kD = frc.robot.subsystems.Pivot.Constants.MM.kD;
+        motorConfigs.Slot0.kS = FEEDFORWARD.kS;
+        motorConfigs.Slot0.kG = FEEDFORWARD.kG;
+        motorConfigs.Slot0.kV = FEEDFORWARD.kV;
+        motorConfigs.Slot0.kA = FEEDFORWARD.kA;
+        motorConfigs.Slot0.kP = MM.kP;
+        motorConfigs.Slot0.kI = MM.kI;
+        motorConfigs.Slot0.kD = MM.kD;
 
-        motorConfigs.MotionMagic.MotionMagicCruiseVelocity = frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC.CRUISE_VELOCITY;
-        motorConfigs.MotionMagic.MotionMagicAcceleration = frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC.ACCELERATION;
-        motorConfigs.MotionMagic.MotionMagicJerk = frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC.JERK;
+        motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
+        motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
+        motorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
 
         motor.getConfigurator().apply(motorConfigs);
 
@@ -135,7 +136,7 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
 
     @Override
     public void resetPosition() {
-        motor.setPosition(frc.robot.subsystems.Pivot.Constants.Position.L1.position);
+        motor.setPosition(Position.L1.position);
     }
 
     @Override
@@ -193,7 +194,7 @@ public class Pivot extends SubsystemBase implements BasePivot<frc.robot.subsyste
     }
 
     @Override
-    public Command moveToPositionCommand(Supplier<frc.robot.subsystems.Pivot.Constants.Position> goalPositionSupplier) {
+    public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
         return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().position)
                 .withName("Pivot.moveToPositionCommand");
     }
