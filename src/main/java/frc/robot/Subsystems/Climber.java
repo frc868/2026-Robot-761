@@ -3,15 +3,18 @@ package frc.robot.subsystems;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.units.measure.Angle;
+import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -22,6 +25,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
     private final NeutralOut stopRequest = new NeutralOut();
+    
     public static final class Constants{
 
         public static final class SUBSYSTEM_CONSTANTS{
@@ -34,7 +38,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
             public static final double KP = 0.0;
             public static final double KI = 0.0;
             public static final double KD = 0.0;
-           //plz help
+            public static final double MAX_VELOCITY  = 0.0;
+            public static final double MAX_ACCELERATION = 0.0;
+          
 
 
         }
@@ -44,8 +50,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
 
             public static final int CAN_ID = 1;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-            public static final double MAX_VELOCITY_ROTATIONS_PER_SECOND  = 0.0;
-            public static final double MAX_ACCELERATION_ROTATIONS_PER_SECOND_SQUARED = 0.0;
+            public static final StatusSignal<Angle> positionSignal;
             
         }
         
@@ -53,8 +58,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
 
             public static final int CAN_ID = 2;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-            public static final double MAX_VELOCITY_ROTATIONS_PER_SECOND  = 0.0;
-            public static final double MAX_ACCELERATION_ROTATIONS_PER_SECOND_SQUARED = 0.0;
+            public static final StatusSignal<Angle> positionSignal;
+        
             
         }
 
@@ -103,11 +108,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
         //PLZ HAVE JONNY LOOK AT ABOVE TO SEE WHAT WE SHOULD USE INSTED OF ELAVETER STATIC
 
-        leftConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.LEFT_MOTOR.MAX_VELOCITY_ROTATIONS_PER_SECOND;
-        leftConfig.MotionMagic.MotionMagicAcceleration = Constants.LEFT_MOTOR.MAX_ACCELERATION_ROTATIONS_PER_SECOND_SQUARED;
+        leftConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
+        leftConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
 
-        rightConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.RIGHT_MOTOR.MAX_VELOCITY_ROTATIONS_PER_SECOND;
-        rightConfig.MotionMagic.MotionMagicAcceleration = Constants.RIGHT_MOTOR.MAX_ACCELERATION_ROTATIONS_PER_SECOND_SQUARED;
+        rightConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
+        rightConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
     }
 
 
@@ -155,26 +160,31 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism{
 
     @Override
     public Command holdCurrentPositionCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'holdCurrentPositionCommand'");
+        return runOnce(() -> goalPostion = Constants.LEFT_MOTOR.positionSignal.getValueAsDouble()/2+0.5*Constants.RIGHT_MOTOR.positionSignal.getValueAsDouble()).andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
     }
 
     @Override
     public Command resetPositionCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'resetPositionCommand'");
+        return runOnce(this::resetPosition).withName("elevator.resetPosition");
     }
 
-    @Override
-    public Command setOverridenSpeedCommand(Supplier speed) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setOverridenSpeedCommand'");
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
     }
 
     @Override
     public Command coastMotorsCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'coastMotorsCommand'");
+        return runOnce(() -> setVoltage(0))
+            .andThen(() -> {
+                leftMotor.setNeutralMode(NeutralModeValue.Coast);
+                rightMotor.setNeutralMode(NeutralModeValue.Coast);
+            })
+            .finallyDo((d) -> {
+                leftMotor.setNeutralMode(NeutralModeValue.Brake);
+                rightMotor.setNeutralMode(NeutralModeValue.Brake);
+                goalPosition = getPosition();
+            }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
+            .withName("elevator.coastMotorsCommand");
     }
 
 }
