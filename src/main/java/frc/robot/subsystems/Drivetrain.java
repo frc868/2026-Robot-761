@@ -14,21 +14,32 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
+import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive.DriveMode;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
+import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 
+import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
+
+
+import frc.robot.subsystems.Drivetrain.Constants.BackLeft;
+import frc.robot.subsystems.Drivetrain.Constants.BackRight;
 import frc.robot.subsystems.Drivetrain.Constants.FrontLeft;
+import frc.robot.subsystems.Drivetrain.Constants.FrontRight;
 
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
@@ -111,7 +122,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive{
         
         
     }
-
+        private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
+        private final DriveMode driveMode = DriveMode.FIELD_ORIENTED;
+        private final SwerveDrivePoseEstimator poseEsitimator;
+        private final SwerveDrivePoseEstimator precisePoseEstimator;
+        private final SwerveDriveKinematics kinematics;
 
         private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(
             FrontLeft.DRIVE_ID,
@@ -153,8 +168,23 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive{
             ENCODER_INVERTED, 
             BackRight.ENCODER_OFFSET, 
             SWERVE_CONSTANTS);
-        
-        
+            
+        private final KrakenSwerveDrive swerveDrive = new KrakenSwerveDrive(
+            frontLeft, 
+            frontRight, 
+            backLeft, 
+            backRight,
+            pigeon,
+            driveMode,
+            null, 
+            null, 
+            null, 
+            null, 
+            null, 
+            0
+
+        );
+
 
 
 
