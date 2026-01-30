@@ -13,12 +13,19 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import static frc.robot.subsystems.Pivot.Constants.*;
+
+import frc.robot.subsystems.Pivot.Constants.FEEDFORWARD;
+import frc.robot.subsystems.Pivot.Constants.MM;
+import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
 import frc.robot.subsystems.Pivot.Constants.Position;
+import edu.wpi.first.units.Units;
 
 public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
@@ -79,13 +86,13 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         }
     }
 
-    private final TalonFX motor = new TalonFX(Constants.CAN_ID);
+    private final TalonFX motor = new TalonFX(CAN_ID);
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 
      /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Constants.Position.L1.position);
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.L1.position);
     /** Request object for setting elevator motors' voltage directly. */
     private final VoltageOut voltageRequest = new VoltageOut(0); // TODO find good value
     /** Request object for stopping the motor. */
@@ -96,8 +103,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     /** Method for applying configs to pivot motor  */
     public Pivot(PositionTracker positionTracker) {
-        motorConfigs.MotorOutput.Inverted = Constants.INVERTED_VALUE;
-        motorConfigs.CurrentLimits.SupplyCurrentLimit = Constants.CURRENT_LIMIT;
+        motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
+        motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
 
         motorConfigs.Slot0.kS = FEEDFORWARD.kS;
         motorConfigs.Slot0.kG = FEEDFORWARD.kG;
@@ -126,7 +133,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     /** Calculates if the pivot is at its goal position. */
     public boolean atGoal() {
-        return Math.abs(getPosition() - motionMagicVoltageRequest.Position) < Constants.GOAL_POSITION_RANGE;
+        return Math.abs(getPosition() - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
     }
 
     @Override
@@ -140,11 +147,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
-    public void setVoltage(double voltage) {
-        motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage)));
-    }
-
-    @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> motor.setControl(outputRequestWithSafeties(
                 motionMagicVoltageRequest.withPosition(motionMagicVoltageRequest.Position).withEnableFOC(true))))
@@ -152,8 +154,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
-    public Command movePositionDeltaCommand(Supplier<Double> delta) {
-        return moveToArbitraryPositionCommand(() -> getPosition() + delta.get())
+    public Command movePositionDeltaCommand(Supplier<Angle> delta) {
+        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(getPosition() + delta.get().in(Units.Rotations)))
                 .withName("Pivot.movePositionDeltaCommand");
     }
 
@@ -181,7 +183,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(0.0 * speed.get()), () -> setVoltage(0)).withName("Pivot.setOveriddenSpeedCommand");
+        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0))).withName("Pivot.setOveriddenSpeedCommand");
     }
 
     @Override
@@ -195,16 +197,21 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().position)
+        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(goalPositionSupplier.get().position))
                 .withName("Pivot.moveToPositionCommand");
     }
 
     @Override
-    public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
+    public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return Commands.sequence(
                 runOnce(() -> motor
                         .setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                                .withPosition(goalPositionSupplier.get()).withEnableFOC(true)))),
+                                .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
                 moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
+    }
+
+    @Override
+    public void setVoltage(Voltage voltage) {
+        motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
     }
 }
