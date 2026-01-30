@@ -30,16 +30,32 @@ import edu.wpi.first.units.Units;
 public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
-        public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+        public static final class ARM {
+            /**Acceptable range for goal position (used for atGoal command) */
+            public static final double GOAL_POSITION_RANGE = 0.0; // TODO find good value
+        }
 
-        /**Current limit for pivot */
-        public static final double CURRENT_LIMIT = 0; // TODO find good value
+        public static final class LEFT_MOTOR {
+            /**Inversion for pivot motor */
+            public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
 
-        /**Acceptable range for goal position (used for atGoal command) */
-        public static final double GOAL_POSITION_RANGE = 0.0; // TODO find good value
+            /**CAN_ID for pivot motor */
+            public static final int CAN_ID = 1;
 
-        /**CAN_ID for pivot motor */
-        public static final int CAN_ID = 1;
+            /**Current limit for pivot */
+            public static final double CURRENT_LIMIT = 0; // TODO find good value
+        }
+
+        public static final class RIGHT_MOTOR {
+            /**Inversion for pivot motor */
+            public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
+
+            /**CAN_ID for pivot motor */
+            public static final int CAN_ID = 2;
+
+            /**Current limit for pivot */
+            public static final double CURRENT_LIMIT = 0; // TODO find good value
+        }
 
         /**Enum for pivot positions */
         public static enum Position {
@@ -86,8 +102,14 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         }
     }
 
-    private final TalonFX motor = new TalonFX(CAN_ID);
-    private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
+    /** Object for left pivot motor */
+    private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+
+    /** Object for right pivot motor */
+    private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
+
+    private final TalonFXConfiguration leftMotorConfigs = new TalonFXConfiguration();
+    private final TalonFXConfiguration rightMotorConfigs = new TalonFXConfiguration();
 
      /**
      * Request object for motor voltage according to Motion Magic motion profile.
@@ -103,24 +125,41 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     /** Method for applying configs to pivot motor  */
     public Arm(PositionTracker positionTracker) {
-        motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
-        motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
+        leftMotorConfigs.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
+        rightMotorConfigs.MotorOutput.Inverted = RIGHT_MOTOR.INVERTED_VALUE;
+        
+        leftMotorConfigs.CurrentLimits.SupplyCurrentLimit = LEFT_MOTOR.CURRENT_LIMIT;
+        rightMotorConfigs.CurrentLimits.SupplyCurrentLimit = RIGHT_MOTOR.CURRENT_LIMIT;
 
-        motorConfigs.Slot0.kS = FEEDFORWARD.kS;
-        motorConfigs.Slot0.kG = FEEDFORWARD.kG;
-        motorConfigs.Slot0.kV = FEEDFORWARD.kV;
-        motorConfigs.Slot0.kA = FEEDFORWARD.kA;
-        motorConfigs.Slot0.kP = MM.kP;
-        motorConfigs.Slot0.kI = MM.kI;
-        motorConfigs.Slot0.kD = MM.kD;
+        leftMotorConfigs.Slot0.kS = FEEDFORWARD.kS;
+        leftMotorConfigs.Slot0.kG = FEEDFORWARD.kG;
+        leftMotorConfigs.Slot0.kV = FEEDFORWARD.kV;
+        leftMotorConfigs.Slot0.kA = FEEDFORWARD.kA;
+        leftMotorConfigs.Slot0.kP = MM.kP;
+        leftMotorConfigs.Slot0.kI = MM.kI;
+        leftMotorConfigs.Slot0.kD = MM.kD;
 
-        motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
-        motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
-        motorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
+        rightMotorConfigs.Slot0.kS = FEEDFORWARD.kS;
+        rightMotorConfigs.Slot0.kG = FEEDFORWARD.kG;
+        rightMotorConfigs.Slot0.kV = FEEDFORWARD.kV;
+        rightMotorConfigs.Slot0.kA = FEEDFORWARD.kA;
+        rightMotorConfigs.Slot0.kP = MM.kP;
+        rightMotorConfigs.Slot0.kI = MM.kI;
+        rightMotorConfigs.Slot0.kD = MM.kD;
+        
+        leftMotorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
+        leftMotorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
+        leftMotorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
+        
+        rightMotorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
+        rightMotorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
+        rightMotorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
 
-        motor.getConfigurator().apply(motorConfigs);
+        leftMotor.getConfigurator().apply(leftMotorConfigs);
+        rightMotor.getConfigurator().apply(rightMotorConfigs);
 
-        motor.setNeutralMode(NeutralModeValue.Brake);
+        leftMotor.setNeutralMode(NeutralModeValue.Brake);
+        rightMotor.setNeutralMode(NeutralModeValue.Brake);
     }
 
     /** Safety check for running commands */
@@ -133,30 +172,33 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     /** Calculates if the pivot is at its goal position. */
     public boolean atGoal() {
-        return Math.abs(getPosition().in(Units.Rotations) - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
+        return Math.abs(getPosition().in(Units.Rotations) - motionMagicVoltageRequest.Position) < ARM.GOAL_POSITION_RANGE;
     }
 
     @Override
     public Angle getPosition() {        
-        return Units.Rotations.of(motor.getPosition().getValueAsDouble());
+        Units.Rotations.of(leftMotor.getPosition().getValueAsDouble());
+        Units.Rotations.of(rightMotor.getPosition().getValueAsDouble());
+        return Units.Rotations.of((leftMotor.getPosition().getValueAsDouble() + rightMotor.getPosition().getValueAsDouble()) / 2.0);
     }
 
     @Override
     public void resetPosition() {
-        motor.setPosition(Position.L1.position);
+        leftMotor.setPosition(Position.L1.position);
+        rightMotor.setPosition(Position.L1.position);
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return run(() -> motor.setControl(outputRequestWithSafeties(
+        return run(() -> leftMotor.setControl(outputRequestWithSafeties(
                 motionMagicVoltageRequest.withPosition(motionMagicVoltageRequest.Position).withEnableFOC(true))))
-                .until(this::atGoal).withName("Pivot.moveToCurrentGoalCommand");
+                .until(this::atGoal).withName("Arm.moveToCurrentGoalCommand");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
         return moveToArbitraryPositionCommand(() -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
-                .withName("Pivot.movePositionDeltaCommand");
+                .withName("Arm.movePositionDeltaCommand");
     }
 
     @Override
@@ -165,12 +207,15 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             Angle currentPosition = getPosition();
 
             if (currentPosition.in(Units.Rotations) >= Position.HARD_STOP.position) {
-                motor.setControl(stopRequest);
+                leftMotor.setControl(stopRequest);
+                rightMotor.setControl(stopRequest);
             } else {
-                motor.setControl(outputRequestWithSafeties(
+                leftMotor.setControl(outputRequestWithSafeties(
+                        motionMagicVoltageRequest.withPosition(currentPosition).withEnableFOC(true)));
+                rightMotor.setControl(outputRequestWithSafeties(
                         motionMagicVoltageRequest.withPosition(currentPosition).withEnableFOC(true)));
             }
-        }).withName("pivot.holdCurrentPositionCommand");
+        }).withName("Arm.holdCurrentPositionCommand");
     }
 
     @Override
@@ -178,40 +223,49 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         return runOnce(() -> {
             resetPosition();
             initialized = true;
-        }).withName("Pivot.resetPositionCommand");
+        }).withName("Arm.resetPositionCommand");
     }
 
     @Override
     public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0))).withName("Pivot.setOveriddenSpeedCommand");
+        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0))).withName("Arm.setOverriddenSpeedCommand");
+    }
+
+    public void stopMotor() {
+        leftMotor.setControl(stopRequest);
+        rightMotor.setControl(stopRequest);
     }
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(motor::stopMotor).andThen(()-> {
-            motor.setNeutralMode(NeutralModeValue.Coast);
+        return runOnce(this::stopMotor).andThen(()-> {
+            leftMotor.setNeutralMode(NeutralModeValue.Coast);
+            rightMotor.setNeutralMode(NeutralModeValue.Coast);
         }).finallyDo(()->{
-            motor.setNeutralMode(NeutralModeValue.Brake);
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("Pivot.coastMotorsCommand");
+            leftMotor.setNeutralMode(NeutralModeValue.Brake);
+            rightMotor.setNeutralMode(NeutralModeValue.Brake);
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("Arm.coastMotorsCommand");
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
         return moveToArbitraryPositionCommand(() -> Units.Rotations.of(goalPositionSupplier.get().position))
-                .withName("Pivot.moveToPositionCommand");
+                .withName("Arm.moveToPositionCommand");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return Commands.sequence(
-                runOnce(() -> motor
-                        .setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                                .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
-                moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
+        return Commands.parallel(
+                runOnce(() -> leftMotor.setControl(outputRequestWithSafeties(motionMagicVoltageRequest
+                        .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
+                runOnce(() -> rightMotor.setControl(outputRequestWithSafeties(motionMagicVoltageRequest
+                        .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
+                moveToCurrentGoalCommand()).withName("Arm.moveToArbitraryPositionCommand");
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
-        motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
+        leftMotor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
+        rightMotor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
     }
 }
