@@ -31,11 +31,11 @@ import frc.robot.subsystems.Shooter.Constants.*;
 //Gets rid of yellow lines  
  //@SuppressWarnings("unused")
 
-public class Shooter extends SubsystemBase implements BaseFlywheel{
+public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     public static final class Constants {
 
-            public static final double CURRENT_LIMIT = 40.0;
+        public static final double CURRENT_LIMIT = 40.0;
 
         public static final class LEFT_MOTOR {
             public static final int CAN_ID = 1;
@@ -64,6 +64,19 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
         public static final class MOTOR_CONFIG {
             private static final double WHEEL_CIRCUMFERENCE = 0.0; //Meters
             private static final double GEAR_RATIO = 1.0;
+        }
+
+        public static enum Position {
+            LOW(7.0),
+            MEDIUM(9.0),
+            HIGH(12.0),
+            REVERSE(-5.0);
+
+            public final double value;
+
+            private Position(double value) {
+                this.value = value;
+            }
         }
     }
 
@@ -134,30 +147,32 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
 
     }
 
+    
     @Override
-    public double getVelocity() {
-        return leftVelocitySignal.getValue().in(RotationsPerSecond);
-    }
+    public void setVoltage(Voltage voltage) {
+        double volts = MathUtil.clamp(voltage.in(Volts), -12.0, 12.0);
+        rightMotor.setControl(voltageRequest.withOutput(volts));
+}
 
     @Override
-    public void setVoltage(double voltage) {
-        leftMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage, -12.0, 12.0)));
-
-    }
-
-    @Override
-    public Command spinAtVelocityCommand(Supplier<Double> goalVelocitySupplier) {
+    public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
        return run(() -> {
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         }).withName("shooter.spinAtVelocity");
     }                           
     
+    // @Override
+    //        public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+    //            return runEnd(() -> setVoltage((12.0 * speed.get())), () -> setVoltage(0
+    //            )).withName("shooter.setOverriddenSpeed");
+    //     }
     @Override
-       public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-           return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0
-           )).withName("shooter.setOverriddenSpeed");
-    }
-
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+            () -> setVoltage(Volts.of(12.0 * speed.get())),
+            () -> setVoltage(Volts.of(0.0))
+        ).withName("shooter.setOverriddenSpeed");
+}
     @Override
     public Command coastMotorsCommand() {
         // TODO Auto-generated method stub
@@ -178,7 +193,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
             (state) -> SignalLogger.writeString("state", state.toString())
         ),
         new SysIdRoutine.Mechanism(
-            voltage -> setVoltage(voltage.magnitude()),
+            voltage -> setVoltage(voltage),
             null,
             this
         )
@@ -199,4 +214,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
     public Command sysIdDynamic(SysIdRoutine.Direction direction) {
         return sysIdRoutine.dynamic(direction);
      }
+
+
+
+
+    @Override
+    public AngularVelocity getVelocity() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getVelocity'");
+    }
+
 }
