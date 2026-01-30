@@ -143,8 +143,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     }
     
     public void stop() {
-        leftMotor.setVoltage(0);
-        rightMotor.setVoltage(0);
+        leftMotor.stopMotor();
+        rightMotor.stopMotor();
     }
     
     @Override
@@ -154,7 +154,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         leftMotor.setControl(voltageRequest.withOutput(volts));
         rightMotor.setControl(voltageRequest.withOutput(volts));
     }
-
 
     @Override
     public AngularVelocity getVelocity() {
