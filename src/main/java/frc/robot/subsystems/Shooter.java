@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 import static edu.wpi.first.units.Units.Second;
@@ -18,19 +19,13 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.measure.Acceleration;
-import edu.wpi.first.units.measure.Angle;
+
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
-import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
-import frc.robot.subsystems.Shooter.Constants.MOTOR_CONFIG;
-import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
@@ -72,7 +67,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             private static final double GEAR_RATIO = 1.0;
         }
 
-        public static enum Position {
+        public static enum Velocity {
             LOW(7.0),
             MEDIUM(9.0),
             HIGH(12.0),
@@ -80,15 +75,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
             public final double value;
 
-            private Position(double value) {
+            private Velocity(double value) {
                 this.value = value;
             }
         }
     }
 
-    private final StatusSignal<Angle> leftPositionSignal;
     private final StatusSignal<AngularVelocity> leftVelocitySignal;
-    private final StatusSignal<Voltage> leftVoltageSignal;
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
@@ -141,16 +134,15 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
 
         leftConfig.Feedback
-            .withSensorToMechanismRatio(MOTOR_CONFIG.WHEEL_CIRCUMFERENCE / MOTOR_CONFIG.GEAR_RATIO);
+            .withSensorToMechanismRatio(MOTOR_CONFIG.WHEEL_CIRCUMFERENCE / MOTOR_CONFIG.GEAR_RATIO);//TODO
 
 
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
 
-        leftPositionSignal = leftMotor.getPosition();
         leftVelocitySignal = leftMotor.getVelocity();
-        leftVoltageSignal = leftMotor.getMotorVoltage();
     }
+    
     public void stop() {
         leftMotor.setVoltage(0);
         rightMotor.setVoltage(0);
@@ -158,20 +150,23 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     
     @Override
     public void setVoltage(Voltage voltage) {
+        //Creates variable from parameter making it a double
         double volts = MathUtil.clamp(voltage.in(Volts), -12.0, 12.0);
+        leftMotor.setControl(voltageRequest.withOutput(volts));
         rightMotor.setControl(voltageRequest.withOutput(volts));
     }
 
 
     @Override
     public AngularVelocity getVelocity() {
-        return RotationsPerSecond.of(leftVelocitySignal.getValue().in(RotationsPerSecond));
+        return RadiansPerSecond.of(leftVelocitySignal.getValue().in(RadiansPerSecond));
     }
     
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
        return run(() -> {
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
+            rightMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         }).withName("shooter.spinAtVelocity");
     }                           
     
@@ -181,7 +176,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             () -> setVoltage(Volts.of(12.0 * speed.get())),
             () -> setVoltage(Volts.of(0.0))
         ).withName("shooter.setOverriddenSpeed");
-}
+    }
 
     @Override
     public Command coastMotorsCommand() {
