@@ -17,17 +17,16 @@ import static frc.robot.subsystems.Hopper.Constants.*;
 
 public class Hopper extends SubsystemBase {
     public static final class Constants {
+        /** Special motor constants */
         public static final class MOTOR {
             /**
-             * CAN IDs identify devices on the CAN Bus. 
-             * This one is currently on -1 since I don't know the intended ID yet. 
+             * Hopper motor is in Slot 12 on the CAN Bus. 
              */
-            public static final int CAN_ID = -1;
+            public static final int CAN_ID = 12;
             /**
              * Current limit in amps. DON'T SET THIS ABOVE 40. 
-             * 15 is being used as a placeholder for now. 
              */
-            public static final double CURRENT_LIMIT = 15;
+            public static final double CURRENT_LIMIT = 40;
             /** Whether the motor should go clockwise (forward) or counterclockwise (reverse) */
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         }
@@ -60,8 +59,10 @@ public class Hopper extends SubsystemBase {
     /**
      * Hopper object constructor
      * Call this in RobotContainer.java
+     * @return an instance of the hopper class
      */
     public Hopper() {
+        //Configuring everything using all of the defined constants
         motorConfig.MotorOutput
             .withInverted(MOTOR.INVERTED)
             .withNeutralMode(NeutralModeValue.Coast);
@@ -99,6 +100,7 @@ public class Hopper extends SubsystemBase {
         //Current and voltage logging
         SmartDashboard.putNumber("hopper/motor/voltage", motor.getMotorVoltage().getValueAsDouble());
         SmartDashboard.putNumber("hopper/motor/current", motor.getStatorCurrent().getValueAsDouble());
+        SmartDashboard.putNumber("hopper/motor/velocity", motor.getVelocity().getValueAsDouble());
         //Don't control motors here
     }
 }
