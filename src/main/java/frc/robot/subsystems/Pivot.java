@@ -133,12 +133,12 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     /** Calculates if the pivot is at its goal position. */
     public boolean atGoal() {
-        return Math.abs(getPosition() - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
+        return Math.abs(getPosition().in(Units.Rotations) - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
     }
 
     @Override
-    public double getPosition() {        
-        return motor.getPosition().getValueAsDouble();
+    public Angle getPosition() {        
+        return Units.Rotations.of(motor.getPosition().getValueAsDouble());
     }
 
     @Override
@@ -155,16 +155,16 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(getPosition() + delta.get().in(Units.Rotations)))
+        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
                 .withName("Pivot.movePositionDeltaCommand");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> {
-            double currentPosition = getPosition();
+            Angle currentPosition = getPosition();
 
-            if (currentPosition >= Position.HARD_STOP.position) {
+            if (currentPosition.in(Units.Rotations) >= Position.HARD_STOP.position) {
                 motor.setControl(stopRequest);
             } else {
                 motor.setControl(outputRequestWithSafeties(
