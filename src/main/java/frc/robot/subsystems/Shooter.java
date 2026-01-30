@@ -23,10 +23,16 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Shooter.Constants.*;
+import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
+import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
+import frc.robot.subsystems.Shooter.Constants.MOTOR_CONFIG;
+import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
+
+import static frc.robot.subsystems.Shooter.Constants.*;
 
 //Gets rid of yellow lines  
  //@SuppressWarnings("unused")
@@ -104,13 +110,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
             .withStatorCurrentLimitEnable(true);
 
-        leftConfig.Slot0.kS = Constants.MOTION_MAGIC.kS;
-        leftConfig.Slot0.kG = Constants.MOTION_MAGIC.kG;
-        leftConfig.Slot0.kV = Constants.MOTION_MAGIC.kV;
-        leftConfig.Slot0.kA = Constants.MOTION_MAGIC.kA;    
-        leftConfig.Slot0.kP = Constants.MOTION_MAGIC.kP; 
-        leftConfig.Slot0.kI = Constants.MOTION_MAGIC.kI;
-        leftConfig.Slot0.kD = Constants.MOTION_MAGIC.kD;
+        leftConfig.Slot0.kS = MOTION_MAGIC.kS;
+        leftConfig.Slot0.kG = MOTION_MAGIC.kG;
+        leftConfig.Slot0.kV = MOTION_MAGIC.kV;
+        leftConfig.Slot0.kA = MOTION_MAGIC.kA;    
+        leftConfig.Slot0.kP = MOTION_MAGIC.kP; 
+        leftConfig.Slot0.kI = MOTION_MAGIC.kI;
+        leftConfig.Slot0.kD = MOTION_MAGIC.kD;
 
         leftConfig.MotionMagic.MotionMagicAcceleration = MOTION_MAGIC.MAX_ACCELERATION;
         leftConfig.MotionMagic.MotionMagicCruiseVelocity  = MOTION_MAGIC.MAX_VELOCITY ;
@@ -143,17 +149,25 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         leftPositionSignal = leftMotor.getPosition();
         leftVelocitySignal = leftMotor.getVelocity();
-        leftVoltageSignal = rightMotor.getMotorVoltage();
-
+        leftVoltageSignal = leftMotor.getMotorVoltage();
     }
-
+    public void stop() {
+        leftMotor.setVoltage(0);
+        rightMotor.setVoltage(0);
+    }
     
     @Override
     public void setVoltage(Voltage voltage) {
         double volts = MathUtil.clamp(voltage.in(Volts), -12.0, 12.0);
         rightMotor.setControl(voltageRequest.withOutput(volts));
-}
+    }
 
+
+    @Override
+    public AngularVelocity getVelocity() {
+        return RotationsPerSecond.of(leftVelocitySignal.getValue().in(RotationsPerSecond));
+    }
+    
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
        return run(() -> {
@@ -161,11 +175,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }).withName("shooter.spinAtVelocity");
     }                           
     
-    // @Override
-    //        public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-    //            return runEnd(() -> setVoltage((12.0 * speed.get())), () -> setVoltage(0
-    //            )).withName("shooter.setOverriddenSpeed");
-    //     }
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
@@ -173,11 +182,22 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             () -> setVoltage(Volts.of(0.0))
         ).withName("shooter.setOverriddenSpeed");
 }
+
     @Override
     public Command coastMotorsCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'coastMotorsCommand'");
+        return runOnce(() -> stop ())
+            .andThen(()->{
+                leftMotor.setNeutralMode(NeutralModeValue.Coast);
+                rightMotor.setNeutralMode(NeutralModeValue.Coast);
+            }).finallyDo((d)->{
+                leftMotor.setNeutralMode(NeutralModeValue.Brake);
+                rightMotor.setNeutralMode(NeutralModeValue.Brake);
+                //interuption behavior doesnt let the subsystem move if another command wants it to
+            }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
+            .withName("elevator.coastMotors");
     }
+
+
 
 
     //ADDED JONNY SYSID FOR SHOOTER
@@ -218,10 +238,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
 
 
-    @Override
-    public AngularVelocity getVelocity() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getVelocity'");
-    }
+
 
 }
