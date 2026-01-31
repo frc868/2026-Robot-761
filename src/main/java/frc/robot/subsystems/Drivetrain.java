@@ -13,27 +13,26 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
-import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
-import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive.DriveMode;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
+
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.RobotBase;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 
 
 import frc.robot.subsystems.Drivetrain.Constants.BackLeft;
@@ -117,6 +116,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive{
         public static final boolean STEER_INVERTED = true; // TODO
         public static final boolean ENCODER_INVERTED = true; //TODO
 
+        public static final double TRACK_WIDTH = 0.0; //TODO
+        public static final double WHEEL_BASE = 0.0;
+
+        public static final Translation2d FRONT_LEFT_LOCATION =
+            new Translation2d(WHEEL_BASE / 2.0,  TRACK_WIDTH / 2.0);
+        public static final Translation2d FRONT_RIGHT_LOCATION =
+            new Translation2d(WHEEL_BASE / 2.0, -TRACK_WIDTH / 2.0);
+        public static final Translation2d BACK_LEFT_LOCATION =
+            new Translation2d(-WHEEL_BASE / 2.0,  TRACK_WIDTH / 2.0);
+        public static final Translation2d BACK_RIGHT_LOCATION =
+            new Translation2d(-WHEEL_BASE / 2.0, -TRACK_WIDTH / 2.0);
+
+        public static final SwerveDriveKinematics KINEMATICS =
+            new SwerveDriveKinematics(
+                FRONT_LEFT_LOCATION,
+                FRONT_RIGHT_LOCATION,
+                BACK_LEFT_LOCATION,
+                BACK_RIGHT_LOCATION
+            );
+
         public static final String CAN_BUS = ("canivore");
         public static final int PIGEON_ID = 0;
         
@@ -124,9 +143,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive{
     }
         private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
         private final DriveMode driveMode = DriveMode.FIELD_ORIENTED;
-        private final SwerveDrivePoseEstimator poseEsitimator;
-        private final SwerveDrivePoseEstimator precisePoseEstimator;
-        private final SwerveDriveKinematics kinematics;
+
+
+
+        private final SysIdRoutine.Config sysIdConfigDrive =
+            new SysIdRoutine.Config();
+        private final SysIdRoutine.Config sysIdConfigSteer =
+            new SysIdRoutine.Config();
 
         private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(
             FrontLeft.DRIVE_ID,
@@ -176,13 +199,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive{
             backRight,
             pigeon,
             driveMode,
-            null, 
-            null, 
-            null, 
-            null, 
-            null, 
-            0
-
+            KINEMATICS, 
+            SWERVE_CONSTANTS, 
+            this, 
+            sysIdConfigDrive, 
+            sysIdConfigSteer, 
+            1
         );
 
 
