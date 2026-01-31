@@ -28,9 +28,6 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
-//Gets rid of yellow lines  
- //@SuppressWarnings("unused")
-
 public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     public static final class Constants {
@@ -38,11 +35,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double CURRENT_LIMIT = 40.0;
 
         public static final class LEFT_MOTOR {
-            public static final int CAN_ID = 1;
+            public static final int CAN_ID = 15;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         }
         public static final class RIGHT_MOTOR {
-            public static final int CAN_ID = 2;
+            public static final int CAN_ID = 16;
             public static final InvertedValue INVERTED = InvertedValue.CounterClockwise_Positive;
         }
 
