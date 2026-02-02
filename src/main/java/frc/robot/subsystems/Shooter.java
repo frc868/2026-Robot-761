@@ -60,7 +60,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final class MOTOR_CONFIG {
             private static final double WHEEL_CIRCUMFERENCE = 0.0; //Meters
-            private static final double GEAR_RATIO = 1.0;
+            private static final double GEAR_RATIO = 1.0; //Use 3 in wheel GR
         }
 
         public static enum Velocity {
@@ -94,7 +94,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     public Shooter() {
         leftConfig.MotorOutput
             .withInverted(LEFT_MOTOR.INVERTED)
-            .withNeutralMode(NeutralModeValue.Brake);
+            .withNeutralMode(NeutralModeValue.Coast);
         leftConfig.CurrentLimits
             .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
             .withStatorCurrentLimitEnable(true);
@@ -113,7 +113,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         rightConfig.MotorOutput
             .withInverted(LEFT_MOTOR.INVERTED)
-            .withNeutralMode(NeutralModeValue.Brake);   
+            .withNeutralMode(NeutralModeValue.Coast);   
         rightConfig.CurrentLimits
             .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
             .withStatorCurrentLimitEnable(true);
@@ -163,7 +163,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
             rightMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         }).withName("shooter.spinAtVelocity");
-    }                           
+    }
     
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
