@@ -124,7 +124,6 @@ public class AutoClimber extends SubsystemBase {
      * @param voltage the voltage to apply to the motors, [-12, 12]
      */
     public void setVoltage(double voltage) {
-        // TODO Auto-generated method stub
         onlyMotor.setControl(voltageRequest.withOutput(voltage));
     }
     /**
