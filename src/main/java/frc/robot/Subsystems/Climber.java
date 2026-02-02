@@ -40,6 +40,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
             public static final double ACCELERATION = 0.0;
             public static final double VELOCITY = 0.0;
             public static final double JERK = 0.0;
+            public static final double MAX_HEIGHT = 0.0; //Update to actual max height based on motor rotations
 
             public static final double CURRENT_LIMIT = 0.0;
             public static final double KS = 0.0;
@@ -142,7 +143,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
 
     @Override
     public void setVoltage(double voltage) {
-        // TODO Auto-generated method stub
         leftMotor.setControl(voltageRequest.withOutput(voltage));
         rightMotor.setControl(voltageRequest.withOutput(voltage));
     }
@@ -207,6 +207,19 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
                 goalPosition = getPosition();
             }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
             .withName("elevator.coastMotorsCommand");
+    }
+
+    /**
+     * Command that moves the climber up to maximum height and back to starting position.
+     * 
+     */
+    public Command toMaxAndBackCommand() {
+        return Commands.sequence(
+                runOnce(() -> goalPosition = Constants.SUBSYSTEM_CONSTANTS.MAX_HEIGHT),
+                moveToArbitraryPositionCommand(() -> goalPosition).until(this::atGoal), //Climber moves to max height and then stops
+                runOnce(() -> goalPosition = 0.0), //Replace with starting position if not 0
+                moveToCurrentGoalCommand().until(this::atGoal) //Climber is back at starting position and ready for game
+        ).withName("elevator.toMaxAndBack");
     }
 
 }

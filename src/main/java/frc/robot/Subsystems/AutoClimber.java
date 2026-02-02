@@ -173,4 +173,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Co
             .withName("elevator.coastMotorsCommand");
     }
 
+    public Command goUpAndBreakTheLocks(){
+        
+    }
 }
