@@ -21,7 +21,7 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import frc.robot.Subsystems.Climber.Constants;
 import edu.wpi.first.wpilibj2.command.Commands;
 
-public class Climber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
+public class Climber extends SubsystemBase{
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
@@ -129,25 +129,22 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
         rightConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
     }
 
-    @Override
     public double getPosition(){
         //Average the individual positions to get a more accurate position
         return (leftMotor.getPosition().getValueAsDouble()+rightMotor.getPosition().getValueAsDouble())/2;
     }
     
-    @Override
+
     public void resetPosition() {
         leftMotor.setPosition(0);
         rightMotor.setPosition(0);
     }
 
-    @Override
     public void setVoltage(double voltage) {
         leftMotor.setControl(voltageRequest.withOutput(voltage));
         rightMotor.setControl(voltageRequest.withOutput(voltage));
     }
 
-    @Override
     public Command moveToCurrentGoalCommand() {
         
         return run(() -> {
@@ -157,26 +154,22 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
         
     }
 
-    @Override
     public Command moveToPositionCommand(Supplier goalPositionSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'moveToPositionCommand'");
     }//line 178
 
-    @Override
     public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
         return Commands.sequence(
                 runOnce(() -> goalPosition = goalPositionSupplier.get()),
                 moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
     }
 
-    @Override
     public Command movePositionDeltaCommand(Supplier<Double> delta) {
         return moveToArbitraryPositionCommand(() -> goalPosition += delta.get())
                 .withName("elevator.movePositionDelta");
     }
 
-    @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> goalPosition = 
         Constants.LEFT_MOTOR.positionSignal.getValueAsDouble()/2+
@@ -184,7 +177,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
         ).andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
     }
 
-    @Override
     public Command resetPositionCommand() {
         return runOnce(this::resetPosition).withName("elevator.resetPosition");
     }
@@ -194,7 +186,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
         return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
     }
 
-    @Override
     public Command coastMotorsCommand() {
         return runOnce(() -> setVoltage(0))
             .andThen(() -> {
