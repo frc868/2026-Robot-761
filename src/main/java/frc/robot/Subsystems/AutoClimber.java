@@ -4,7 +4,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
-import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import java.util.function.Supplier;
 
@@ -18,8 +17,9 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import frc.robot.Subsystems.AutoClimber.Constants;
 import edu.wpi.first.wpilibj2.command.Commands;
+
+import edu.wpi.first.units.measure.Distance;
 
 public class AutoClimber extends SubsystemBase {
 
@@ -150,7 +150,7 @@ public class AutoClimber extends SubsystemBase {
      * @param goalPositionSupplier a supplier of an instance of the setpoint enum
      * @return the command
      */
-    public Command moveToPositionCommand(Supplier goalPositionSupplier) {
+    public Command moveToPositionCommand(Supplier<Distance> goalPositionSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'moveToPositionCommand'");
     }//line 178
