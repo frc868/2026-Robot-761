@@ -1,4 +1,4 @@
-package frc.robot.Subsystems;
+package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -18,7 +18,7 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import frc.robot.Subsystems.AutoClimber.Constants;
+import frc.robot.subsystems.AutoClimber.Constants;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
@@ -173,7 +173,4 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Co
             .withName("elevator.coastMotorsCommand");
     }
 
-    public Command goUpAndBreakTheLocks(){
-        
-    }
 }
