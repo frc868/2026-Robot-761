@@ -30,10 +30,10 @@ public class Intake extends SubsystemBase{
         
         public static final class INTAKE_MOTOR {
              /**CAN ID for Intake Motor */
-            private static final int CAN_ID = 3;
+            private static final int CAN_ID = 9;
 
             /**Current Limit for Intake Motor, measured in amps */
-            private static final double CURRENT_LIMIT = 20.0;
+            private static final double CURRENT_LIMIT = 40.0;
 
             /**Sets which way the motor will rotate*/
             private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
