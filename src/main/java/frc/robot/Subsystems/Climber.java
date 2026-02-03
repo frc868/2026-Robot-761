@@ -4,6 +4,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.Units;
 
 import java.util.function.Supplier;
 
@@ -13,6 +14,7 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -21,7 +23,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
 
-public class Climber extends SubsystemBase{
+public class Climber extends SubsystemBase implements BaseLinearMechanism{
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
@@ -128,15 +130,11 @@ public class Climber extends SubsystemBase{
         rightConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
         rightConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
     }
-    /**
-     * Gets the position of the mechanism. 0 should be at the lowest movement point,
-     * and the position should increase as the mechanism moves up.
-     * 
-     * @return the position of the mechanism, in meters
-     */
-    public double getPosition(){
+    
+    @Override
+    public Distance getPosition(){
         //Average the individual positions to get a more accurate position
-        return (leftMotor.getPosition().getValueAsDouble()+rightMotor.getPosition().getValueAsDouble())/2;
+        return Units.Meters.of((leftMotor.getPosition().getValueAsDouble()+rightMotor.getPosition().getValueAsDouble())/2);
     }
     
     /**
@@ -196,9 +194,11 @@ public class Climber extends SubsystemBase{
      * @param goalPositionSupplier a supplier of a position to move to
      * @return the command
      */
-    public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
+
+    @Override
+    public Command moveToArbitraryPositionCommand(Supplier goalPositionSupplier) {
         return Commands.sequence(
-                runOnce(() -> goalPosition = goalPositionSupplier.get()),
+                runOnce(() -> goalPosition = (Double) goalPositionSupplier.get()),
                 moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
     }
     /**
@@ -213,8 +213,9 @@ public class Climber extends SubsystemBase{
      * @param delta a supplier of a delta to move
      * @return the command
      */
-    public Command movePositionDeltaCommand(Supplier<Double> delta) {
-        return moveToArbitraryPositionCommand(() -> goalPosition += delta.get())
+    @Override
+    public Command movePositionDeltaCommand(Supplier delta) {
+        return moveToArbitraryPositionCommand(() -> goalPosition + ((Double) delta.get()))
                 .withName("elevator.movePositionDelta");
     }
     /**
@@ -249,8 +250,8 @@ public class Climber extends SubsystemBase{
      * @param speed the speed [-1,1]
      * @return the command
      */
-    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
+    public Command setOverridenSpeedCommand(Supplier speed) {
+        return runEnd(() -> setVoltage(12.0 * (Double) speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
     }
     /**
      * Creates a command stops the motor and sets it to coast mode, to allow for
