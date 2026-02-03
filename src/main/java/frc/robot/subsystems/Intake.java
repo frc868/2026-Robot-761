@@ -6,7 +6,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-
+import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -14,7 +14,7 @@ import frc.robot.subsystems.Intake.Constants.*;
 import frc.robot.subsystems.Intake.Constants.Voltage;
 
 //Subsystem base is a class and it gives Intake all the properties of that class, so it's like a template for a subsystem
-public class Intake extends SubsystemBase{
+public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         public static enum Voltage {
