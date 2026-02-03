@@ -40,10 +40,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
 
             /**CAN_ID for pivot motor */
-            public static final int CAN_ID = 1;
+            public static final int CAN_ID = 10;
 
             /**Current limit for pivot */
-            public static final double CURRENT_LIMIT = 0; // TODO find good value
+            public static final double CURRENT_LIMIT = 40; // TODO find good value
         }
 
         public static final class RIGHT_MOTOR {
@@ -51,10 +51,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
 
             /**CAN_ID for pivot motor */
-            public static final int CAN_ID = 2;
+            public static final int CAN_ID = 11;
 
             /**Current limit for pivot */
-            public static final double CURRENT_LIMIT = 0; // TODO find good value
+            public static final double CURRENT_LIMIT = 40; // TODO find good value
         }
 
         /**Enum for pivot positions */
