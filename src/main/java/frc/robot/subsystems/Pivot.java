@@ -33,13 +33,13 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
 
         /**Current limit for pivot */
-        public static final double CURRENT_LIMIT = 0; // TODO find good value
+        public static final double CURRENT_LIMIT = 40; // TODO find good value
 
         /**Acceptable range for goal position (used for atGoal command) */
         public static final double GOAL_POSITION_RANGE = 0.0; // TODO find good value
 
         /**CAN_ID for pivot motor */
-        public static final int CAN_ID = 1;
+        public static final int CAN_ID = 14;
 
         /**Enum for pivot positions */
         public static enum Position {
