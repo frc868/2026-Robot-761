@@ -13,12 +13,15 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.pathplanner.lib.path.GoalEndState;
+import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.Utils;
@@ -46,6 +49,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -250,8 +254,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command disableControlledRotateCommand() {
-        return new InstantCommand(() -> isControlledRotationEnabled = false)
-                .withName("disableControlledRotateCommand");
+        return runOnce(() -> isControlledRotationEnabled = false)
+        .withName("disableControlledRotateCommand");
     }
 
     @Override
@@ -292,8 +296,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command driveDeltaCommand(Transform2d delta, PathConstraints constraints) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'driveDeltaCommand'");
+        return new DeferredCommand(() -> followPathCommand(
+                new PathPlannerPath(
+                        PathPlannerPath.waypointsFromPoses(drivetrain.getPose(), drivetrain.getPose().plus(delta)),
+                        constraints,
+                        new IdealStartingState(0, drivetrain.getRotation()),
+                        new GoalEndState(0, delta.getRotation().plus(drivetrain.getRotation())))),
+                Set.of()).withName("drivetrain.driveDelta");
     }
 
     @Override
