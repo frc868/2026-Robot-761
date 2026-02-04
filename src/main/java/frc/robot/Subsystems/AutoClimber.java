@@ -2,6 +2,7 @@ package frc.robot.Subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Subsystems.AutoClimber.Constants.SUBSYSTEM_CONSTANTS.AUTOCLIMBER_POSITION;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
 
@@ -13,6 +14,7 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -21,7 +23,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
 
-public class AutoClimber extends SubsystemBase {
+public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<AUTOCLIMBER_POSITION>{
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
@@ -53,14 +55,14 @@ public class AutoClimber extends SubsystemBase {
             public static final double MAX_ACCELERATION = 0.0;
           
 
-            public static enum CLIMBER_POSITION{
+            public static enum AUTOCLIMBER_POSITION{
 
                 ORIGIN(0.0);
 
 
                 public final double value;
 
-                private CLIMBER_POSITION(double v){
+                private AUTOCLIMBER_POSITION(double v){
                     this.value = v;
                 }
             }
@@ -99,39 +101,24 @@ public class AutoClimber extends SubsystemBase {
         onlyConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
         onlyConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
     }
-    /**
-     * Gets the position of the mechanism. 0 should be at the lowest movement point,
-     * and the position should increase as the mechanism moves up.
-     * 
-     * @return the position of the mechanism, in meters
-     */
+    
+    @Override
     public double getPosition(){
         //Average the individual positions to get a more accurate position
         return onlyMotor.getPosition().getValueAsDouble();
     }
-    /**
-     * Resets the position of the mechanism to a specific value (this should be the
-     * position of a hard stop).
-     */
+    
+    @Override
     public void resetPosition() {
         onlyMotor.setPosition(0);
     }
-    /**
-     * Explicit function to set the voltage of the motors attached to the linear
-     * mechanism,
-     * should handle safeties and clamping here.
-     * 
-     * @param voltage the voltage to apply to the motors, [-12, 12]
-     */
+    
+    @Override
     public void setVoltage(double voltage) {
         onlyMotor.setControl(voltageRequest.withOutput(voltage));
     }
-    /**
-     * Creates a command that continuously applies voltage to the motor controllers
-     * to move them to the currently set goal.
-     * 
-     * @return the command
-     */
+    
+    @Override
     public Command moveToCurrentGoalCommand() {
         
         return run(() -> {
@@ -139,92 +126,42 @@ public class AutoClimber extends SubsystemBase {
         }).withName("elevator.moveToCurrentGoal");
         
     }
-    /**
-     * Creates a command that sets the current goal position to the setpoint, and
-     * cancels once the mechanism has reached that goal.
-     * 
-     * @apiNote use {@code moveToCurrentGoalCommand()} internally to avoid code
-     *          duplication
-     * 
-     * @param goalPositionSupplier a supplier of an instance of the setpoint enum
-     * @return the command
-     */
-    public Command moveToPositionCommand(Supplier<Distance> goalPositionSupplier) {
+    
+    @Override
+    public Command moveToPositionCommand(Supplier<AUTOCLIMBER_POSITION> goalPositionSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'moveToPositionCommand'");
-    }//line 178
-    /**
-     * Creates a command that sets the current goal position to the setpoint, and
-     * cancels once the mechanism has reached that goal.
-     * 
-     * @apiNote use {@code moveToCurrentGoalCommand()} internally to avoid code
-     *          duplication
-     * 
-     * @param goalPositionSupplier a supplier of a position to move to
-     * @return the command
-     */
+    }
+
+    @Override
     public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
         return Commands.sequence(
-                runOnce(() -> goalPosition = goalPositionSupplier.get()),
+                runOnce(() -> goalPosition = (Double) goalPositionSupplier.get()),
                 moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
     }
-    /**
-     * Creates a command that sets the current goal position to the setpoint plus
-     * the delta (if a delta of 0.1 is set, the linear mechanism should move up
-     * 10cm), and
-     * cancels once the mechanism has reached that goal.
-     * 
-     * @apiNote use {@code moveToCurrentGoalCommand()} internally to avoid code
-     *          duplication
-     * 
-     * @param delta a supplier of a delta to move
-     * @return the command
-     */
+    
+    @Override
     public Command movePositionDeltaCommand(Supplier<Double> delta) {
         return moveToArbitraryPositionCommand(() -> goalPosition += delta.get())
                 .withName("elevator.movePositionDelta");
     }
-    /**
-     * Creates a command that sets the goal to the current position, and moves to
-     * that goal until cancelled.
-     * 
-     * @return the command
-     */
+    
+    @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> goalPosition = Constants.ONLY_MOTOR.positionSignal.getValueAsDouble()).andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
     }
-    /**
-     * Creates an instantaneous command that resets the position of the linear
-     * mechanism.
-     * 
-     * @return the command
-     */
+   
+    @Override
     public Command resetPositionCommand() {
         return runOnce(this::resetPosition).withName("elevator.resetPosition");
     }
 
-    /**
-     * Creates a command that manually sets the speed of the mechanism. Useful for
-     * overriding PID control.
-     * 
-     * @apiNote use {@code setVoltage()} internally in order to maintain safeties
-     *          and clamping
-     * 
-     * @param speed the speed [-1,1]
-     * @return the command
-     */
+    @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
     }
-    /**
-     * Creates a command stops the motor and sets it to coast mode, to allow for
-     * moving the mechanism manually.
-     * 
-     * @apiNote use
-     *          {@code .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)}
-     *          for safety
-     * @return the command
-     */
+    
+    @Override
     public Command coastMotorsCommand() {
         return runOnce(() -> setVoltage(0))
             .andThen(() -> {
