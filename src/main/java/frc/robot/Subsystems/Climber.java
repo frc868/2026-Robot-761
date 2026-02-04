@@ -4,6 +4,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.Units;
+
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import java.util.function.Supplier;
@@ -21,21 +24,23 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import frc.robot.Subsystems.Climber.Constants;
 import edu.wpi.first.wpilibj2.command.Commands;
 
+import edu.wpi.first.units.measure.Distance;
+
 public class Climber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
     /** 
-     * the goal position in ROTATIONS (as a double)
+     * the goal position in Meters (as a double)
     */
-    private double goalPosition = 0;
+    private Distance goalPosition = Units.Meters.of(0.0);
 
     /**
      * checks if it is at goal, with tolerance of TOLERANCE (error margin cuz its not perfect). Goal and current pos are both angles as mechanism rotations
      * 
      */
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition, Constants.SUBSYSTEM_CONSTANTS.TOLERANCE);
+        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(), Constants.SUBSYSTEM_CONSTANTS.TOLERANCE);
     }
 
     /**
@@ -44,16 +49,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     private double rotationToInches(double rotation){
         return rotation / Constants.SUBSYSTEM_CONSTANTS.GEAR_RATIO * Math.PI * Constants.SUBSYSTEM_CONSTANTS.WHEEL_DIAMETER
         + Math.PI * Constants.SUBSYSTEM_CONSTANTS.WHEEL_DIAMETER/4 + Constants.SUBSYSTEM_CONSTANTS.CHAIN_LINEAR_SECTION_LENGTH/2; //TODO check with ro to see where they wil put center and stuff
-    }
-
-    /**
-     * takes height of mechanism in inches and converts it to a rotation in mechanism rotations
-     */
-    private double inchesToRotation(double inches){
-        //should be inverse of rotattionToInches
-        return Constants.SUBSYSTEM_CONSTANTS.GEAR_RATIO * (
-            inches - Math.PI*Constants.SUBSYSTEM_CONSTANTS.WHEEL_DIAMETER/4 - Constants.SUBSYSTEM_CONSTANTS.CHAIN_LINEAR_SECTION_LENGTH/2
-        ) / (Math.PI * Constants.SUBSYSTEM_CONSTANTS.WHEEL_DIAMETER);
     }
 
     public static final class Constants{
@@ -118,6 +113,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
              */
             public static enum CLIMBER_POSITION{
                 //TODO i dont think this enum is correct
+                //in meters
                 BOTTOM(-1.0),
                 ORIGIN(0.0),
                 TOP(1.0);
@@ -202,14 +198,10 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
         return (leftMotor.getPosition().getValueAsDouble()+rightMotor.getPosition().getValueAsDouble())/2;
     }
 
-    /**
-     * gets the linear position based on average of the two motors
-     * @return a double (inches tho)
-     */
     @Override
-    public double getPosition(){
+    public Distance getPosition(){
         //turns average angle of motors into distance from center of mechanism
-        return rotationToInches(getPositionAsAngle());
+        return Units.Meter.of(rotationToInches(getPositionAsAngle()) * 0.0254);
     }
     
     @Override
@@ -219,7 +211,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     }
 
     @Override
-    public void setVoltage(double voltage) {
+    public void setVoltage(Voltage voltage) {
         leftMotor.setControl(voltageRequest.withOutput(voltage));
         rightMotor.setControl(voltageRequest.withOutput(voltage));
     }
@@ -228,35 +220,37 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     public Command moveToCurrentGoalCommand() {
         
         return run(() -> {
-                leftMotor.setControl(positionRequest.withPosition(goalPosition));
+                leftMotor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
+                rightMotor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
         }).withName("elevator.moveToCurrentGoal");
         
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().value);
+        return moveToArbitraryPositionCommand(() -> Units.Meters.of(goalPositionSupplier.get().value));
     }//line 178
 
     @Override
-   public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
+   public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
         return Commands.sequence(
                 runOnce(
-                    () -> goalPosition = inchesToRotation(goalPositionSupplier.get())),
+                    () -> goalPosition = goalPositionSupplier.get()),
                 moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
     }
 
     @Override
-    public Command movePositionDeltaCommand(Supplier<Double> delta) {
-        return moveToArbitraryPositionCommand(() -> goalPosition += inchesToRotation(delta.get()))
+    public Command movePositionDeltaCommand(Supplier<Distance> delta) {
+        return moveToArbitraryPositionCommand(() -> goalPosition = Units.Meter.of(goalPosition.magnitude() + delta.get().magnitude()))
                 .withName("elevator.movePositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> goalPosition = 
+        return runOnce(() -> goalPosition = Units.Meter.of(
         Constants.LEFT_MOTOR.positionSignal.getValueAsDouble()/2+
         0.5*Constants.RIGHT_MOTOR.positionSignal.getValueAsDouble()
+        )
         ).andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
     }
 
@@ -268,12 +262,12 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         //TODO figure out what should be multiplied to speed.get rather than 12 cuz 12 is random
-        return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
+        return runEnd(() -> setVoltage(Units.Volt.of(12.0 * speed.get())), () -> setVoltage(Units.Volt.of(0))).withName("elevator.setOverriddenSpeed");
     }
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(() -> setVoltage(0))
+        return runOnce(() -> setVoltage(Units.Volt.of(0)))
             .andThen(() -> {
                 leftMotor.setNeutralMode(NeutralModeValue.Coast);
                 rightMotor.setNeutralMode(NeutralModeValue.Coast);
@@ -281,7 +275,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
             .finallyDo((d) -> {
                 leftMotor.setNeutralMode(NeutralModeValue.Brake);
                 rightMotor.setNeutralMode(NeutralModeValue.Brake);
-                goalPosition = getPositionAsAngle();
+                goalPosition = getPosition();
             }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
             .withName("elevator.coastMotorsCommand");
     }
@@ -293,7 +287,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     public Command repeattoMaxAndBackCommand(int times) { //Repeats toMaxAndBack the specified number of climb levels
         final int[] counter = {0};
         return Commands.sequence(
-                moveToPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION.TOP), //Moving to level position; max_height
+                moveToPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION.TOP), //Moving to level position
                 moveToPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION.BOTTOM) //return to middle (starting) position
         ).repeatedly().until(() -> counter[0]++ == times)
                 .withName("elevator.toMaxAndBack");
