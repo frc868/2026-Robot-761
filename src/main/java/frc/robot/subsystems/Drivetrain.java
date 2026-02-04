@@ -8,6 +8,7 @@ import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Pounds;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
@@ -20,6 +21,11 @@ import java.util.function.Supplier;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.pathplanner.lib.commands.FollowPathCommand;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.GoalEndState;
 import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
@@ -45,7 +51,9 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
-
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Mass;
+import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -102,8 +110,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);
             SWERVE_CONSTANTS.STEER_GEARBOX_REPR = DCMotor.getKrakenX44(1);
 
-            SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01);
-            SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
+            SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01); //TODO
+            SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);//TODO
         }
 
         public static final class FrontLeft {
@@ -134,12 +142,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
         }
 
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0;
+        public static final double PATH_FOLLOWING_ROTATION_kP = 0.0;
+
         public static final boolean DRIVE_INVERTED = false;
         public static final boolean STEER_INVERTED = false;
         public static final boolean ENCODER_INVERTED = false;
 
+        public static final Distance WHEEL_DIAMETER = Inches.of(4.0);
+        public static final Distance WHEEL_RADIUS = Inches.of(2.0);
+        public static final Distance WHEEL_CIRCUMFERENCE = Inches.of(4.0 *Math.PI);
+        
         public static final double TRACK_WIDTH = Units.inchesToMeters(22.0);
         public static final double WHEEL_BASE = Units.inchesToMeters(22.0);
+        
+        public static final Mass ROBOT_MASS = Pounds.of(0.0); // TODO
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.0); // TODO
+        /** The coefficient of friction of the drive wheel on the playing field */
+        public static final double WHEEL_COF = 0.0; // TODO
+
+
 
         public static final Translation2d FRONT_LEFT_LOCATION = new Translation2d(WHEEL_BASE / 2.0, TRACK_WIDTH / 2.0);
         public static final Translation2d FRONT_RIGHT_LOCATION = new Translation2d(WHEEL_BASE / 2.0,
@@ -148,6 +170,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final Translation2d BACK_RIGHT_LOCATION = new Translation2d(-WHEEL_BASE / 2.0,
                 -TRACK_WIDTH / 2.0);
 
+            public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
+                (FRONT_LEFT_LOCATION),
+                (FRONT_RIGHT_LOCATION),
+                (BACK_LEFT_LOCATION),
+                (BACK_RIGHT_LOCATION)
+            };
+    
+        
         public static final SwerveDriveKinematics KINEMATICS = new SwerveDriveKinematics(
                 FRONT_LEFT_LOCATION,
                 FRONT_RIGHT_LOCATION,
@@ -158,9 +188,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final int PIGEON_ID = 0;
 
         public static final class Controls {
-            public static final double SLEW_RATE = 0.0;
-            public static final double DEADBAND = 0.0;
-            public static final double CURVE = 0.0;
+            public static final double SLEW_RATE = 0.0; //TODO
+            public static final double DEADBAND = 0.0; //TODO
+            public static final double CURVE = 0.0; //TODO
 
         }
 
@@ -179,6 +209,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     private final SysIdRoutine.Config sysIdConfigDrive = new SysIdRoutine.Config(null, Volts.of(3), null, null);
     private final SysIdRoutine.Config sysIdConfigSteer = new SysIdRoutine.Config();
+
+    public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
+            new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
+                    DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
+            SWERVE_MODULE_LOCATIONS);
 
     private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(
             FrontLeft.DRIVE_ID, FrontLeft.STEER_ID, FrontLeft.ENCODER_ID,
@@ -290,8 +325,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command followPathCommand(PathPlannerPath path) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'followPathCommand'");
+        return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds, drivetrain::driveClosedLoop,
+                new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
+                        new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
+                ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
+                .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
     }
 
     @Override
@@ -323,8 +361,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(() -> drivetrain.setMotorNeutralModes(NeutralModeValue.Coast)).withName("drivetrain.coastMotors");
-    }
+        return runOnce(() -> drivetrain.stop()).andThen
+        (() -> drivetrain.setMotorNeutralModes(NeutralModeValue.Coast)).finallyDo
+        (() -> drivetrain.setMotorNeutralModes(NeutralModeValue.Brake))
+        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
+        .withName("drivetrain.coastMotors");
+    }   
 
     @Override
     public Command sysIdDriveQuasistaticCommand(Direction direction) {
