@@ -42,6 +42,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<AU
             public static final double ACCELERATION = 0.0;
             public static final double VELOCITY = 0.0;
             public static final double JERK = 0.0;
+            public static final double MAX_HEIGHT = 0.0; //Update to actual max height based on motor rotations
 
             public static final double CURRENT_LIMIT = 0.0;
             public static final double KS = 0.0;
@@ -172,6 +173,19 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<AU
                 goalPosition = getPosition();
             }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
             .withName("elevator.coastMotorsCommand");
+    }
+
+    /**
+     * Command that moves the climber up to the level height and back to middle position.
+     * Repeats the specified number of times.
+     */
+    public Command repeattoMaxAndBackCommand(int times) { //Repeats toMaxAndBack the specified number of climb levels
+        final int[] counter = {0};
+        return Commands.sequence(
+                moveToArbitraryPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.MAX_HEIGHT), //Moving to level position; max_height
+                moveToArbitraryPositionCommand(() -> 0.0) //return to middle (starting) position
+        ).repeatedly().until(() -> counter[0]++ == times)
+                .withName("elevator.toMaxAndBack");
     }
 
 }

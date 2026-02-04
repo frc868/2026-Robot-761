@@ -3,9 +3,8 @@ package frc.robot.Subsystems;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import frc.robot.Subsystems.Climber.Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.Units;
+import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import java.util.function.Supplier;
 
@@ -15,16 +14,14 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import frc.robot.Subsystems.Climber.Constants;
 import edu.wpi.first.wpilibj2.command.Commands;
 
-import edu.wpi.first.units.measure.Distance;
-
-public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION>{
+public class Climber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
@@ -82,7 +79,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final class RIGHT_MOTOR{
 
             public static final int CAN_ID = 2;
-            public static final InvertedValue INVERTED = InvertedValue.CounterClockwise_Positive;
+            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
             public static StatusSignal<Angle> positionSignal;
         
         }
@@ -123,6 +120,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         rightConfig.Slot0.kD = Constants.SUBSYSTEM_CONSTANTS.KD;
         rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
+        //PLZ HAVE JONNY LOOK AT ABOVE TO SEE WHAT WE SHOULD USE INSTED OF ELAVETER STATIC
 
         leftConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
         leftConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
@@ -130,7 +128,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         rightConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
         rightConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
     }
-    
+
     @Override
     public double getPosition(){
         //Average the individual positions to get a more accurate position
@@ -142,13 +140,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         leftMotor.setPosition(0);
         rightMotor.setPosition(0);
     }
-    
+
     @Override
     public void setVoltage(double voltage) {
         leftMotor.setControl(voltageRequest.withOutput(voltage));
         rightMotor.setControl(voltageRequest.withOutput(voltage));
     }
-    
+
     @Override
     public Command moveToCurrentGoalCommand() {
         
@@ -158,23 +156,26 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         }).withName("elevator.moveToCurrentGoal");
         
     }
+
     @Override
-    public Command moveToPositionCommand(Supplier<CLIMBER_POSITION> goalPositionSupplier) {
+    public Command moveToPositionCommand(Supplier goalPositionSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'moveToPositionCommand'");
+    }//line 178
+
+    @Override
+   public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
+        return Commands.sequence(
+                runOnce(() -> goalPosition = goalPositionSupplier.get()),
+                moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
     }
 
     @Override
-    public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
-        return Commands.sequence(
-                runOnce(() -> goalPosition = (Double) goalPositionSupplier.get()),
-                moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
-    }
-    @Override
     public Command movePositionDeltaCommand(Supplier<Double> delta) {
-        return moveToArbitraryPositionCommand(() -> goalPosition + ((Double) delta.get()))
+        return moveToArbitraryPositionCommand(() -> goalPosition += delta.get())
                 .withName("elevator.movePositionDelta");
     }
+
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> goalPosition = 
@@ -182,15 +183,17 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         0.5*Constants.RIGHT_MOTOR.positionSignal.getValueAsDouble()
         ).andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
     }
+
     @Override
     public Command resetPositionCommand() {
         return runOnce(this::resetPosition).withName("elevator.resetPosition");
     }
 
-    @Override
-    public Command setOverridenSpeedCommand(Supplier speed) {
-        return runEnd(() -> setVoltage(12.0 * (Double) speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
+    //not override!!!!
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(() -> setVoltage(12.0 * speed.get()), () -> setVoltage(0)).withName("elevator.setOverriddenSpeed");
     }
+
     @Override
     public Command coastMotorsCommand() {
         return runOnce(() -> setVoltage(0))
@@ -207,16 +210,16 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     }
 
     /**
-     * Command that moves the climber up to maximum height and back to starting position.
-     * 
+     * Command that moves the climber up to the level height and back to middle position.
+     * Repeats the specified number of times.
      */
-    public Command toMaxAndBackCommand() {
+    public Command repeattoMaxAndBackCommand(int times) { //Repeats toMaxAndBack the specified number of climb levels
+        final int[] counter = {0};
         return Commands.sequence(
-                runOnce(() -> goalPosition = Constants.SUBSYSTEM_CONSTANTS.MAX_HEIGHT),
-                moveToArbitraryPositionCommand(() -> goalPosition).until(this::atGoal), //Climber moves to max height and then stops
-                runOnce(() -> goalPosition = 0.0), //Replace with starting position if not 0
-                moveToCurrentGoalCommand().until(this::atGoal) //Climber is back at starting position and ready for game
-        ).withName("elevator.toMaxAndBack");
+                moveToArbitraryPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.MAX_HEIGHT), //Moving to level position; max_height
+                moveToArbitraryPositionCommand(() -> 0.0) //return to middle (starting) position
+        ).repeatedly().until(() -> counter[0]++ == times)
+                .withName("elevator.toMaxAndBack");
     }
 
 }
