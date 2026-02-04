@@ -7,25 +7,34 @@ import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Hopper.Constants.MOTOR;
 
+import frc.robot.subsystems.Hopper.Constants.MOTOR;
+import frc.robot.subsystems.Hopper.Constants.Voltage;
 import static frc.robot.subsystems.Hopper.Constants.*;
 
-public class Hopper extends SubsystemBase {
+public class Hopper extends SubsystemBase implements BaseIntake{
     public static final class Constants {
+        /** Voltage constants for forward and reverse */
+        public static enum Voltage {
+            NORMAL(6.0),
+            REVERSE(-6.0);
+
+            public final double value;
+
+            private Voltage(double value) {
+                this.value = value;
+            }
+        }
         /** Special motor constants */
         public static final class MOTOR {
-            /**
-             * Hopper motor is in Slot 12 on the CAN Bus. 
-             */
+            /** Hopper motor is in Slot 12 on the CAN Bus. */
             public static final int CAN_ID = 12;
-            /**
-             * Current limit in amps. DON'T SET THIS ABOVE 40. 
-             */
+            /** Current limit in amps. DON'T SET THIS ABOVE 40. */
             public static final double CURRENT_LIMIT = 40;
             /** Whether the motor should go clockwise (forward) or counterclockwise (reverse) */
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
@@ -102,5 +111,30 @@ public class Hopper extends SubsystemBase {
         SmartDashboard.putNumber("hopper/motor/current", motor.getStatorCurrent().getValueAsDouble());
         SmartDashboard.putNumber("hopper/motor/velocity", motor.getVelocity().getValueAsDouble());
         //Don't control motors here
+    }
+    @Override
+    public Command runRollersCommand() {
+        return startEnd (() -> {
+            System.out.println("Running hopper motor forward");
+            motor.setVoltage(Voltage.NORMAL.value);
+        }, () -> {
+            stop();
+        }).withName("Hopper.runRollersCommand");
+    }
+    @Override
+    public Command reverseRollersCommand() {
+        return startEnd (() -> {
+            System.out.println("Running hopper motor in reverse");
+            motor.setVoltage(Voltage.REVERSE.value);
+        }, () -> {
+            stop();
+        }).withName("Hopper.reverseRollersCommand");
+    }
+    /** 
+     * Stops motor
+     * @return this command
+    */
+    public void stop() {
+        motor.setVoltage(0.0);
     }
 }
