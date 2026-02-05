@@ -117,28 +117,28 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class FrontLeft {
             public static final int DRIVE_ID = 1;
             public static final int STEER_ID = 2;
-            public static final int ENCODER_ID = 0;
+            public static final int ENCODER_ID = 1;
             public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
         }
 
         public static final class FrontRight {
             public static final int DRIVE_ID = 3;
             public static final int STEER_ID = 4;
-            public static final int ENCODER_ID = 1;
+            public static final int ENCODER_ID = 2;
             public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
         }
 
         public static final class BackLeft {
             public static final int DRIVE_ID = 5;
             public static final int STEER_ID = 6;
-            public static final int ENCODER_ID = 2;
+            public static final int ENCODER_ID = 3;
             public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
         }
 
         public static final class BackRight {
             public static final int DRIVE_ID = 7;
             public static final int STEER_ID = 8;
-            public static final int ENCODER_ID = 3;
+            public static final int ENCODER_ID = 4;
             public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
         }
 

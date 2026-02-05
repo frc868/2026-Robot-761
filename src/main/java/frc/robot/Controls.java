@@ -8,11 +8,9 @@ public class Controls {
     
     public static void configureControls(int port, Drivetrain drivetrain) {
         CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
-
-        drivetrain.setDefaultCommand(
-        drivetrain.teleopDriveCommand(
+         drivetrain.teleopDriveCommand(
                 () -> -joystick.getY(),
                 () -> -joystick.getX(),
-                () -> -joystick.getTwist()));
+                () -> -joystick.getTwist());
     }
 }
