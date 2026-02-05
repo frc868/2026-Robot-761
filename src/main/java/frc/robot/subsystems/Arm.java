@@ -32,7 +32,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     public static final class Constants {
         public static final class ARM {
             /**Acceptable range for goal position (used for atGoal command) */
-            public static final double GOAL_POSITION_RANGE = 0.0; // TODO find good value
+            public static final double GOAL_POSITION_RANGE = 0.0; //TODO
 
             public static final double GEAR_RATIO = 23.0;
 
@@ -42,32 +42,21 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static final class LEFT_MOTOR {
-            /**Inversion for pivot motor */
             public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
-
-            /**CAN_ID for pivot motor */
             public static final int CAN_ID = 10;
-
-            /**Current limit for pivot */
-            public static final double CURRENT_LIMIT = 40; // TODO find good value
+            public static final double CURRENT_LIMIT = 40;
         }
 
         public static final class RIGHT_MOTOR {
-            /**Inversion for pivot motor */
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
-
-            /**CAN_ID for pivot motor */
             public static final int CAN_ID = 11;
-
-            /**Current limit for pivot */
             public static final double CURRENT_LIMIT = 40; // TODO find good value
         }
 
-        /**Enum for pivot positions */
-        public static enum Position {
-        L1(0.0), // TODO find good value
-        L2(0.0), // TODO find good value
-        HARD_STOP(0.0); // TODO find good value
+        public static enum Position { //TODO
+        L1(0.0),
+        L2(0.0),
+        HARD_STOP(0.0);
         public final double position;
 
             private Position(final double position) {
@@ -75,43 +64,28 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             }
         }
     
-     public static final class FEEDFORWARD {
-            /** Voltage required to overcome gravity. */
-            public static final double kG = 0; // TODO find good value
-            /** Voltage required to overcome motor's static friction. */
-            public static final double kS = 0; // TODO find good value
-            /** Voltage required to maintain constant velocity on motor. */
-            public static final double kV = 0; // TODO find good value
-            /** Voltage required to induce a given acceleration on motor. */
-            public static final double kA = 0; // TODO find good value
+     public static final class FEEDFORWARD { //TODO
+            public static final double kG = 0;
+            public static final double kS = 0;
+            public static final double kV = 0;
+            public static final double kA = 0;
         }
 
-     public static final class MM {
-            /** Proportional term constant which drives error to zero proportionally. */
-            public static final double kP = 0; // TODO find good value
-            /**
-             * Integral term constant which overcomes steady-state error. Should be used
-             * with caution due to integral windup.
-             */
-            public static final double kI = 0; // TODO find good value
-            /** Derivative term constant which dampens rate of error correction. */
-            public static final double kD = 0; // TODO find good value
+     public static final class MM { //TODO 
+            public static final double kP = 0;
+            public static final double kI = 0;
+            public static final double kD = 0;
         }
 
-    public static final class MOTIONMAGIC {
-            /** Target cruise velocity along course of motion. */
-            public static final double CRUISE_VELOCITY = 0; // TODO find good value
-            /** Target acceleration of beginning and end of course of motion. */
-            public static final double ACCELERATION = 0; // TODO find good value
-            /** Target jerk along course of motion. */
-            public static final double JERK = 0; // TODO find good value
+    public static final class MOTIONMAGIC { //TODO 
+            public static final double CRUISE_VELOCITY = 0; 
+            public static final double ACCELERATION = 0;
+            public static final double JERK = 0;
         }
     }
 
-    /** Object for left pivot motor */
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
 
-    /** Object for right pivot motor */
     private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
 
     private final TalonFXConfiguration leftMotorConfigs = new TalonFXConfiguration();
@@ -129,7 +103,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     /** Tracks whether the pivot has been initialized (for example, if position has been reset). */
     private boolean initialized = false;
 
-    /** Method for applying configs to pivot motor  */
     public Arm(PositionTracker positionTracker) {
         leftMotorConfigs.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
         rightMotorConfigs.MotorOutput.Inverted = RIGHT_MOTOR.INVERTED_VALUE;
