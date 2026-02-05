@@ -100,18 +100,7 @@ public class Hopper extends SubsystemBase implements BaseIntake{
         }).withName("hopper.SpinAtVelocityCommand");
     }
 
-    /** 
-     * periodic method for hopper motor
-     * called 50 times a second by {@link edu.wpi.first.wpilibj2.command.CommandScheduler CommandScheduler}
-     */
-    @Override
-    public void periodic() {
-        //Current and voltage logging
-        SmartDashboard.putNumber("hopper/motor/voltage", motor.getMotorVoltage().getValueAsDouble());
-        SmartDashboard.putNumber("hopper/motor/current", motor.getStatorCurrent().getValueAsDouble());
-        SmartDashboard.putNumber("hopper/motor/velocity", motor.getVelocity().getValueAsDouble());
-        //Don't control motors here
-    }
+
     @Override
     public Command runRollersCommand() {
         return startEnd (() -> {
@@ -121,6 +110,7 @@ public class Hopper extends SubsystemBase implements BaseIntake{
             stop();
         }).withName("Hopper.runRollersCommand");
     }
+    
     @Override
     public Command reverseRollersCommand() {
         return startEnd (() -> {

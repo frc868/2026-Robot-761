@@ -2,6 +2,9 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.Climber.Constants.CLIMBER_POSITION;
+import frc.robot.subsystems.Climber.Constants.LEFT_MOTOR;
+import frc.robot.subsystems.Climber.Constants.RIGHT_MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Voltage;
@@ -21,12 +24,14 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import frc.robot.subsystems.Climber.Constants;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
 
-public class Climber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
+import static frc.robot.subsystems.Climber.Constants.*;
+
+
+public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION> {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
@@ -40,20 +45,19 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
      * 
      */
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(), Constants.SUBSYSTEM_CONSTANTS.TOLERANCE);
+        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(), TOLERANCE);
     }
 
     /**
      * takes rotation in mechanism rotatoins and converst it to inches (height of mechanism)
      */
     private double rotationToInches(double rotation){
-        return rotation / Constants.SUBSYSTEM_CONSTANTS.GEAR_RATIO * Math.PI * Constants.SUBSYSTEM_CONSTANTS.WHEEL_DIAMETER
-        + Math.PI * Constants.SUBSYSTEM_CONSTANTS.WHEEL_DIAMETER/4 + Constants.SUBSYSTEM_CONSTANTS.CHAIN_LINEAR_SECTION_LENGTH/2; //TODO check with ro to see where they wil put center and stuff
+        return rotation / GEAR_RATIO * Math.PI * WHEEL_DIAMETER
+        + Math.PI * WHEEL_DIAMETER/4 + CHAIN_LINEAR_SECTION_LENGTH/2; //TODO check with ro to see where they wil put center and stuff
     }
 
     public static final class Constants{
 
-        public static final class SUBSYSTEM_CONSTANTS{
 
             public static final double TOLERANCE = 0.0;
 
@@ -116,6 +120,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
                 //in meters
                 BOTTOM(-1.0),
                 ORIGIN(0.0),
+                FINALPOSITION(0.0),
                 TOP(1.0);
                 //origin should be dead center so either side is level with the other. Positive and negative are offset.
                 //TODO change values cuz they are placeholders MAKE IT INCHES
@@ -126,7 +131,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
                     this.value = v;
                 }
             }
-        }
+        
 
 
         public static final class LEFT_MOTOR{
@@ -154,39 +159,39 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
 
     public Climber() {
 
-        leftConfig.MotorOutput.withInverted(Constants.LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
-        leftConfig.CurrentLimits.withStatorCurrentLimit(Constants.SUBSYSTEM_CONSTANTS.CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
+        leftConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
+        leftConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
         leftMotor.getConfigurator().apply(leftConfig);
 
-        rightConfig.MotorOutput.withInverted(Constants.RIGHT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
-        rightConfig.CurrentLimits.withStatorCurrentLimit(Constants.SUBSYSTEM_CONSTANTS.CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
+        rightConfig.MotorOutput.withInverted(RIGHT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
+        rightConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
         rightMotor.getConfigurator().apply(rightConfig);
 
-        leftConfig.Slot0.kS = Constants.SUBSYSTEM_CONSTANTS.KS;
-        leftConfig.Slot0.kG = Constants.SUBSYSTEM_CONSTANTS.KG;
-        leftConfig.Slot0.kV = Constants.SUBSYSTEM_CONSTANTS.KV;
-        leftConfig.Slot0.kA = Constants.SUBSYSTEM_CONSTANTS.KA;
-        leftConfig.Slot0.kP = Constants.SUBSYSTEM_CONSTANTS.KP;
-        leftConfig.Slot0.kI = Constants.SUBSYSTEM_CONSTANTS.KI;
-        leftConfig.Slot0.kD = Constants.SUBSYSTEM_CONSTANTS.KD;
+        leftConfig.Slot0.kS = KS;
+        leftConfig.Slot0.kG = KG;
+        leftConfig.Slot0.kV = KV;
+        leftConfig.Slot0.kA = KA;
+        leftConfig.Slot0.kP = KP;
+        leftConfig.Slot0.kI = KI;
+        leftConfig.Slot0.kD = KD;
         leftConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         leftConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        rightConfig.Slot0.kS = Constants.SUBSYSTEM_CONSTANTS.KS;
-        rightConfig.Slot0.kG = Constants.SUBSYSTEM_CONSTANTS.KG;
-        rightConfig.Slot0.kV = Constants.SUBSYSTEM_CONSTANTS.KV;
-        rightConfig.Slot0.kA = Constants.SUBSYSTEM_CONSTANTS.KA;
-        rightConfig.Slot0.kP = Constants.SUBSYSTEM_CONSTANTS.KP;
-        rightConfig.Slot0.kI = Constants.SUBSYSTEM_CONSTANTS.KI;
-        rightConfig.Slot0.kD = Constants.SUBSYSTEM_CONSTANTS.KD;
+        rightConfig.Slot0.kS = KS;
+        rightConfig.Slot0.kG = KG;
+        rightConfig.Slot0.kV = KV;
+        rightConfig.Slot0.kA = KA;
+        rightConfig.Slot0.kP = KP;
+        rightConfig.Slot0.kI = KI;
+        rightConfig.Slot0.kD = KD;
         rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        leftConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
-        leftConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
+        leftConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
+        leftConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
 
-        rightConfig.MotionMagic.MotionMagicCruiseVelocity = Constants.SUBSYSTEM_CONSTANTS.MAX_VELOCITY;
-        rightConfig.MotionMagic.MotionMagicAcceleration = Constants.SUBSYSTEM_CONSTANTS.MAX_ACCELERATION;
+        rightConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
+        rightConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
     }
 
     /**
@@ -227,7 +232,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     }
 
     @Override
-    public Command moveToPositionCommand(Supplier<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> goalPositionSupplier) {
+    public Command moveToPositionCommand(Supplier<CLIMBER_POSITION> goalPositionSupplier) {
         return moveToArbitraryPositionCommand(() -> Units.Meters.of(goalPositionSupplier.get().value));
     }//line 178
 
@@ -287,10 +292,27 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Consta
     public Command repeattoMaxAndBackCommand(int times) { //Repeats toMaxAndBack the specified number of climb levels
         final int[] counter = {0};
         return Commands.sequence(
-                moveToPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION.TOP), //Moving to level position
-                moveToPositionCommand(() -> Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION.BOTTOM) //return to middle (starting) position
-        ).repeatedly().until(() -> counter[0]++ == times)
-                .withName("elevator.toMaxAndBack");
+                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), //Moving to level position
+                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM)) //return to middle (starting) position
+        .repeatedly().until(() -> counter[0]++ == times)
+        .withName("elevator.toMaxAndBack");
     }
 
+    /**
+     * Command that climbs climber to L3
+     * @return the command
+     */
+    public Command ClimbToL3() {
+        return Commands.sequence(
+            //Climber default command should be hold position at origin
+                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), //Arms above L1
+                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), //On L1, climbing to L2
+                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), //Climbing other arm to L2
+                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), //On L2, climbing to L3
+                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), //Climbing other arm to L3
+                moveToPositionCommand(() -> CLIMBER_POSITION.FINALPOSITION)) //Going slightly down to get bumpers over
+                .repeatedly()
+                .withName("elevator.toMaxAndBack");
+    }
+    
 }
