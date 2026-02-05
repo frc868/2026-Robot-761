@@ -4,12 +4,14 @@
 
 package frc.robot;
 
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.*;
 
 public class RobotContainer {
   Drivetrain drivetrain = new Drivetrain();
+  Shooter shooter = new Shooter();
 
   public RobotContainer() {
     configureBindings();

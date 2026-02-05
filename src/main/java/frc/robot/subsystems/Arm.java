@@ -54,8 +54,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static enum Position { //TODO
-        L1(0.0),
-        L2(0.0),
+        STOW(0.0),
+        DEPLOY(0.0),
         HARD_STOP(0.0);
         public final double position;
 
@@ -94,7 +94,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.L1.position);
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.position);
     /** Request object for setting elevator motors' voltage directly. */
     private final VoltageOut voltageRequest = new VoltageOut(0); // TODO find good value
     /** Request object for stopping the motor. */
@@ -163,8 +163,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public void resetPosition() {
-        leftMotor.setPosition(Position.L1.position);
-        rightMotor.setPosition(Position.L1.position);
+        leftMotor.setPosition(Position.STOW.position);
+        rightMotor.setPosition(Position.STOW.position);
     }
 
     @Override
