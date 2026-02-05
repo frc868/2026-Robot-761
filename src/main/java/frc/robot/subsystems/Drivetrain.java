@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -51,7 +52,10 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -71,9 +75,11 @@ import frc.robot.subsystems.Drivetrain.Constants.FrontRight;
 
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
-@SuppressWarnings("Unused")
 
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
+
+    
+
     public static final class Constants {
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
@@ -198,8 +204,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 5,
                 12);
     }
+    private final CANBus CANBus = new CANBus("canivore");
 
-    private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
+    private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CANBus);
     private DriveMode driveMode = DriveMode.FIELD_ORIENTED;
 
     private boolean isControlledRotationEnabled = false;
@@ -238,16 +245,17 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             sysIdConfigDrive, sysIdConfigSteer, 1);
 
     @Override
-    public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
-            DoubleSupplier thetaSpeedSupplier) {
+    public Command teleopDriveCommand(Supplier<LinearVelocity> xSpeedSupplier, Supplier<LinearVelocity> ySpeedSupplier,
+            Supplier<AngularVelocity> thetaSpeedSupplier) {
+    
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
         SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
 
         return run(() -> {
-            double xSpeed = xSpeedSupplier.getAsDouble();
-            double ySpeed = ySpeedSupplier.getAsDouble();
-            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
+            double xSpeed = xSpeedSupplier.get().in(MetersPerSecond);
+            double ySpeed = ySpeedSupplier.get().in(MetersPerSecond);
+            double thetaSpeed = thetaSpeedSupplier.get().in(RadiansPerSecond);
 
             xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
             ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
@@ -274,16 +282,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
-    public Command controlledRotateCommand(DoubleSupplier angle) {
+    public Command controlledRotateCommand(Supplier<Angle> angleSupplier) {
         return Commands.run(() -> {
             if (!isControlledRotationEnabled) {
                 rotationController.reset(drivetrain.getRotation().getRadians());
             }
             isControlledRotationEnabled = true;
             if (Utils.shouldFlipValueToRed())
-                rotationController.setGoal(angle.getAsDouble() + Math.PI);
+                rotationController.setGoal(angleSupplier.get().in(Degrees) + Math.PI);
             else
-                rotationController.setGoal(angle.getAsDouble());
+                rotationController.setGoal(angleSupplier.get().in(Degrees));
         }).withName("drivetrain.controlledRotate");
     }
 
@@ -306,7 +314,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
-    public Command turnWheelsToAngleCommand(double angle) {
+    public Command turnWheelsToAngleCommand(Angle angle) {
         return Commands.runOnce(() -> {
             drivetrain.setStates(new SwerveModuleState[] {
                     new SwerveModuleState(0, new Rotation2d(angle)),
@@ -354,8 +362,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
-    public Command setDriveCurrentLimitCommand(int currentLimit) {
-        return runOnce(() -> drivetrain.setDriveCurrentLimits(currentLimit))
+    public Command setDriveCurrentLimitCommand(Current currentLimit) {
+        return runOnce(() -> drivetrain.setDriveCurrentLimits((int) currentLimit.in(Amps)))
         .withName("drivetrain.setDriveCurrentLimit");
     }
 
@@ -387,5 +395,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public Command sysIdSteerDynamicCommand(Direction direction) {
         return drivetrain.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdDriveSteer");
     }
+
+
+
+
+
+
+
 
 }
