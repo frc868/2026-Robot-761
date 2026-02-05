@@ -33,6 +33,12 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final class ARM {
             /**Acceptable range for goal position (used for atGoal command) */
             public static final double GOAL_POSITION_RANGE = 0.0; // TODO find good value
+
+            public static final double GEAR_RATIO = 23.0;
+
+            public static final double STOW_POSITION = 139.46;
+
+            public static final double PLOY_POSITION = 28.0;
         }
 
         public static final class LEFT_MOTOR {
