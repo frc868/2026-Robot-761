@@ -146,10 +146,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             public static final int ENCODER_ID = 4;
             public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
         }
+
         public static final double XY_kP = 0.0; // TODO
         public static final double XY_kI = 0.0; // TODO
         public static final double XY_kD = 0.0; // TODO'
-    
+
         public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0;
         public static final double PATH_FOLLOWING_ROTATION_kP = 0.0;
 
@@ -209,7 +210,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CANBus);
     private DriveMode driveMode = DriveMode.FIELD_ORIENTED;
 
-
     @Log(groups = "control")
     private boolean isControlledRotationEnabled = false;
 
@@ -218,7 +218,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Log(groups = "control")
     private double driveToPoseScalar = 0.0;
 
-    public static final double XY_FF_MIN_RANGE = 0.0; // what even are this 2
+    //Linear xy translation when feedforward should be used min and max ranges.
+    public static final double XY_FF_MIN_RANGE= 0.0; // what even are this 2
     public static final double XY_FF_MAX_RANGE = 0.0; // what even are this 2
 
     private final ProfiledPIDController rotationController = new ProfiledPIDController(
