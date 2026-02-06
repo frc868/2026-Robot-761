@@ -11,6 +11,8 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
 
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import java.util.function.Supplier;
 
@@ -30,7 +32,7 @@ import edu.wpi.first.units.measure.Distance;
 
 import static frc.robot.subsystems.Climber.Constants.*;
 
-
+@LoggedObject
 public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION> {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
@@ -158,6 +160,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     private final TalonFXConfiguration rightConfig = new TalonFXConfiguration();
 
     public Climber() {
+        leftMotor.getClosedLoopReference().setUpdateFrequency(50);
+        leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+        rightMotor.getClosedLoopReference().setUpdateFrequency(50);
+        rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("left motor climber.java can bus", leftMotor.getPosition(),  leftMotor.getVelocity(),  leftMotor.getAcceleration(),  leftMotor.getMotorVoltage());
+        SignalManager.register("right motor climber.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(), rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
         leftConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
         leftConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);

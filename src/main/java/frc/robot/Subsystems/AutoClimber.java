@@ -8,6 +8,8 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
 
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import java.util.function.Supplier;
 
@@ -26,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
 
+@LoggedObject
 public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Constants.SUBSYSTEM_CONSTANTS.CLIMBER_POSITION> {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
@@ -100,6 +103,11 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Co
 
     private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     public AutoClimber() {
+
+        leftMotor.getClosedLoopReference().setUpdateFrequency(50);
+        leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("left motor autoclimber.java can bus",  leftMotor.getPosition(),  leftMotor.getVelocity(),  leftMotor.getAcceleration(),  leftMotor.getMotorVoltage());
 
         leftConfig.MotorOutput.withInverted(Constants.LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
         leftConfig.CurrentLimits.withStatorCurrentLimit(Constants.SUBSYSTEM_CONSTANTS.CURRENT_LIMIT).withStatorCurrentLimitEnable(true);

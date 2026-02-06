@@ -16,6 +16,8 @@ import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 
@@ -25,9 +27,14 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
+import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
+import frc.robot.subsystems.Shooter.Constants.MOTOR_CONFIG;
+import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
+@LoggedObject
 public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     public static final class Constants {
@@ -92,6 +99,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
 
     public Shooter() {
+        leftMotor.getClosedLoopReference().setUpdateFrequency(50);
+        leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+        rightMotor.getClosedLoopReference().setUpdateFrequency(50);
+        rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("left motor shooter.java can bus", leftMotor.getPosition(),  leftMotor.getVelocity(),  leftMotor.getAcceleration(),  leftMotor.getMotorVoltage());
+        SignalManager.register("right motor shooter.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(), rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
+
         leftConfig.MotorOutput
             .withInverted(LEFT_MOTOR.INVERTED)
             .withNeutralMode(NeutralModeValue.Coast);
