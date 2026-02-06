@@ -18,7 +18,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControls(0, drivetrain);
+    Controls.configureControlsTesting(0, drivetrain);
 
   }
 
