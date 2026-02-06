@@ -245,17 +245,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             sysIdConfigDrive, sysIdConfigSteer, 1);
 
     @Override
-    public Command teleopDriveCommand(Supplier<LinearVelocity> xSpeedSupplier, Supplier<LinearVelocity> ySpeedSupplier,
-            Supplier<AngularVelocity> thetaSpeedSupplier) {
-    
+    public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
+            DoubleSupplier thetaSpeedSupplier) {
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
         SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
 
         return run(() -> {
-            double xSpeed = xSpeedSupplier.get().in(MetersPerSecond);
-            double ySpeed = ySpeedSupplier.get().in(MetersPerSecond);
-            double thetaSpeed = thetaSpeedSupplier.get().in(RadiansPerSecond);
+            double xSpeed = xSpeedSupplier.getAsDouble();
+            double ySpeed = ySpeedSupplier.getAsDouble();
+            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
 
             xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
             ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
