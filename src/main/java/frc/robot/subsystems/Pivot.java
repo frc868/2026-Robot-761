@@ -12,6 +12,8 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Voltage;
@@ -27,6 +29,7 @@ import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
 import frc.robot.subsystems.Pivot.Constants.Position;
 import edu.wpi.first.units.Units;
 
+@LoggedObject
 public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants { //TODO
@@ -84,6 +87,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     /** Method for applying configs to pivot motor  */
     public Pivot(PositionTracker positionTracker) {
+        motor.getClosedLoopReference().setUpdateFrequency(50);
+        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("motor pivot.java can bus", motor.getPosition(), motor.getVelocity(), motor.getAcceleration(), motor.getMotorVoltage());
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
 

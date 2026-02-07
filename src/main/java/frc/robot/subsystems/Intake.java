@@ -7,11 +7,14 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Intake.Constants.*;
-import frc.robot.subsystems.Intake.Constants.Voltage;
 
+@LoggedObject
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
@@ -37,6 +40,11 @@ public class Intake extends SubsystemBase implements BaseIntake {
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Intake() {
+        motor.getClosedLoopReference().setUpdateFrequency(50);
+        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("motor intake.java can bus", motor.getPosition(), motor.getVelocity(), motor.getAcceleration(), motor.getMotorVoltage());
+
         motor.setNeutralMode(NeutralModeValue.Brake);
 
         motorConfig.MotorOutput.Inverted = INTAKE_MOTOR.INVERTED;

@@ -38,6 +38,7 @@ import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -73,6 +74,7 @@ import frc.robot.subsystems.Drivetrain.Constants.FrontRight;
 
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
+@LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     public static final class Constants {

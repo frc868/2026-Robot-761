@@ -17,6 +17,10 @@ import frc.robot.subsystems.Hopper.Constants.MOTOR;
 import frc.robot.subsystems.Hopper.Constants.Voltage;
 import static frc.robot.subsystems.Hopper.Constants.*;
 
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+@LoggedObject
 public class Hopper extends SubsystemBase implements BaseIntake{
     public static final class Constants {
         /** Voltage constants for forward and reverse */
@@ -71,6 +75,10 @@ public class Hopper extends SubsystemBase implements BaseIntake{
      * @return an instance of the hopper class
      */
     public Hopper() {
+        motor.getClosedLoopReference().setUpdateFrequency(50);
+        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("motor hopper.java can bus", motor.getPosition(), motor.getVelocity(), motor.getAcceleration(), motor.getMotorVoltage());
         //Configuring everything using all of the defined constants
         motorConfig.MotorOutput
             .withInverted(MOTOR.INVERTED)

@@ -21,12 +21,20 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import static frc.robot.subsystems.Arm.Constants.*;
 
+import frc.robot.subsystems.Arm.Constants.ARM;
 import frc.robot.subsystems.Arm.Constants.FEEDFORWARD;
+import frc.robot.subsystems.Arm.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Arm.Constants.MM;
 import frc.robot.subsystems.Arm.Constants.MOTIONMAGIC;
 import frc.robot.subsystems.Arm.Constants.Position;
+import frc.robot.subsystems.Arm.Constants.RIGHT_MOTOR;
 import edu.wpi.first.units.Units;
 
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+@LoggedObject
 public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
@@ -104,6 +112,15 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     private boolean initialized = false;
 
     public Arm(PositionTracker positionTracker) {
+        //TODO the bus
+        leftMotor.getClosedLoopReference().setUpdateFrequency(50);
+        leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+        rightMotor.getClosedLoopReference().setUpdateFrequency(50);
+        rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("left motor arm.java can bus", leftMotor.getPosition(),  leftMotor.getVelocity(),  leftMotor.getAcceleration(),  leftMotor.getMotorVoltage());
+        SignalManager.register("right motor arm.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(), rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
+
         leftMotorConfigs.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
         rightMotorConfigs.MotorOutput.Inverted = RIGHT_MOTOR.INVERTED_VALUE;
         
