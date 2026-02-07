@@ -146,7 +146,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             public static final int ENCODER_ID = 12;
             public static final Angle ENCODER_OFFSET = Degrees.of(-0.0311650390625);
         }
-        
+
         public static final double XY_kP = 8;
         public static final double XY_kI = 0;
         public static final double XY_kD = 0.05;
@@ -222,9 +222,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final double XY_FF_MIN_RANGE = 0.1; // what even are this 2
     public static final double XY_FF_MAX_RANGE = 0.15; // what even are this 2
 
-        public static final double THETA_kP = 8;
-        public static final double THETA_kI = 0;
-        public static final double THETA_kD = 0.5;
+    public static final double THETA_kP = 8;
+    public static final double THETA_kI = 0;
+    public static final double THETA_kD = 0.5;
 
     private final ProfiledPIDController rotationController = new ProfiledPIDController(
             SWERVE_CONSTANTS.STEER_kP, SWERVE_CONSTANTS.STEER_kI, SWERVE_CONSTANTS.STEER_kD, THETA_CONSTRAINTS);
@@ -447,55 +447,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command coastMotorsCommand() {
         return runOnce(() -> {
-            System.out.println("stop drivetrian");
-            drivetrain.stop();
-        }).andThen(() -> {
-            System.out.println("Coast motors");
             drivetrain.setMotorNeutralModes(NeutralModeValue.Coast);
-        }).finallyDo(() -> {
-            System.out.println("brake motors");
-            drivetrain.setMotorNeutralModes(NeutralModeValue.Brake);
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("drivetrain.coastMotors");
     }
-
-    public Command coastMotorsCommand2() {
-        return runOnce(() -> {
-            drivetrain.setMotorNeutralModes(NeutralModeValue.Coast);
-        });
-    }
-
-    
-    public Command driveMotorsCommand(DoubleSupplier voltage) {
-        return run(() -> {
-            drivetrain.setStates(new SwerveModuleState[] {
-                    new SwerveModuleState(voltage.getAsDouble(), Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(voltage.getAsDouble(), Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(voltage.getAsDouble(), Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(voltage.getAsDouble(), Rotation2d.fromDegrees(15))
-            });
-        }).withName("drivetrain.wheelLock");
-    }
-    //     public Command coastMotorsCommand3() {
-    //     return runOnce(drivetrain::stopMotor)
-    //         .andThen(()->{
-    //             elevatorConfig.idleMode(IdleMode.kCoast);
-    //             elevatorMotor.configure(elevatorConfig, ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
-    //         }).finallyDo((d)->{
-    //             elevatorConfig.idleMode(IdleMode.kBrake);
-    //             elevatorMotor.configure(elevatorConfig, ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
-    //         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-    //         .withName("elevator.coastMotors");
-    // }
-
-    // public Command coastMotorsCommand() {
-    // return runOnce(() ->
-    // drivetrain.stop()).andThen(() ->
-    // drivetrain.setMotorNeutralModes(NeutralModeValue.Coast))
-    // .finallyDo(() -> drivetrain.setMotorNeutralModes(NeutralModeValue.Brake))
-    // .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-    // .withName("drivetrain.coastMotors");
-
-    // }
 
     @Override
     public Command sysIdDriveQuasistaticCommand(Direction direction) {
@@ -515,6 +469,28 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command sysIdSteerDynamicCommand(Direction direction) {
         return drivetrain.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdDriveSteer");
+    }
+
+    public Command driveMotorsCommand(DoubleSupplier metersPerSecond) {
+        return run(() -> {
+            drivetrain.setStates(new SwerveModuleState[] {
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15))
+            });
+        }).withName("drivetrain.wheelLock");
+    }
+
+    public Command steerMotorsCommand() {
+        return run(() -> {
+            drivetrain.setStates(new SwerveModuleState[] {
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(15)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(15)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(15)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(15))
+            });
+        }).withName("drivetrain.wheelLock");
     }
 
 }

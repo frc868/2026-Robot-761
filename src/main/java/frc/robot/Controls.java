@@ -23,6 +23,7 @@ public class Controls {
         // controller.x().toggleOnTrue(drivetrain.coastMotorsCommand());
 
         drivetrain.setDefaultCommand(drivetrain.driveMotorsCommand(() -> -controller.getLeftY() * 1.5));
+        
         controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
         controller.y().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
         controller.b().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
