@@ -487,44 +487,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return drivetrain.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdDriveSteer");
     }
 
-
     /**
      * Command to run whats essentially arcade drive on an xbox controller
-     * @param metersPerSecond [-1,1] value, maxes out at 1 meter per second
+     * 
+     * @param metersPerSecond    [-1,1] value, maxes out at 1 meter per second
      * @param rotationsPerSecond [-1,1] value, controls rotation from -90 to 90
      * @return the command
      */
     public Command basicTeleopCommand(DoubleSupplier metersPerSecond, DoubleSupplier rotationsPerSecond) {
         return run(() -> {
             drivetrain.setStatesClosedLoop(new SwerveModuleState[] {
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(),
+                            Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble() * 90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(),
+                            Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble() * 90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(),
+                            Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble() * 90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(),
+                            Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble() * 90.0)),
             });
         }).withName("drivetrain.basicTeleopCommand");
-    }
-
-
-
-    public Command teleopDriveXboxCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
-            DoubleSupplier thetaSpeedSupplier) {
-        return run(() -> {
-            //R
-            double xSpeed = xSpeedSupplier.getAsDouble();
-            double ySpeed = ySpeedSupplier.getAsDouble();
-            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
-
-            xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
-            ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
-            thetaSpeed = MathUtil.applyDeadband(thetaSpeed, Controls.DEADBAND);
-
-            xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond);
-
-            drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
-        }).withName("drivetrain.teleopDrive");
     }
 
 }
