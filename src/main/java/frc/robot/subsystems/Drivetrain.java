@@ -80,19 +80,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final class Constants {
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = 0.0;
+            SWERVE_CONSTANTS.DRIVE_kP = 0;
             SWERVE_CONSTANTS.DRIVE_kI = 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kS = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kA = 0.0;
-
-            SWERVE_CONSTANTS.STEER_kP = 0.0;
+            SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
+            SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
+            SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
+            
+            SWERVE_CONSTANTS.STEER_kP = 100.0;
             SWERVE_CONSTANTS.STEER_kI = 0.0;
-            SWERVE_CONSTANTS.STEER_kD = 0.0;
-            SWERVE_CONSTANTS.STEER_kS = 0.0;
-            SWERVE_CONSTANTS.STEER_kV = 0.0;
-            SWERVE_CONSTANTS.STEER_kA = 0.0;
+            SWERVE_CONSTANTS.STEER_kD = 1.0;
+            SWERVE_CONSTANTS.STEER_kS = 0;
+            SWERVE_CONSTANTS.STEER_kV = 0;
+            SWERVE_CONSTANTS.STEER_kA = 0;
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 5.14;
             SWERVE_CONSTANTS.STEER_GEARING = 24.0;
