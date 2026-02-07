@@ -10,6 +10,7 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Pounds;
+import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
@@ -104,10 +105,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8);
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(5);
-            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RotationsPerSecond.of(5);
-            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(5);
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(5.41);
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(32);
+            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(125 * 2 * Math.PI);
+            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(10 * 125.5 *Math.PI);
 
             SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -166,7 +167,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double WHEEL_BASE = Units.inchesToMeters(22.0);
 
         public static final Mass ROBOT_MASS = Pounds.of(50); // TODO simvalue
-        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.0); // TODO
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.01); // TODO
+        
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3; // TODO
 
