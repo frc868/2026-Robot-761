@@ -12,6 +12,7 @@ import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Pounds;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
@@ -40,6 +41,15 @@ import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.Swerve
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import com.techhounds.houndutil.houndlog.loggers.MetadataLogger.MetadataRecord;
+import com.techhounds.houndutil.houndlog.FaultLogger;
+import com.techhounds.houndutil.houndlog.LogAnnotationHandler;
+import com.techhounds.houndutil.houndlog.LoggingManager;
+import com.techhounds.houndutil.houndlog.LogProfiles;
+import com.techhounds.houndutil.houndlog.LogType;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.loggers.MetadataLogger;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -81,13 +91,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final class Constants {
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = 0;
+            SWERVE_CONSTANTS.DRIVE_kP = 1.3;
             SWERVE_CONSTANTS.DRIVE_kI = 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = 0.0;
             SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
             SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
             SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
-            
+
             SWERVE_CONSTANTS.STEER_kP = 100.0;
             SWERVE_CONSTANTS.STEER_kI = 0.0;
             SWERVE_CONSTANTS.STEER_kD = 1.0;
@@ -105,10 +115,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(5.41);
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(32);
-            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(125 * 2 * Math.PI);
-            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(10 * 125.5 *Math.PI);
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(0.1);
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(0.1);
+            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(100);
+            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(100);
 
             SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -124,28 +134,28 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             public static final int DRIVE_ID = 1;
             public static final int STEER_ID = 2;
             public static final int ENCODER_ID = 9;
-            public static final Angle ENCODER_OFFSET = Degrees.of(0.37451171875);
+            public static final Angle ENCODER_OFFSET = Rotations.of(-0.123046875);
         }
 
         public static final class FrontRight {
             public static final int DRIVE_ID = 3;
             public static final int STEER_ID = 4;
             public static final int ENCODER_ID = 10;
-            public static final Angle ENCODER_OFFSET = Degrees.of(-0.180556640625);
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.32470703125);
         }
 
         public static final class BackLeft {
             public static final int DRIVE_ID = 5;
             public static final int STEER_ID = 6;
             public static final int ENCODER_ID = 11;
-            public static final Angle ENCODER_OFFSET = Degrees.of(-0.222470703);
+            public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
         }
 
         public static final class BackRight {
             public static final int DRIVE_ID = 7;
             public static final int STEER_ID = 8;
             public static final int ENCODER_ID = 12;
-            public static final Angle ENCODER_OFFSET = Degrees.of(-0.0311650390625);
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.197021484375);
         }
 
         public static final double XY_kP = 8;
@@ -197,7 +207,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         public static final class Controls {
             public static final double SLEW_RATE = 0.5; // TODO
-            public static final double DEADBAND = 0.1; // TODO
+            public static final double DEADBAND = 0.2; // TODO
             public static final double CURVE = 2; // TODO
 
         }
@@ -242,19 +252,22 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
                     DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
             SWERVE_MODULE_LOCATIONS);
-
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(
             FrontLeft.DRIVE_ID, FrontLeft.STEER_ID, FrontLeft.ENCODER_ID,
             CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
             FrontLeft.ENCODER_OFFSET, SWERVE_CONSTANTS);
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule frontRight = new KrakenCoaxialSwerveModule(
             FrontRight.DRIVE_ID, FrontRight.STEER_ID, FrontRight.ENCODER_ID,
             CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
             FrontRight.ENCODER_OFFSET, SWERVE_CONSTANTS);
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule backLeft = new KrakenCoaxialSwerveModule(
             BackLeft.DRIVE_ID, BackLeft.STEER_ID, BackLeft.ENCODER_ID,
             CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
             BackLeft.ENCODER_OFFSET, SWERVE_CONSTANTS);
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule backRight = new KrakenCoaxialSwerveModule(
             BackRight.DRIVE_ID, BackRight.STEER_ID, BackRight.ENCODER_ID,
             CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
@@ -273,6 +286,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
 
         return run(() -> {
+
             double xSpeed = xSpeedSupplier.getAsDouble();
             double ySpeed = ySpeedSupplier.getAsDouble();
             double thetaSpeed = thetaSpeedSupplier.getAsDouble();
@@ -473,40 +487,37 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return drivetrain.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdDriveSteer");
     }
 
-    public Command driveMotorsCommand(DoubleSupplier metersPerSecond) {
+
+    /**
+     * Command to run whats essentially arcade drive on an xbox controller
+     * @param metersPerSecond [-1,1] value, maxes out at 1 meter per second
+     * @param rotationsPerSecond [-1,1] value, controls rotation from -90 to 90
+     * @return the command
+     */
+    public Command basicTeleopCommand(DoubleSupplier metersPerSecond, DoubleSupplier rotationsPerSecond) {
         return run(() -> {
-            drivetrain.setStates(new SwerveModuleState[] {
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(15))
+            drivetrain.setStatesClosedLoop(new SwerveModuleState[] {
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
+                    new SwerveModuleState(metersPerSecond.getAsDouble(), Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble()*90.0)),
             });
-        }).withName("drivetrain.wheelLock");
+        }).withName("drivetrain.basicTeleopCommand");
     }
 
-    public Command steerMotorsCommand() {
-        return run(() -> {
-            drivetrain.setStates(new SwerveModuleState[] {
-                    new SwerveModuleState(0, Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(0, Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(0, Rotation2d.fromDegrees(15)),
-                    new SwerveModuleState(0, Rotation2d.fromDegrees(15))
-            });
-        }).withName("drivetrain.wheelLock");
-    }
 
-    public Command chassisSpeedsCommand() {
-        return run (() -> 
-        drivetrain.drive(new ChassisSpeeds(1, 1, 25), DriveMode.FIELD_ORIENTED));
-
-    }
 
     public Command teleopDriveXboxCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
         return run(() -> {
+            //R
             double xSpeed = xSpeedSupplier.getAsDouble();
             double ySpeed = ySpeedSupplier.getAsDouble();
             double thetaSpeed = thetaSpeedSupplier.getAsDouble();
+
+            xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
+            ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
+            thetaSpeed = MathUtil.applyDeadband(thetaSpeed, Controls.DEADBAND);
 
             xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
             ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
@@ -515,5 +526,5 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
         }).withName("drivetrain.teleopDrive");
     }
-    
+
 }
