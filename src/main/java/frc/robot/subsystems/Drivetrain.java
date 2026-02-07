@@ -168,7 +168,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         public static final Mass ROBOT_MASS = Pounds.of(50); // TODO simvalue
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.01); // TODO
-        
+
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3; // TODO
 
@@ -495,4 +495,25 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         }).withName("drivetrain.wheelLock");
     }
 
+    public Command chassisSpeedsCommand() {
+        return run (() -> 
+        drivetrain.drive(new ChassisSpeeds(1, 1, 25), DriveMode.FIELD_ORIENTED));
+
+    }
+
+    public Command teleopDriveXboxCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
+            DoubleSupplier thetaSpeedSupplier) {
+        return run(() -> {
+            double xSpeed = xSpeedSupplier.getAsDouble();
+            double ySpeed = ySpeedSupplier.getAsDouble();
+            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
+
+            xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond);
+
+            drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
+        }).withName("drivetrain.teleopDrive");
+    }
+    
 }

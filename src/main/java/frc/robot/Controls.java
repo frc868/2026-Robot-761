@@ -1,6 +1,5 @@
 package frc.robot;
 
-
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -22,8 +21,15 @@ public class Controls {
         // controller.a().onTrue(drivetrain.wheelLockCommand());
         // controller.x().toggleOnTrue(drivetrain.coastMotorsCommand());
 
-        drivetrain.setDefaultCommand(drivetrain.driveMotorsCommand(() -> -controller.getLeftY() * 1.5));
+        // drivetrain.setDefaultCommand(drivetrain.driveMotorsCommand(() ->
+        // -controller.getLeftY() * 1.5));
         
+        drivetrain.setDefaultCommand(
+                drivetrain.teleopDriveXboxCommand(
+                        () -> -controller.getLeftY(),
+                        () -> -controller.getLeftX(),
+                        () -> -controller.getRightY()));
+
         controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
         controller.y().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
         controller.b().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
