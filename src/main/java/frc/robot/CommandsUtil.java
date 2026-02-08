@@ -7,13 +7,15 @@ import frc.robot.subsystems.*;
 import frc.robot.subsystems.Arm.Constants.Position;
 
 public class CommandsUtil {
+    Drivetrain drivetrain = new Drivetrain();
+    
 
+    /**
+     * When robot is at climber spot and aligned
+     */
     public static Command climbCommand(Drivetrain drivetrain, Shooter shooter, Climber climber, AutoClimber autoClimber,
             Arm arm, Pivot pivot, Intake intake, Hopper hopper, Feeder feeder) {
         return Commands.sequence(
-                Commands.parallel(
-                // I feel like something has to go here
-                ),
                 drivetrain.wheelLockCommand(),
                 climber.ClimbToL3());
     }

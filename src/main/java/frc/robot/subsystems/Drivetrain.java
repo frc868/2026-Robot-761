@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.FeetPerSecond;
 import static edu.wpi.first.units.Units.FeetPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Inches;
@@ -65,6 +66,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Mass;
@@ -168,6 +170,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final boolean DRIVE_INVERTED = false;
         public static final boolean STEER_INVERTED = false;
         public static final boolean ENCODER_INVERTED = false;
+
+
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.0);
+        public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.0);
+
 
         public static final Distance WHEEL_DIAMETER = Inches.of(4.0);
         public static final Distance WHEEL_RADIUS = Inches.of(2.0);
@@ -273,11 +280,15 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
             BackRight.ENCODER_OFFSET, SWERVE_CONSTANTS);
 
-    private final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
+    final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
             frontLeft, frontRight, backLeft, backRight,
             pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,
             sysIdConfigDrive, sysIdConfigSteer, 1);
 
+    public Drivetrain() {
+        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians), ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
+        rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
+    }
     @Override
     public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
