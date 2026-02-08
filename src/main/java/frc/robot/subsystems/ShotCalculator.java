@@ -19,7 +19,7 @@ public class ShotCalculator extends SubsystemBase {
 
     private final Drivetrain drivetrain;
 
-    //Numbers needed for shotCalculator
+    // Numbers needed for shotCalculator
     @Log
     private Pose3d yawPose3d;
     @Log
@@ -29,12 +29,9 @@ public class ShotCalculator extends SubsystemBase {
     @Log
     private double distanceToGoal;
 
-
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
     }
-
-
 
     @Override
     public void periodic() {

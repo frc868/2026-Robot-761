@@ -40,9 +40,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
 
-
-
-public class Vision extends SubsystemBase implements BaseVision{
+public class Vision extends SubsystemBase implements BaseVision {
     public static final class CONSTANTS {
         public static final Matrix<N3, N1> SINGLE_TAG_STD_DEVS = VecBuilder.fill(0.5, 0.5, Double.MAX_VALUE);
         public static final Matrix<N3, N1> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.1, 0.1, Double.MAX_VALUE);
@@ -60,13 +58,12 @@ public class Vision extends SubsystemBase implements BaseVision{
             CAMERA_CONSTANTS.STDDEV_LATENCY = 0;
         }
 
-
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
-                //SHOOTER CAMERA
+                // SHOOTER CAMERA
                 new Transform3d(
                         new Translation3d(
-                                0, 
-                                0, 
+                                0,
+                                0,
                                 0),
                         new Rotation3d(0, Units.degreesToRadians(0),
                                 Units.degreesToRadians(0))),
@@ -74,21 +71,22 @@ public class Vision extends SubsystemBase implements BaseVision{
                 // CLIMBER CAMERA
                 new Transform3d(
                         new Translation3d(
-                                0, 
-                                0, 
+                                0,
+                                0,
                                 0),
                         new Rotation3d(0, Units.degreesToRadians(0),
                                 Units.degreesToRadians(0))),
-                //INTAKE CAMERA
+                // INTAKE CAMERA
                 new Transform3d(
                         new Translation3d(
-                                0, 
-                                0, 
+                                0,
+                                0,
                                 0),
                         new Rotation3d(0, Units.degreesToRadians(0),
                                 Units.degreesToRadians(0))),
         };
     }
+
     @Override
     public void updatePoseEstimator() {
         // TODO Auto-generated method stub
@@ -118,5 +116,5 @@ public class Vision extends SubsystemBase implements BaseVision{
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'setSimPoseSupplier'");
     }
-    
+
 }

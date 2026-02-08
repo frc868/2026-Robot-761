@@ -32,39 +32,43 @@ import edu.wpi.first.units.Units;
 @LoggedObject
 public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
-    public static final class Constants { //TODO
+    public static final class Constants { // TODO
         public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
         public static final double CURRENT_LIMIT = 40;
         public static final double GOAL_POSITION_RANGE = 0.0;
         public static final int CAN_ID = 14;
 
-        /**Enum for pivot positions */
-        public static enum Position { //TODO
-        HARD_STOP(0.0),
-        MIDDLE(7.5),
-        MAX(15),
-        L1(0.0); //here to remove the errors
-        public final double position;
+        public static final double GEAR_RATIO = 5.0;
+        public static final double LINKAGE_RATIO = 1 / 2.7;
+
+        /** Enum for pivot positions */
+        public static enum Position { // TODO
+            HARD_STOP(0.0),
+            MIDDLE(7.5),
+            MAX(15),
+            L1(0.0); // here to remove the errors
+
+            public final double position;
 
             private Position(final double position) {
                 this.position = position;
             }
         }
-    
-     public static final class FEEDFORWARD { //TODO
+
+        public static final class FEEDFORWARD { // TODO
             public static final double kG = 0;
             public static final double kS = 0;
             public static final double kV = 0;
             public static final double kA = 0;
         }
 
-     public static final class MM { //TODO
+        public static final class MM { // TODO
             public static final double kP = 0;
             public static final double kI = 0;
             public static final double kD = 0;
         }
 
-    public static final class MOTIONMAGIC { //TODO
+        public static final class MOTIONMAGIC { // TODO
             public static final double CRUISE_VELOCITY = 0;
             public static final double ACCELERATION = 0;
             public static final double JERK = 0;
@@ -74,7 +78,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     private final TalonFX motor = new TalonFX(CAN_ID);
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 
-     /**
+    /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
     private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.L1.position);
@@ -83,15 +87,19 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     /** Request object for stopping the motor. */
     private final NeutralOut stopRequest = new NeutralOut();
 
-    /** Tracks whether the pivot has been initialized (for example, if position has been reset). */
+    /**
+     * Tracks whether the pivot has been initialized (for example, if position has
+     * been reset).
+     */
     private boolean initialized = false;
 
-    /** Method for applying configs to pivot motor  */
+    /** Method for applying configs to pivot motor */
     public Pivot(PositionTracker positionTracker) {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("motor pivot.java can bus", motor.getPosition(), motor.getVelocity(), motor.getAcceleration(), motor.getMotorVoltage());
+        SignalManager.register("motor pivot.java can bus", motor.getPosition(), motor.getVelocity(),
+                motor.getAcceleration(), motor.getMotorVoltage());
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
 
@@ -102,6 +110,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kP = MM.kP;
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
+
+        motorConfigs.Feedback.SensorToMechanismRatio = GEAR_RATIO * LINKAGE_RATIO;
 
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
@@ -126,7 +136,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
-    public Angle getPosition() {        
+    public Angle getPosition() {
         return Units.Rotations.of(motor.getPosition().getValueAsDouble());
     }
 
@@ -144,7 +154,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
+        return moveToArbitraryPositionCommand(
+                () -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
                 .withName("Pivot.movePositionDeltaCommand");
     }
 
@@ -172,14 +183,15 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0))).withName("Pivot.setOveriddenSpeedCommand");
+        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0)))
+                .withName("Pivot.setOveriddenSpeedCommand");
     }
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(motor::stopMotor).andThen(()-> {
+        return runOnce(motor::stopMotor).andThen(() -> {
             motor.setNeutralMode(NeutralModeValue.Coast);
-        }).finallyDo(()->{
+        }).finallyDo(() -> {
             motor.setNeutralMode(NeutralModeValue.Brake);
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("Pivot.coastMotorsCommand");
     }

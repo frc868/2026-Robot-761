@@ -28,7 +28,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
                 this.value = value;
             }
         }
-        
+
         public static final class INTAKE_MOTOR {
             private static final int CAN_ID = 9;
             private static final double CURRENT_LIMIT = 40.0;
@@ -43,7 +43,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("motor intake.java can bus", motor.getPosition(), motor.getVelocity(), motor.getAcceleration(), motor.getMotorVoltage());
+        SignalManager.register("motor intake.java can bus", motor.getPosition(), motor.getVelocity(),
+                motor.getAcceleration(), motor.getMotorVoltage());
 
         motor.setNeutralMode(NeutralModeValue.Brake);
 
@@ -56,20 +57,20 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     /**
      * Runs intake at voltage -12 to 12
+     * 
      * @param voltageSupplier
      * @return
      */
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
-        return startEnd (() ->{
+        return startEnd(() -> {
             motor.setVoltage(voltageSupplier.get().value);
         }, () -> {
             stop();
         }).withName("Intake.setVoltageCommand");
-        }
-
+    }
 
     public Command runRollersCommand() {
-        return startEnd (() ->{
+        return startEnd(() -> {
             System.out.println("Running rollers");
             motor.setVoltage(Voltage.NORMAL.value);
         }, () -> {
@@ -79,7 +80,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     @Override
     public Command reverseRollersCommand() {
-        return startEnd (() ->{
+        return startEnd(() -> {
             System.out.println("Running rollers");
             motor.setVoltage(Voltage.REVERSE.value);
         }, () -> {
@@ -87,12 +88,13 @@ public class Intake extends SubsystemBase implements BaseIntake {
         }).withName("Intake.runRollersCommand");
     }
 
-    /**Sets the motor voltage to 0 
+    /**
+     * Sets the motor voltage to 0
+     * 
      * @return The command
-    */
-    public void stop(){
+     */
+    public void stop() {
         motor.setVoltage(0.0);
     }
-
 
 }
