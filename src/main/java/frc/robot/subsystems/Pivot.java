@@ -39,7 +39,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final int CAN_ID = 14;
 
         public static final double GEAR_RATIO = 5.0;
-        public static final double LINKAGE_RATIO = 1 / 2.7;
+        public static final double LINKAGE_RATIO = 0.37;
 
         /** Enum for pivot positions */
         public static enum Position { // TODO
@@ -83,7 +83,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
      */
     private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.L1.position);
     /** Request object for setting elevator motors' voltage directly. */
-    private final VoltageOut voltageRequest = new VoltageOut(0); // TODO find good value
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); // TODO find good value
     /** Request object for stopping the motor. */
     private final NeutralOut stopRequest = new NeutralOut();
 

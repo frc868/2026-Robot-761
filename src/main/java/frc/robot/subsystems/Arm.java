@@ -102,7 +102,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      */
     private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.position);
     /** Request object for setting elevator motors' voltage directly. */
-    private final VoltageOut voltageRequest = new VoltageOut(0); // TODO find good value
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     /** Request object for stopping the motor. */
     private final NeutralOut stopRequest = new NeutralOut();
 

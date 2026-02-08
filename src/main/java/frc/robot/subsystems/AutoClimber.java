@@ -63,6 +63,14 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          * a higher number means it goes up farther for less spin
          */
         public static final double GEAR_RATIO = 60.0;
+        public static final double SPOOL_DIAMETER = 0.0;// TODO
+        public static final double SPOOL_CIRCUMFERENCE = SPOOL_DIAMETER * Math.PI;
+
+        public static final class MOTOR {
+            public static final int CAN_ID = 17;
+            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+
+        }
 
         /**
          * climber position in rotations
@@ -80,12 +88,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
             }
         }
 
-        public static final class MOTOR {
-
-            public static final int CAN_ID = 17;
-            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-
-        }
     }
 
     private final StatusSignal<Angle> positionSignal;
@@ -105,7 +107,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         motorConfig.MotorOutput.withInverted(MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
         motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT)
                 .withStatorCurrentLimitEnable(true);
-        motor.getConfigurator().apply(motorConfig);
 
         motorConfig.Slot0.kS = kS;
         motorConfig.Slot0.kG = kG;
@@ -117,10 +118,12 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         motorConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         motorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        motorConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO;
+        motorConfig.Feedback.SensorToMechanismRatio = SPOOL_CIRCUMFERENCE / GEAR_RATIO;
 
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         motorConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
+
+        motor.getConfigurator().apply(motorConfig);
 
         positionSignal = motor.getPosition();
 
@@ -139,7 +142,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
-        return Units.Meter.of(getPositionAsAngle() * GEAR_RATIO);
+        return (getPosition());
     }
 
     @Override

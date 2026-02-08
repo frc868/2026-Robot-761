@@ -42,25 +42,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      */
     private Distance goalPosition = Units.Meters.of(0.0);
 
-    /**
-     * checks if it is at goal, with tolerance of TOLERANCE (error margin cuz its
-     * not perfect). Goal and current pos are both angles as mechanism rotations
-     * 
-     */
-    public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(), TOLERANCE);
-    }
-
-    /**
-     * takes rotation in mechanism rotatoins and converst it to inches (height of
-     * mechanism)
-     */
-    private double rotationToInches(double rotation) {
-        return rotation / GEAR_RATIO * Math.PI * WHEEL_DIAMETER
-                + Math.PI * WHEEL_DIAMETER / 4 + CHAIN_LINEAR_SECTION_LENGTH / 2; // TODO check with ro to see where
-                                                                                  // they wil put center and stuff
-    }
-
     public static final class Constants {
 
         public static final double TOLERANCE = 0.0;
@@ -70,13 +51,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final double JERK = 0.0;
 
         public static final double CURRENT_LIMIT = 0.0;
-        public static final double KS = 0.0;
-        public static final double KG = 0.0;
-        public static final double KV = 0.0;
-        public static final double KA = 0.0;
-        public static final double KP = 0.0;
-        public static final double KI = 0.0;
-        public static final double KD = 0.0;
+        public static final double kS = 0.0;
+        public static final double kG = 0.0;
+        public static final double kV = 0.0;
+        public static final double kA = 0.0;
+        public static final double kP = 0.0;
+        public static final double kI = 0.0;
+        public static final double kD = 0.0;
         public static final double MAX_VELOCITY = 0.0;
         public static final double MAX_ACCELERATION = 0.0;
 
@@ -175,39 +156,47 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         SignalManager.register("right motor climber.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(),
                 rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
+
+
         leftConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
         leftConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
-        leftMotor.getConfigurator().apply(leftConfig);
 
         rightConfig.MotorOutput.withInverted(RIGHT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
         rightConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
-        rightMotor.getConfigurator().apply(rightConfig);
 
-        leftConfig.Slot0.kS = KS;
-        leftConfig.Slot0.kG = KG;
-        leftConfig.Slot0.kV = KV;
-        leftConfig.Slot0.kA = KA;
-        leftConfig.Slot0.kP = KP;
-        leftConfig.Slot0.kI = KI;
-        leftConfig.Slot0.kD = KD;
+        leftConfig.Slot0.kS = kS;
+        leftConfig.Slot0.kG = kG;
+        leftConfig.Slot0.kV = kV;
+        leftConfig.Slot0.kA = kA;
+        leftConfig.Slot0.kP = kP;
+        leftConfig.Slot0.kI = kI;
+        leftConfig.Slot0.kD = kD;
         leftConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         leftConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
+        leftConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; //TODO
 
-        rightConfig.Slot0.kS = KS;
-        rightConfig.Slot0.kG = KG;
-        rightConfig.Slot0.kV = KV;
-        rightConfig.Slot0.kA = KA;
-        rightConfig.Slot0.kP = KP;
-        rightConfig.Slot0.kI = KI;
-        rightConfig.Slot0.kD = KD;
+
+        rightConfig.Slot0.kS = kS;
+        rightConfig.Slot0.kG = kG;
+        rightConfig.Slot0.kV = kV;
+        rightConfig.Slot0.kA = kA;
+        rightConfig.Slot0.kP = kP;
+        rightConfig.Slot0.kI = kI;
+        rightConfig.Slot0.kD = kD;
         rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
+        rightConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; //TODO
 
         leftConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         leftConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
 
         rightConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         rightConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
+
+
+        leftMotor.getConfigurator().apply(leftConfig);
+        rightMotor.getConfigurator().apply(rightConfig);
+
     }
 
     /**
@@ -302,6 +291,25 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                     goalPosition = getPosition();
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
                 .withName("elevator.coastMotorsCommand");
+    }
+
+    /**
+     * checks if it is at goal, with tolerance of TOLERANCE (error margin cuz its
+     * not perfect). Goal and current pos are both angles as mechanism rotations
+     * 
+     */
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(), TOLERANCE);
+    }
+
+    /**
+     * takes rotation in mechanism rotatoins and converst it to inches (height of
+     * mechanism)
+     */
+    private double rotationToInches(double rotation) {
+        return rotation / GEAR_RATIO * Math.PI * WHEEL_DIAMETER
+                + Math.PI * WHEEL_DIAMETER / 4 + CHAIN_LINEAR_SECTION_LENGTH / 2; // TODO check with ro to see where
+                                                                                  // they wil put center and stuff
     }
 
     /**
