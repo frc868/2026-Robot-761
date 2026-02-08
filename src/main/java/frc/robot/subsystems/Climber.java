@@ -117,15 +117,16 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             /**
              * climber position in rotations
              */
-            public static enum CLIMBER_POSITION{
-                //TODO i dont think this enum is correct
+            public static enum CLIMBER_POSITION{ //TODO
+                //BASES OFF OF INNER CARRIAGE
                 //in meters
-                BOTTOM(-1.0),
+                BOTTOM(0.0),
                 ORIGIN(0.0),
                 FINALPOSITION(0.0),
                 TOP(1.0);
+                
                 //origin should be dead center so either side is level with the other. Positive and negative are offset.
-                //TODO change values cuz they are placeholders MAKE IT INCHES
+                //TODO change values cuz they are placeholders
 
                 public final double value;
 

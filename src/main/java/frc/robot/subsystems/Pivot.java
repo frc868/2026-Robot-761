@@ -40,9 +40,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         /**Enum for pivot positions */
         public static enum Position { //TODO
-        L1(0.0),
-        L2(0.0),
-        HARD_STOP(0.0);
+        HARD_STOP(0.0),
+        MIDDLE(7.5),
+        MAX(15),
+        L1(0.0); //here to remove the errors
         public final double position;
 
             private Position(final double position) {

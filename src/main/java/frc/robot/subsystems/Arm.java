@@ -39,14 +39,11 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
         public static final class ARM {
-            /**Acceptable range for goal position (used for atGoal command) */
-            public static final double GOAL_POSITION_RANGE = 0.0; //TODO
+            /** Acceptable range for goal position (used for atGoal command) */
+            public static final double GOAL_POSITION_RANGE = 0.0; // TODO
 
             public static final double GEAR_RATIO = 23.0;
 
-            public static final double STOW_POSITION = 139.46;
-
-            public static final double PLOY_POSITION = 28.0;
         }
 
         public static final class LEFT_MOTOR {
@@ -61,32 +58,33 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final double CURRENT_LIMIT = 40; // TODO find good value
         }
 
-        public static enum Position { //TODO
-        STOW(0.0),
-        DEPLOY(0.0),
-        HARD_STOP(0.0);
-        public final double position;
+        public static enum Position { // TODO
+            STOW(0.0),
+            DEPLOY(0.0),
+            HARD_STOP(0.0);
+
+            public final double position;
 
             private Position(final double position) {
                 this.position = position;
             }
         }
-    
-     public static final class FEEDFORWARD { //TODO
+
+        public static final class FEEDFORWARD { // TODO
             public static final double kG = 0;
             public static final double kS = 0;
             public static final double kV = 0;
             public static final double kA = 0;
         }
 
-     public static final class MM { //TODO 
+        public static final class MM { // TODO
             public static final double kP = 0;
             public static final double kI = 0;
             public static final double kD = 0;
         }
 
-    public static final class MOTIONMAGIC { //TODO 
-            public static final double CRUISE_VELOCITY = 0; 
+        public static final class MOTIONMAGIC { // TODO
+            public static final double CRUISE_VELOCITY = 0;
             public static final double ACCELERATION = 0;
             public static final double JERK = 0;
         }
@@ -99,7 +97,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     private final TalonFXConfiguration leftMotorConfigs = new TalonFXConfiguration();
     private final TalonFXConfiguration rightMotorConfigs = new TalonFXConfiguration();
 
-     /**
+    /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
     private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.position);
@@ -108,22 +106,27 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     /** Request object for stopping the motor. */
     private final NeutralOut stopRequest = new NeutralOut();
 
-    /** Tracks whether the pivot has been initialized (for example, if position has been reset). */
+    /**
+     * Tracks whether the pivot has been initialized (for example, if position has
+     * been reset).
+     */
     private boolean initialized = false;
 
     public Arm(PositionTracker positionTracker) {
-        //TODO the bus
+        // TODO the bus
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
         leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
         rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("left motor arm.java can bus", leftMotor.getPosition(),  leftMotor.getVelocity(),  leftMotor.getAcceleration(),  leftMotor.getMotorVoltage());
-        SignalManager.register("right motor arm.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(), rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
+        SignalManager.register("left motor arm.java can bus", leftMotor.getPosition(), leftMotor.getVelocity(),
+                leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
+        SignalManager.register("right motor arm.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(),
+                rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
         leftMotorConfigs.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
         rightMotorConfigs.MotorOutput.Inverted = RIGHT_MOTOR.INVERTED_VALUE;
-        
+
         leftMotorConfigs.CurrentLimits.SupplyCurrentLimit = LEFT_MOTOR.CURRENT_LIMIT;
         rightMotorConfigs.CurrentLimits.SupplyCurrentLimit = RIGHT_MOTOR.CURRENT_LIMIT;
 
@@ -142,11 +145,11 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         rightMotorConfigs.Slot0.kP = MM.kP;
         rightMotorConfigs.Slot0.kI = MM.kI;
         rightMotorConfigs.Slot0.kD = MM.kD;
-        
+
         leftMotorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         leftMotorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
         leftMotorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
-        
+
         rightMotorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         rightMotorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
         rightMotorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
@@ -168,14 +171,16 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     /** Calculates if the pivot is at its goal position. */
     public boolean atGoal() {
-        return Math.abs(getPosition().in(Units.Rotations) - motionMagicVoltageRequest.Position) < ARM.GOAL_POSITION_RANGE;
+        return Math
+                .abs(getPosition().in(Units.Rotations) - motionMagicVoltageRequest.Position) < ARM.GOAL_POSITION_RANGE;
     }
 
     @Override
-    public Angle getPosition() {        
+    public Angle getPosition() {
         Units.Rotations.of(leftMotor.getPosition().getValueAsDouble());
         Units.Rotations.of(rightMotor.getPosition().getValueAsDouble());
-        return Units.Rotations.of((leftMotor.getPosition().getValueAsDouble() + rightMotor.getPosition().getValueAsDouble()) / 2.0);
+        return Units.Rotations
+                .of((leftMotor.getPosition().getValueAsDouble() + rightMotor.getPosition().getValueAsDouble()) / 2.0);
     }
 
     @Override
@@ -193,7 +198,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
+        return moveToArbitraryPositionCommand(
+                () -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
                 .withName("Arm.movePositionDeltaCommand");
     }
 
@@ -224,7 +230,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0))).withName("Arm.setOverriddenSpeedCommand");
+        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0)))
+                .withName("Arm.setOverriddenSpeedCommand");
     }
 
     public void stopMotor() {
@@ -234,10 +241,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(this::stopMotor).andThen(()-> {
+        return runOnce(this::stopMotor).andThen(() -> {
             leftMotor.setNeutralMode(NeutralModeValue.Coast);
             rightMotor.setNeutralMode(NeutralModeValue.Coast);
-        }).finallyDo(()->{
+        }).finallyDo(() -> {
             leftMotor.setNeutralMode(NeutralModeValue.Brake);
             rightMotor.setNeutralMode(NeutralModeValue.Brake);
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("Arm.coastMotorsCommand");

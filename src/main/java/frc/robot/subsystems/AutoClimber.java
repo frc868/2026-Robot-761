@@ -75,11 +75,11 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Co
             /**
              * climber position in rotations
              */
-            public static enum CLIMBER_POSITION{
-                //TODO i dont think this enum is correct
+            public static enum CLIMBER_POSITION{ //TODO
                 //in meters
                 BOTTOM(0.0),
-                TOP(1.0);
+                HOLDCLIMB(0.15),
+                TOP(0.22225);
 
                 public final double value;
 
