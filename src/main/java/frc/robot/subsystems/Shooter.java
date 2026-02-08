@@ -34,6 +34,7 @@ import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
+
 @LoggedObject
 public class Shooter extends SubsystemBase implements BaseFlywheel {
 
@@ -98,7 +99,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
 
 
-    public Shooter() {
+    public Shooter(Music music) {
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
         leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
@@ -152,6 +153,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getConfigurator().apply(rightConfig);
 
         leftVelocitySignal = leftMotor.getVelocity();
+
+        music.addInstrument(leftMotor);
+        music.addInstrument(rightMotor);
     }
     
     public void stop() {
