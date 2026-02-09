@@ -27,12 +27,12 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         public static enum Voltage {
-            NORMAL(Units.Meters.of(0)),
-            REVERSE(Units.Meters.of(0));
+            NORMAL(6),
+            REVERSE(-6);
 
-            public final Distance value;
+            public final double value;
 
-            private Voltage(Distance value) {
+            private Voltage(double value) {
                 this.value = value;
             }
         }
@@ -65,7 +65,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(6);
+            motor.setVoltage(Constants.Voltage.NORMAL.value);
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
@@ -75,7 +75,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(6);
+            motor.setVoltage(Constants.Voltage.REVERSE.value);
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
@@ -87,7 +87,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
      * @return The command
      */
     public void stop() {
-        motor.setVoltage(0.0);
+        motor.setVoltage(Constants.Voltage.NORMAL.value);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
                     motor.setVoltage(value * 12.0);
                 },
-                () -> motor.setVoltage(0.0)).withName("shooter.setOverriddenSpeed");
+                () -> motor.setVoltage(Constants.Voltage.NORMAL.value)).withName("shooter.setOverriddenSpeed");
     }
 
 }
