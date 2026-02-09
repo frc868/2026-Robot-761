@@ -26,10 +26,7 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Rotations;
 import static frc.robot.subsystems.Pivot.Constants.*;
 
-import frc.robot.subsystems.Pivot.Constants.FEEDFORWARD;
-import frc.robot.subsystems.Pivot.Constants.MM;
-import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
-import frc.robot.subsystems.Pivot.Constants.Position;
+
 import edu.wpi.first.units.Units;
 
 @LoggedObject
@@ -45,19 +42,16 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double LINKAGE_RATIO = 0.37;
 
         /** Enum for pivot positions */
-        public static enum Position { // TODO
+        public static enum Position {
             HARD_STOP(0.0),
             MIDDLE(7.5),
-            MAX(15),
-            L1(0.0); // here to remove the errors
+            MAX(15);
+            public final Angle position;
 
-            public final double position;
-
-            private Position(final double position) {
-                this.position = position;
+            private Position(final double rotations) {
+                this.position = Units.Rotations.of(rotations);
             }
         }
-
 
         public static final class FEEDFORWARD {
             public static final double kG = 0;
@@ -85,7 +79,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.L1.position);
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.HARD_STOP.position);
     /** Request object for setting elevator motors' voltage directly. */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); // TODO find good value
     /** Request object for stopping the motor. */
@@ -114,7 +108,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kP = MM.kP;
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
-        //the 360 makes 1 mechanism unit 1 degree
+        // the 360 makes 1 mechanism unit 1 degree
         motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO * LINKAGE_RATIO) * 360;
 
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
@@ -146,7 +140,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public void resetPosition() {
-        motor.setPosition(Position.L1.position);
+        motor.setPosition(Position.HARD_STOP.position);
     }
 
     @Override
@@ -168,7 +162,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return runOnce(() -> {
             Angle currentPosition = getPosition();
 
-            if (currentPosition.in(Units.Rotations) >= Position.HARD_STOP.position) {
+            if (currentPosition.in(Units.Rotations) >= (Position.HARD_STOP.position).in(Units.Rotations)) {
                 motor.setControl(stopRequest);
             } else {
                 motor.setControl(outputRequestWithSafeties(
@@ -202,7 +196,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> Units.Rotations.of(goalPositionSupplier.get().position))
+        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().position)
                 .withName("Pivot.moveToPositionCommand");
     }
 
