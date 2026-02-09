@@ -68,7 +68,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static final class MOTOR {
             public static final int CAN_ID = 17;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-
         }
 
         /**
@@ -76,17 +75,16 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          */
         public static enum CLIMBER_POSITION { // TODO
             // in meters
-            BOTTOM(0.0),
-            HOLDCLIMB(0.15),
-            TOP(0.22225);
+            BOTTOM (Units.Meters.of(0.0)),
+            HOLDCLIMB(Units.Meters.of(0.15)),
+            TOP(Units.Meters.of(0.22225));
 
-            public final double value;
+            public final Distance value;
 
-            private CLIMBER_POSITION(double v) {
+            private CLIMBER_POSITION(Distance v) {
                 this.value = v;
             }
         }
-
     }
 
     private final StatusSignal<Angle> positionSignal;
@@ -96,7 +94,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public AutoClimber() {
-
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
@@ -125,7 +122,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         motor.getConfigurator().apply(motorConfig);
 
         positionSignal = motor.getPosition();
-
     }
 
     /**
@@ -165,7 +161,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     @Override
     public Command moveToPositionCommand(
             Supplier<CLIMBER_POSITION> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> Units.Meters.of(goalPositionSupplier.get().value));
+        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().value));
     }
 
     @Override
