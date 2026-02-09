@@ -106,19 +106,19 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static enum CLIMBER_POSITION { // TODO
             // BASES OFF OF INNER CARRIAGE
             // in meters
-            BOTTOM(0.0),
-            ORIGIN(0.0),
-            FINALPOSITION(0.0),
-            TOP(0.2921);
+            BOTTOM (Units.Meters.of(0.0)),
+            ORIGIN (Units.Meters.of(0.0)),
+            FINALPOSITION (Units.Meters.of(0.0)),
+            TOP (Units.Meters.of(0.0));
 
             // origin should be dead center so either side is level with the other. Positive
             // and negative are offset.
             // TODO change values cuz they are placeholders
 
-            public final double value;
+            public final Distance value;
 
-            private CLIMBER_POSITION(double v) {
-                this.value = v;
+            private CLIMBER_POSITION(Distance v) {
+                            this.value = v;
             }
         }
 
@@ -239,7 +239,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     @Override
     public Command moveToPositionCommand(Supplier<CLIMBER_POSITION> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> Units.Meters.of(goalPositionSupplier.get().value));
+        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().value));
     }// line 178
 
     @Override
