@@ -4,7 +4,7 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.*;
 
 public class Controls {
 
@@ -16,7 +16,7 @@ public class Controls {
                 () -> -joystick.getTwist());
     }
 
-    public static void configureControlsTesting(int port, Drivetrain drivetrain) {
+    public static void configureControlsTesting(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
         CommandXboxController controller = new CommandXboxController(port);
 
 

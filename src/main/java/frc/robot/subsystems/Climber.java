@@ -109,7 +109,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             BOTTOM(0.0),
             ORIGIN(0.0),
             FINALPOSITION(0.0),
-            TOP(1.0);
+            TOP(0.2921);
 
             // origin should be dead center so either side is level with the other. Positive
             // and negative are offset.

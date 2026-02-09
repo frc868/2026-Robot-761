@@ -14,18 +14,23 @@ import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.*;
 
 public class RobotContainer {
+  Music music = new Music();
 
   @Log(groups = "subsystems")
   Drivetrain drivetrain = new Drivetrain();
+  @Log(groups = "subsystems")
+  Shooter shooter = new Shooter(music);
+  @Log(groups = "subsystems")
+  Pivot pivot = new Pivot();
+  
 
   public RobotContainer() {
     configureBindings();
 
     LoggingManager.getInstance().registerObject(this);
-    // LoggingManager.getInstance().registerMetadata(Constants.BUILD_METADATA);
     DataLogManager.logNetworkTables(true);
     DriverStation.startDataLog(DataLogManager.getLog());
     DataLogManager.start();
@@ -33,7 +38,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControlsTesting(0, drivetrain);
+    Controls.configureControlsTesting(0, drivetrain, shooter, pivot);
 
   }
 
