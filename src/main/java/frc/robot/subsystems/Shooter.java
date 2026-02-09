@@ -181,7 +181,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
-                () -> setVoltage(Volts.of(12.0 * speed.get())),
+                () -> {
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    setVoltage(Volts.of(12.0 * value));
+                },
                 () -> setVoltage(Volts.of(0.0))).withName("shooter.setOverriddenSpeed");
     }
 

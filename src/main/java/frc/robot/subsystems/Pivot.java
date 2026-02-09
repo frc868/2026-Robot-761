@@ -21,9 +21,11 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Pivot.Constants.*;
 
-
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 
 @LoggedObject
@@ -177,9 +179,13 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
-    public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0)))
-                .withName("Pivot.setOveriddenSpeedCommand");
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+                () -> {
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    setVoltage(Volts.of(1.0 * value));
+                },
+                () -> setVoltage(Volts.of(0.0))).withName("pivot.setOverriddenSpeed");
     }
 
     @Override

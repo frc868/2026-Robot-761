@@ -38,7 +38,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControlsTesting(0, drivetrain, shooter, pivot);
+    Controls.configureControlsShooterTesting(0, shooter, pivot);
 
   }
 

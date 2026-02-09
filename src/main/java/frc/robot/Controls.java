@@ -16,34 +16,35 @@ public class Controls {
                 () -> -joystick.getTwist());
     }
 
-    public static void configureControlsTesting(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
+    public static void configureControlsShooterTesting(int port, Shooter shooter, Pivot pivot) {
         CommandXboxController controller = new CommandXboxController(port);
 
+        
+        shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
 
-        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(
-        () -> controller.getLeftX(),
-        () -> controller.getLeftY(),
-        () -> controller.getRightY()));
-
+        controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
 
         
+    }
+
+    public static void configureControlsDriveTesting(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
+        CommandXboxController controller = new CommandXboxController(port);
+
+        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(
+                () -> controller.getLeftX(),
+                () -> controller.getLeftY(),
+                () -> controller.getRightY()));
+
         // controller.x().toggleOnTrue(drivetrain.coastMotorsCommand());
 
-
-
-
-
-
-        //TELEOP ON XBOX
+        // TELEOP ON XBOX
 
         // drivetrain.basicTeleopCommand(
         // () -> -controller.getLeftY(),
         // () -> -controller.getLeftX(),
         // () -> -controller.getRightY()));
 
-
-
-        //SYSID
+        // SYSID
 
         // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
         // controller.y().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
