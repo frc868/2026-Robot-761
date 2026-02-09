@@ -1,5 +1,7 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Volts;
+
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -10,6 +12,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Intake.Constants.*;
@@ -55,26 +58,12 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.getConfigurator().apply(motorConfig);
     }
 
-    /**
-     * Runs intake at voltage -12 to 12
-     * 
-     * @param voltageSupplier
-     * @return
-     */
-    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
-        return startEnd(() -> {
-            motor.setVoltage(voltageSupplier.get().value);
-        }, () -> {
-            stop();
-        }).withName("Intake.setVoltageCommand");
-    }
-
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
             motor.setVoltage(Voltage.NORMAL.value);
         }, () -> {
-            stop();
+            motor.stopMotor();
         }).withName("Intake.runRollersCommand");
     }
 
@@ -84,17 +73,27 @@ public class Intake extends SubsystemBase implements BaseIntake {
             System.out.println("Running rollers");
             motor.setVoltage(Voltage.REVERSE.value);
         }, () -> {
-            stop();
+            motor.stopMotor();
         }).withName("Intake.runRollersCommand");
     }
 
-    /**
-     * Sets the motor voltage to 0
-     * 
-     * @return The command
-     */
-    public void stop() {
-        motor.setVoltage(0.0);
+    @Override
+    public Command stopRollersCommand() {
+        return run(() -> motor.stopMotor());
     }
 
+    /**
+     * Runs intake at voltage -12 to 12
+     * 
+     * @param voltageSupplier
+     * @return
+     */
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+                () -> {
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    motor.setVoltage(value * 12.0);
+                },
+                () -> motor.setVoltage(0.0)).withName("shooter.setOverriddenSpeed");
+    }
 }

@@ -10,6 +10,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -116,7 +117,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         return startEnd(() -> {
             motor.setVoltage(voltageSupplier.get().value);
         }, () -> {
-            stop();
+            motor.stopMotor();
         }).withName("Intake.setVoltageCommand");
     }
 
@@ -138,7 +139,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             System.out.println("Running hopper motor forward");
             motor.setVoltage(Voltage.NORMAL.value);
         }, () -> {
-            stop();
+            motor.stopMotor();
         }).withName("Hopper.runRollersCommand");
     }
 
@@ -148,16 +149,27 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             System.out.println("Running hopper motor in reverse");
             motor.setVoltage(Voltage.REVERSE.value);
         }, () -> {
-            stop();
+            motor.stopMotor();
         }).withName("Hopper.reverseRollersCommand");
     }
 
+    @Override
+    public Command stopRollersCommand() {
+        return run(() -> motor.stopMotor());
+    }
+
     /**
-     * Stops motor
+     * Runs intake at voltage -12 to 12
      * 
-     * @return this command
+     * @param voltageSupplier
+     * @return
      */
-    public void stop() {
-        motor.setVoltage(0.0);
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+                () -> {
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    motor.setVoltage(value * 12.0);
+                },
+                () -> motor.setVoltage(0.0)).withName("shooter.setOverriddenSpeed");
     }
 }
