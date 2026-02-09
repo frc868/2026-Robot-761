@@ -20,7 +20,7 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
-
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -29,7 +29,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
-import frc.robot.subsystems.Shooter.Constants.MOTOR_CONFIG;
 import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
@@ -66,21 +65,18 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             private static final double JERK = 0.0;
         }
 
-        public static final class MOTOR_CONFIG {
-            private static final double WHEEL_CIRCUMFERENCE = 0.0; // Meters
-            private static final double GEAR_RATIO = 1.0; // Use 3 in wheel GR
-        }
+        private static final double GEAR_RATIO = 9.0 / 7.0;
 
         public static enum Velocity {
-            LOW(7.0),
-            MEDIUM(9.0),
-            HIGH(12.0),
+            LOW(50),
+            MEDIUM(60),
+            HIGH(70),
             REVERSE(-5.0);
 
-            public final double value;
+            public final AngularVelocity value;
 
-            private Velocity(double value) {
-                this.value = value;
+            private Velocity(double rotationsPerSecond) {
+                this.value = Units.RotationsPerSecond.of(rotationsPerSecond);
             }
         }
     }
@@ -145,7 +141,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
 
         leftConfig.Feedback
-                .withSensorToMechanismRatio(MOTOR_CONFIG.WHEEL_CIRCUMFERENCE / MOTOR_CONFIG.GEAR_RATIO);// TODO
+                .withSensorToMechanismRatio(GEAR_RATIO);
 
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
