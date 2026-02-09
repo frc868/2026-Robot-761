@@ -21,6 +21,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.Rotations;
 import static frc.robot.subsystems.Pivot.Constants.*;
 
 import frc.robot.subsystems.Pivot.Constants.FEEDFORWARD;
@@ -32,7 +35,7 @@ import edu.wpi.first.units.Units;
 @LoggedObject
 public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
-    public static final class Constants { // TODO
+    public static final class Constants {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
         public static final double CURRENT_LIMIT = 40;
         public static final double GOAL_POSITION_RANGE = 0.0;
@@ -55,23 +58,24 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             }
         }
 
-        public static final class FEEDFORWARD { // TODO
+
+        public static final class FEEDFORWARD {
             public static final double kG = 0;
             public static final double kS = 0;
             public static final double kV = 0;
             public static final double kA = 0;
         }
 
-        public static final class MM { // TODO
+        public static final class MM {
             public static final double kP = 0;
             public static final double kI = 0;
             public static final double kD = 0;
         }
 
-        public static final class MOTIONMAGIC { // TODO
-            public static final double CRUISE_VELOCITY = 0;
-            public static final double ACCELERATION = 0;
-            public static final double JERK = 0;
+        public static final class MOTIONMAGIC {
+            public static final double CRUISE_VELOCITY = 5;
+            public static final double ACCELERATION = 2.5;
+            public static final double JERK = 1;
         }
     }
 
@@ -94,7 +98,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     private boolean initialized = false;
 
     /** Method for applying configs to pivot motor */
-    public Pivot(PositionTracker positionTracker) {
+    public Pivot() {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
@@ -110,8 +114,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kP = MM.kP;
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
-
-        motorConfigs.Feedback.SensorToMechanismRatio = GEAR_RATIO * LINKAGE_RATIO;
+        //the 360 makes 1 mechanism unit 1 degree
+        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO * LINKAGE_RATIO) * 360;
 
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
