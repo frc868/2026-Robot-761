@@ -141,7 +141,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
 
         leftConfig.Feedback
-                .withSensorToMechanismRatio(GEAR_RATIO);
+                .withSensorToMechanismRatio(Constants.GEAR_RATIO);
+        rightConfig.Feedback
+                .withSensorToMechanismRatio(Constants.GEAR_RATIO);
 
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
