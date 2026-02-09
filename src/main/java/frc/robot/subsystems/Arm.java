@@ -19,20 +19,15 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import static frc.robot.subsystems.Arm.Constants.*;
 
-import frc.robot.subsystems.Arm.Constants.ARM;
-import frc.robot.subsystems.Arm.Constants.FEEDFORWARD;
-import frc.robot.subsystems.Arm.Constants.LEFT_MOTOR;
-import frc.robot.subsystems.Arm.Constants.MM;
-import frc.robot.subsystems.Arm.Constants.MOTIONMAGIC;
-import frc.robot.subsystems.Arm.Constants.Position;
-import frc.robot.subsystems.Arm.Constants.RIGHT_MOTOR;
+
 import edu.wpi.first.units.Units;
 
 import com.techhounds.houndutil.houndlog.SignalManager;
-import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import static frc.robot.subsystems.Arm.Constants.*;
+
 
 @LoggedObject
 public class Arm extends SubsystemBase implements BasePivot<Position> {
@@ -41,7 +36,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final class ARM {
             /** Acceptable range for goal position (used for atGoal command) */
             public static final double GOAL_POSITION_RANGE = 0.0; // TODO
-
+            public static final double LINKAGE_RATIO = 0.0; //TODO
             public static final double GEAR_RATIO = 23.0;
 
         }
@@ -55,7 +50,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final class RIGHT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
             public static final int CAN_ID = 11;
-            public static final double CURRENT_LIMIT = 40; // TODO find good value
+            public static final double CURRENT_LIMIT = 40;
         }
 
         public static enum Position { // TODO
@@ -70,14 +65,14 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             }
         }
 
-        public static final class FEEDFORWARD { // TODO
+        public static final class FEEDFORWARD {
             public static final double kG = 0;
             public static final double kS = 0;
             public static final double kV = 0;
             public static final double kA = 0;
         }
 
-        public static final class MM { // TODO
+        public static final class MM {
             public static final double kP = 0;
             public static final double kI = 0;
             public static final double kD = 0;

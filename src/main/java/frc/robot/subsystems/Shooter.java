@@ -60,9 +60,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             private static final double kI = 0.0;
             private static final double kD = 0.0;
 
-            private static final double MAX_ACCELERATION = 0.0;
-            private static final double MAX_VELOCITY = 0.0;
-            private static final double JERK = 0.0;
+            private static final double MAX_ACCELERATION = 20.0;
+            private static final double MAX_VELOCITY = 80.0;
+            private static final double JERK = 10.0;
         }
 
         private static final double GEAR_RATIO = 9.0 / 7.0;

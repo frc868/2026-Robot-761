@@ -2,8 +2,6 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.AutoClimber.Constants.CLIMBER_POSITION;
-import frc.robot.subsystems.AutoClimber.Constants.MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Voltage;
@@ -25,10 +23,11 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import static frc.robot.subsystems.AutoClimber.Constants.*;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
+
+import static frc.robot.subsystems.AutoClimber.Constants.*;
 
 @LoggedObject
 public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION> {
@@ -63,7 +62,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          * a higher number means it goes up farther for less spin
          */
         public static final double GEAR_RATIO = 60.0;
-        public static final double SPOOL_DIAMETER = 0.0;// TODO
+        public static final double SPOOL_DIAMETER = 1.25; //Inches
         public static final double SPOOL_CIRCUMFERENCE = SPOOL_DIAMETER * Math.PI;
 
         public static final class MOTOR {
