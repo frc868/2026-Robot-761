@@ -12,6 +12,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  * The section covers indices [start, end] inclusive.
  */
 public class LEDs extends SubsystemBase implements BaseLEDSection {
+    public final class Constants {
+        public static final int START = 0;
+        public static final int END = 5;
+        public static final boolean INVERTED = false;
+        public static final int PORT = 0;
+    }
+
 
     private final AddressableLED led;
     private final AddressableLEDBuffer buffer;
