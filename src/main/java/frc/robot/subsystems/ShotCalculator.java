@@ -10,6 +10,7 @@ import com.techhounds.houndutil.houndlog.annotations.Tunable;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.Drivetrain;
@@ -32,6 +33,7 @@ public class ShotCalculator extends SubsystemBase {
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
     }
+
 
     @Override
     public void periodic() {
