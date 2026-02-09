@@ -21,6 +21,8 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Acceleration;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -82,10 +84,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     }
 
     private final StatusSignal<AngularVelocity> leftVelocitySignal;
+    private final StatusSignal<AngularVelocity> rightVelocitySignal;
+
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
-
+    
     private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
     private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
 
@@ -149,6 +153,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getConfigurator().apply(rightConfig);
 
         leftVelocitySignal = leftMotor.getVelocity();
+        rightVelocitySignal = rightMotor.getVelocity();
 
         music.addInstrument(leftMotor);
         music.addInstrument(rightMotor);
