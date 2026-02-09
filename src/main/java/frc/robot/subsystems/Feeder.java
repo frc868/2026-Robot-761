@@ -16,6 +16,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -26,12 +27,12 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         public static enum Voltage {
-            NORMAL(6.0),
-            REVERSE(-6.0);
+            NORMAL(Units.Meters.of(0)),
+            REVERSE(Units.Meters.of(0));
 
-            public final double value;
+            public final Distance value;
 
-            private Voltage(double value) {
+            private Voltage(Distance value) {
                 this.value = value;
             }
         }
