@@ -88,9 +88,9 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * 
-     * @param targetDistance
-     * @return
+     * Computes Angle of shooter
+     * @param targetDistance distance of robot to target
+     * @return Angle of shooter
      */
     public Angle computeAngle(Distance targetDistance) {
         double distance = targetDistance.in(Units.Meters);
@@ -100,7 +100,12 @@ public class ShotCalculator extends SubsystemBase {
 
         return newAngle;
     }
-
+    /**
+     * Computes AngularVelocity of shooter
+     * @param targetDistance distance of robot to target
+     * @param newAngle calculated angle of shooter
+     * @return AngularVelocity of shooter
+     */
     public AngularVelocity computeVelocity(Distance targetDistance, Angle newAngle) {
         double distance = targetDistance.in(Units.Meters);
         double angle = newAngle.in(Units.Radians);
