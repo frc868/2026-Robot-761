@@ -43,9 +43,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
 
         public static final double TOLERANCE = 0.01;
 
-        public static final double ACCELERATION = 1;
-        public static final double VELOCITY = 1;
-        public static final double JERK = 1;
+        public static final double ACCELERATION = 0.2;
+        public static final double VELOCITY = 0.5;
+        public static final double JERK = 0.2;
 
         public static final double CURRENT_LIMIT = 0.0;
         public static final double kS = 0.0;

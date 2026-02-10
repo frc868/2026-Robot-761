@@ -37,14 +37,15 @@ public class Feeder extends SubsystemBase implements BaseIntake {
             }
         }
 
-        public static final class MOTOR {
-            private static final int CAN_ID = 9;
-            private static final double CURRENT_LIMIT = 40.0;
-            private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        }
+        private static final int CAN_ID = 9;
+        private static final double CURRENT_LIMIT = 40.0;
+        private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+
     }
 
-    private TalonFX motor = new TalonFX(Constants.MOTOR.CAN_ID);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+
+    private TalonFX motor = new TalonFX(CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Feeder() {
@@ -55,8 +56,8 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                 motor.getAcceleration(), motor.getMotorVoltage());
         motor.setNeutralMode(NeutralModeValue.Brake);
 
-        motorConfig.MotorOutput.Inverted = Constants.MOTOR.INVERTED;
-        motorConfig.CurrentLimits.StatorCurrentLimit = Constants.MOTOR.CURRENT_LIMIT;
+        motorConfig.MotorOutput.Inverted = INVERTED;
+        motorConfig.CurrentLimits.StatorCurrentLimit = CURRENT_LIMIT;
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
@@ -65,7 +66,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(Constants.Voltage.FORWARD.value);
+            motor.setControl(voltageRequest.withOutput(Constants.Voltage.FORWARD.value));
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
@@ -75,19 +76,19 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(Constants.Voltage.REVERSE.value);
+            motor.setControl(voltageRequest.withOutput(Constants.Voltage.REVERSE.value));
         }, () -> {
             stop();
-        }).withName("Feeder.runRollersCommand");
+        }).withName("Feeder.reverseRollersCommand");
     }
 
     /**
-     * Sets the motor voltage to 0
+     * Stops motor
      * 
      * @return The command
      */
     public void stop() {
-        motor.setVoltage(0);
+        motor.stopMotor();
     }
 
     @Override
@@ -97,17 +98,18 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     }
 
     /**
-     * Runs intake at voltage -12 to 12
      * 
-     * @param voltageSupplier
+     * @param speed [-1,1] input as speed
      * @return
      */
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    motor.setVoltage(value * 12.0);
+                    motor.setControl(voltageRequest.withOutput(value));
                 },
-                () -> motor.setVoltage(0)).withName("shooter.setOverriddenSpeed");
+                () -> stop())
+                .withName("Feeder.setOverridenSpeedCommand");
     }
+
 }
