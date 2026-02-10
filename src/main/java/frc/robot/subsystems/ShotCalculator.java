@@ -1,9 +1,7 @@
 
 package frc.robot.subsystems;
 
-import com.techhounds.houndutil.houndlib.ChassisAccelerations;
-import com.techhounds.houndutil.houndlib.ShootOnTheFlyCalculator;
-import com.techhounds.houndutil.houndlib.ShootOnTheFlyCalculator.InterceptSolution;
+
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.Tunable;
 
@@ -40,21 +38,38 @@ public class ShotCalculator extends SubsystemBase {
     @Log
     private double distanceToGoal;
 
+    
+
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
     }
 
-    public void calculateShot() {
+    public Command calculateShot() {
+        //targetPosition
+        //shootervalues of shooter
+        //rotation of robot/
 
+        //return targetLaunchAngle targetlaunchspseed and targetrobottheta
+
+
+        throw new UnsupportedOperationException("fdsa");
     }
+    /**
+     * 
+     * @param robotPosition
+     * @param goalPosition
+     * @param robotVelocity
+     * @return
+     */
+    public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition, 
+    Translation2d robotVelocity) {
+        
 
-    public Translation2d targetPosition() {
 
         // parameters
         // Robot posiiton 2d
-        // xy velocities
-        // current angle of shooter
-        // current velocity of shooter
+        // xy velocities of robot
+        //targetGoal
 
         // returns xy spot on field
         throw new UnsupportedOperationException("Unimplemented method 'targetPosition'");
