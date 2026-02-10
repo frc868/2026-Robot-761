@@ -48,7 +48,7 @@ public class ShotCalculator extends SubsystemBase {
 
     }
 
-    public void targetPosition() {
+    public Translation2d targetPosition() {
 
         // parameters
         // Robot posiiton 2d
@@ -57,9 +57,11 @@ public class ShotCalculator extends SubsystemBase {
         // current velocity of shooter
 
         // returns xy spot on field
+        throw new UnsupportedOperationException("Unimplemented method 'targetPosition'");
+ 
     }
 
-    public record ShooterOutput(Angle angleRadians, AngularVelocity rpm) {
+    public record ShooterOutput(Angle angleRadians, AngularVelocity rotationsPerSecond) {
     }
 
     /**
@@ -69,11 +71,15 @@ public class ShotCalculator extends SubsystemBase {
      * @param position
      * @return
      */
-    public ShooterOutput shooterValues(Translation3d targetPosition, AngularVelocity velocity, Angle position) {
+    public ShooterOutput shooterValues(
+        Translation3d targetPosition, Distance targetDistance, AngularVelocity velocity, Angle position) {
 
+        
         Angle newAngle = computeAngle(targetPosition);
 
-        AngularVelocity newVelocity = Units.RotationsPerSecond.of(0.0);
+        AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
+
+        //AngularVelocity newVelocity = Units.RotationsPerSecond.of(0.0);
         // double newVelocity = computeRpm(targetPosition, velocity);
 
         return new ShooterOutput(newAngle, newVelocity);
@@ -86,7 +92,10 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * disntace to target position
+     * 
+     * @param targetDistance distance to target from robot
+     * @param calculatedAngle calculated angle of pivot
+     * @return velocity in rps
      */
     public AngularVelocity computeVelocity(Distance targetDistance, Angle calculatedAngle) {
         double angle = calculatedAngle.in(Units.Degrees);
@@ -99,6 +108,12 @@ public class ShotCalculator extends SubsystemBase {
         return Units.RotationsPerSecond.of(calculatedVelocity);
     }
 
+    /**
+     * 
+     * @param targetPosition Translation 2d of target position
+     * @param robotPosition Translation 2d of robot 
+     * @return distance from the 2 positions in meters
+     */
     public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d robotPosition) {
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
