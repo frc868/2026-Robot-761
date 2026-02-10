@@ -23,7 +23,9 @@ public class Controls {
         shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
 
         controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
-
+        
+        controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
+        controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
         
     }
 
