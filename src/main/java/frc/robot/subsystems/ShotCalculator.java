@@ -44,11 +44,8 @@ public class ShotCalculator extends SubsystemBase {
     public double[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition) {
 
-            Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
+        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
 
-            
-
-            
         // return targetLaunchAngle targetlaunchspseed and targetrobottheta
 
         return new double[] { 0, 0, 0 };
@@ -74,47 +71,30 @@ public class ShotCalculator extends SubsystemBase {
 
     }
 
-    public record ShooterOutput(Angle angleRadians, AngularVelocity rotationsPerSecond) {
-    }
-
     /**
      * 
-     * @param targetPosition
-     * @param velocity
-     * @param position
+     * @param targetDistance
      * @return
      */
-    public ShooterOutput shooterOutput(Translation3d targetPosition, Distance targetDistance, AngularVelocity velocity, Angle position) {
-
-        // Gets shooter values
-        Angle newAngle = computeAngle(targetPosition);
-        AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
-
-        return new ShooterOutput(newAngle, newVelocity);
-    }
-
-    public Angle computeAngle(Translation3d targetPosition) {
-        double calculatedAngle = 0;
-        // MATH STUFFS HERE //TODO
-        return Units.Degrees.of(calculatedAngle);
-    }
-
-    /**
-     * 
-     * @param targetDistance  distance to target from robot
-     * @param calculatedAngle calculated angle of pivot
-     * @return velocity in rps
-     */
-    public AngularVelocity computeVelocity(Distance targetDistance, Angle calculatedAngle) {
-        double angle = calculatedAngle.in(Units.Degrees);
+    public Angle computeAngle(Distance targetDistance) {
         double distance = targetDistance.in(Units.Meters);
 
-        // DO CALCULATIONS
+        //CALCULATE STUFF HERE
+        Angle newAngle = Units.Degrees.of(0);
 
-        double calculatedVelocity = 0;
-        // MATH STUFFS HERE
-        return Units.RotationsPerSecond.of(calculatedVelocity);
+        return newAngle;
     }
+
+    public AngularVelocity computeVelocity(Distance targetDistance, Angle newAngle) {
+        double distance = targetDistance.in(Units.Meters);
+        double angle = newAngle.in(Units.Radians);
+
+        AngularVelocity newVelocity = Units.RPM.of(0);
+
+        return newVelocity;
+    }
+
+
 
     /**
      * 
