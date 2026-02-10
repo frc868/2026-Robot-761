@@ -43,28 +43,30 @@ public class ShotCalculator extends SubsystemBase {
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
     }
+
     /**
      * Calculates shot stuff
+     * 
      * @param robotPosition
      * @param robotVelocity
      * @param goalPosition
      * @return object list of values needed
-     * Shooter Angle, Shooter Velocity, Drivetrain Theta
+     *         Shooter Angle, Shooter Velocity, Drivetrain Theta
      */
     public Object[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition) {
 
-            Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
+        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
 
-            Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
+        Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
 
-            Angle newAngle = computeAngle(targetDistance);
+        Angle newAngle = computeAngle(targetDistance);
 
-            AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
+        AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
 
-            Angle theta = computeTheta(targetPosition, robotPosition);
+        Angle theta = computeTheta(targetPosition, robotPosition);
 
-        return new Object[] {newAngle, newVelocity, theta};
+        return new Object[] { newAngle, newVelocity, theta };
     }
 
     /**
@@ -76,7 +78,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition,
             Translation2d robotVelocity) {
-                //TODO PARAMETERS
+        // TODO PARAMETERS
         // parameters
         // Robot posiiton 2d
         // xy velocities of robot
@@ -89,33 +91,34 @@ public class ShotCalculator extends SubsystemBase {
 
     /**
      * Computes Angle of shooter
+     * 
      * @param targetDistance distance of robot to target
      * @return Angle of shooter
      */
     public Angle computeAngle(Distance targetDistance) {
         double distance = targetDistance.in(Units.Meters);
 
-        //TODO MATH
+        // TODO MATH
         Angle newAngle = Units.Degrees.of(0);
 
         return newAngle;
     }
+
     /**
      * Computes AngularVelocity of shooter
+     * 
      * @param targetDistance distance of robot to target
-     * @param newAngle calculated angle of shooter
+     * @param newAngle       calculated angle of shooter
      * @return AngularVelocity of shooter
      */
     public AngularVelocity computeVelocity(Distance targetDistance, Angle newAngle) {
         double distance = targetDistance.in(Units.Meters);
         double angle = newAngle.in(Units.Radians);
-        //TODO MATH
+        // TODO MATH
         AngularVelocity newVelocity = Units.RPM.of(0);
 
         return newVelocity;
     }
-
-
 
     /**
      * 
@@ -136,16 +139,15 @@ public class ShotCalculator extends SubsystemBase {
      * 
      * @param targetPosition Target goal position
      * @param robotPosition  Robot position
-     * @return angle in radians that robot should turn
+     * @return Angle robot should turn
      */
     public Angle computeTheta(Translation2d targetPosition, Translation2d robotPosition) {
 
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
 
-    //return Units.Radians.of(Math.atan2(dy, dx));
-    return Units.Radians.of(Math.atan2(dy, dx));
-
+        // return Units.Radians.of(Math.atan2(dy, dx));
+        return Units.Radians.of(Math.atan2(dy, dx));
 
     }
 
