@@ -34,9 +34,49 @@ public class ShotCalculator extends SubsystemBase {
         this.drivetrain = drivetrain;
     }
 
+    public void calculateShot() {
+
+    }
+
+    public void targetPosition() {
+        
+
+        //parameters
+        //Robot posiiton 2d
+        //xy velocities
+        //current angle of shooter
+        //current velocity of shooter
+
+        //returns xy spot on field
+    }
+
+    public void shooterValues() {
+
+        //parameters
+        //current velocity of shooter
+        //current angle of shooter
+        //targetPosition
+
+        //returns angle of shooter in radians
+        //returns velocity of shooter in rpm
+    }
+
+
+
+    public void rotationOfRobot() {
+        //target the goal
+
+        //parameters
+        //targetGoal
+
+
+        //math the xy and robot positinand draw a line to find the gyro angle required
+        //Just turn to target position
+    }
 
     @Override
     public void periodic() {
+        
         // Runs each cycle every 20ms, should have all shot calculations within here,
         // not sure where to return numbers though
 
