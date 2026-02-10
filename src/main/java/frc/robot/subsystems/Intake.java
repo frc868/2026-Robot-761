@@ -7,7 +7,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Intake.Constants.*;
@@ -48,7 +47,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.setNeutralMode(NeutralModeValue.Brake);
 
         motorConfig.MotorOutput.Inverted = INTAKE_MOTOR.INVERTED;
-        motorConfig.CurrentLimits.StatorCurrentLimit = Constants.INTAKE_MOTOR.CURRENT_LIMI.value;
+        motorConfig.CurrentLimits.StatorCurrentLimit = Constants.INTAKE_MOTOR.CURRENT_LIMIT.value;
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
@@ -94,5 +93,10 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.setVoltage(0.0);
     }
 
-
+    @Override
+    public Command stopRollersCommand() {
+        return run(() ->{
+            stop();
+        }).withName("Intake.stopRollersCommand");
+    }
 }
