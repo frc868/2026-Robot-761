@@ -26,20 +26,22 @@ import static frc.robot.subsystems.Feeder.Constants.*;
 public class Feeder extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        public static enum Voltage {
-            FORWARD(6),
-            REVERSE(-6);
-
-            public final double value;
-
-            private Voltage(double value) {
-                this.value = value;
-            }
-        }
-
         private static final int CAN_ID = 9;
         private static final double CURRENT_LIMIT = 40.0;
         private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+        
+        public static enum VOLTAGE {
+            FORWARD(Volts.of(6)),
+            REVERSE(Volts.of(-6));
+
+            public final Voltage voltage;
+
+            private VOLTAGE(Voltage voltage) {
+                this.voltage = voltage;
+            }
+        }
+
+
 
     }
 
@@ -66,7 +68,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setControl(voltageRequest.withOutput(Constants.Voltage.FORWARD.value));
+            motor.setControl(voltageRequest.withOutput(VOLTAGE.FORWARD.voltage));
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
@@ -76,7 +78,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setControl(voltageRequest.withOutput(Constants.Voltage.REVERSE.value));
+            motor.setControl(voltageRequest.withOutput(VOLTAGE.REVERSE.voltage));
         }, () -> {
             stop();
         }).withName("Feeder.reverseRollersCommand");
