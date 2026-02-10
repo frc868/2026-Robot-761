@@ -1,7 +1,6 @@
 
 package frc.robot.subsystems;
 
-
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.Tunable;
 
@@ -38,22 +37,23 @@ public class ShotCalculator extends SubsystemBase {
     @Log
     private double distanceToGoal;
 
-    
-
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
     }
 
-    public Command calculateShot() {
-        //targetPosition
-        //shootervalues of shooter
-        //rotation of robot/
+    public double[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
+            Translation2d goalPosition) {
 
-        //return targetLaunchAngle targetlaunchspseed and targetrobottheta
+            Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
 
+            
 
-        throw new UnsupportedOperationException("fdsa");
+            
+        // return targetLaunchAngle targetlaunchspseed and targetrobottheta
+
+        return new double[] { 0, 0, 0 };
     }
+
     /**
      * 
      * @param robotPosition
@@ -61,19 +61,17 @@ public class ShotCalculator extends SubsystemBase {
      * @param robotVelocity
      * @return
      */
-    public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition, 
-    Translation2d robotVelocity) {
-        
-
+    public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition,
+            Translation2d robotVelocity) {
 
         // parameters
         // Robot posiiton 2d
         // xy velocities of robot
-        //targetGoal
+        // targetGoal
 
         // returns xy spot on field
         throw new UnsupportedOperationException("Unimplemented method 'targetPosition'");
- 
+
     }
 
     public record ShooterOutput(Angle angleRadians, AngularVelocity rotationsPerSecond) {
@@ -86,29 +84,24 @@ public class ShotCalculator extends SubsystemBase {
      * @param position
      * @return
      */
-    public ShooterOutput shooterValues(
-        Translation3d targetPosition, Distance targetDistance, AngularVelocity velocity, Angle position) {
+    public ShooterOutput shooterOutput(Translation3d targetPosition, Distance targetDistance, AngularVelocity velocity, Angle position) {
 
-        
+        // Gets shooter values
         Angle newAngle = computeAngle(targetPosition);
-
         AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
-
-        //AngularVelocity newVelocity = Units.RotationsPerSecond.of(0.0);
-        // double newVelocity = computeRpm(targetPosition, velocity);
 
         return new ShooterOutput(newAngle, newVelocity);
     }
 
     public Angle computeAngle(Translation3d targetPosition) {
         double calculatedAngle = 0;
-        // MATH STUFFS HERE
+        // MATH STUFFS HERE //TODO
         return Units.Degrees.of(calculatedAngle);
     }
 
     /**
      * 
-     * @param targetDistance distance to target from robot
+     * @param targetDistance  distance to target from robot
      * @param calculatedAngle calculated angle of pivot
      * @return velocity in rps
      */
@@ -126,7 +119,7 @@ public class ShotCalculator extends SubsystemBase {
     /**
      * 
      * @param targetPosition Translation 2d of target position
-     * @param robotPosition Translation 2d of robot 
+     * @param robotPosition  Translation 2d of robot
      * @return distance from the 2 positions in meters
      */
     public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d robotPosition) {
@@ -144,7 +137,7 @@ public class ShotCalculator extends SubsystemBase {
      * @param robotPosition  Robot position
      * @return angle in radians that robot should turn
      */
-    public double rotationOfRobot(Translation2d targetPosition, Translation2d robotPosition) {
+    public double robotTargetAngle(Translation2d targetPosition, Translation2d robotPosition) {
 
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
