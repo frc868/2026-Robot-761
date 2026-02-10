@@ -11,10 +11,15 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Velocity;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
@@ -54,7 +59,8 @@ public class ShotCalculator extends SubsystemBase {
         // returns xy spot on field
     }
 
-    public record ShooterOutput(Angle angleRadians, AngularVelocity rpm) {}
+    public record ShooterOutput(Angle angleRadians, AngularVelocity rpm) {
+    }
 
     /**
      * 
@@ -63,21 +69,43 @@ public class ShotCalculator extends SubsystemBase {
      * @param position
      * @return
      */
-    public ShooterOutput shooterValues(Translation2d targetPosition, AngularVelocity velocity, Angle position) {
-
+    public ShooterOutput shooterValues(Translation3d targetPosition, AngularVelocity velocity, Angle position) {
 
         Angle newAngle = computeAngle(targetPosition);
 
         AngularVelocity newVelocity = Units.RotationsPerSecond.of(0.0);
-        //double newVelocity = computeRpm(targetPosition, velocity);
+        // double newVelocity = computeRpm(targetPosition, velocity);
 
         return new ShooterOutput(newAngle, newVelocity);
     }
 
-    public Angle computeAngle(Translation2d targetPosition) {
+    public Angle computeAngle(Translation3d targetPosition) {
         double calculatedAngle = 0;
-        //MATH STUFFS HERE
+        // MATH STUFFS HERE
         return Units.Degrees.of(calculatedAngle);
+    }
+
+    /**
+     * disntace to target position
+     */
+    public AngularVelocity computeVelocity(Distance targetDistance, Angle calculatedAngle) {
+        double angle = calculatedAngle.in(Units.Degrees);
+        double distance = targetDistance.in(Units.Meters);
+
+        // DO CALCULATIONS
+
+        double calculatedVelocity = 0;
+        // MATH STUFFS HERE
+        return Units.RotationsPerSecond.of(calculatedVelocity);
+    }
+
+    public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d robotPosition) {
+        double dx = targetPosition.getX() - robotPosition.getX();
+        double dy = targetPosition.getY() - robotPosition.getY();
+
+        double distanceTargetPosition = Math.hypot(dx, dy);
+
+        return Units.Meters.of(distanceTargetPosition);
     }
 
     /**
