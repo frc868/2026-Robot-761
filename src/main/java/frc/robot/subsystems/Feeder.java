@@ -27,7 +27,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         public static enum Voltage {
-            NORMAL(6),
+            FORWARD(6),
             REVERSE(-6);
 
             public final double value;
@@ -65,7 +65,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(Constants.Voltage.NORMAL.value);
+            motor.setVoltage(Constants.Voltage.FORWARD.value);
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
@@ -87,7 +87,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
      * @return The command
      */
     public void stop() {
-        motor.setVoltage(Constants.Voltage.NORMAL.value);
+        motor.setVoltage(0);
     }
 
     @Override
@@ -108,7 +108,6 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
                     motor.setVoltage(value * 12.0);
                 },
-                () -> motor.setVoltage(Constants.Voltage.NORMAL.value)).withName("shooter.setOverriddenSpeed");
+                () -> motor.setVoltage(0)).withName("shooter.setOverriddenSpeed");
     }
-
 }
