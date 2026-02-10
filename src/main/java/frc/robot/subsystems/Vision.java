@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.subsystems.BaseVision;
 
+import edu.wpi.first.math.estimator.PoseEstimator;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -89,7 +90,33 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Units.degreesToRadians(0))),
         };
     }
+    /**
+     * The pose estimator to receive the latest robot position from (used for
+     * logging and the "closest to last pose" strategy).
+     */
+    private SwerveDrivePoseEstimator poseEstimator = null;
+    /**
+     * The consumer for vision measurements, taking in the pose, the timestamp, and
+     * the standard deviations.
+     */
+    private TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer = null;
+    /**
+     * The consumer for vision measurements, taking in the pose, the timestamp, and
+     * the standard deviations.
+     */
+    private TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer = null;
+    /**
+     * Supplier for drivetrain chassis speeds, used to disable pose estimation when
+     * moving too quickly.
+     */
+    private Supplier<ChassisSpeeds> chassisSpeedsSupplier = null;
+    /**
+     * Pose supplier for a ground source of truth pose via odometry, for simulation.
+     */
+    private Supplier<Pose2d> simPoseSupplier = null;
 
+    private Supplier<Rotation2d> headingSupplier = null;
+    /** A simulation of the vision system. */
     private final VisionSystemSim visionSim = new VisionSystemSim("main");
     private AprilTagFieldLayout tagLayout;
 
@@ -101,6 +128,9 @@ public class Vision extends SubsystemBase implements BaseVision {
     private final AprilTagPhotonCamera houndeye03;
 
     private final AprilTagPhotonCamera[] cameras;
+
+    private final Pose3d[] latestUsedPoses = new Pose3d[] { Pose3d.kZero, Pose3d.kZero };
+    private final Pose3d[] latestUsedTrigPoses = new Pose3d[] { Pose3d.kZero, Pose3d.kZero };
 
     public Vision() {
         try {
@@ -131,9 +161,18 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     @Override
     public Pose3d[] getCameraPoses() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getCameraPoses'");
+        if (poseEstimator == null) {
+            return new Pose3d[] { new Pose3d() };
+        }
+        List<Pose3d> poses = new ArrayList<Pose3d>();
+        for (Transform3d transform : ROBOT_TO_CAMS) {
+            poses.add(new Pose3d(poseEstimator.getEstimatedPosition()).plus(transform)
+                    .plus(new Transform3d(0, 0, 0, new Rotation3d(0, 0, Math.PI))));
+        }
+        Pose3d[] poseArray = new Pose3d[poses.size()];
+        return poses.toArray(poseArray);
     }
+    
 
     @Override
     public Pose3d[] getAprilTagPoses() {
@@ -147,75 +186,150 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     @Override
     public void setPoseEstimator(SwerveDrivePoseEstimator poseEstimator) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setPoseEstimator'");
+        this.poseEstimator = poseEstimator;
     }
 
     @Override
     public void setSimPoseSupplier(Supplier<Pose2d> simPoseSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setSimPoseSupplier'");
+        this.simPoseSupplier = simPoseSupplier;
+    }
+
+     /**
+     * Updates vision estimates periodically.
+     */
+    @Override
+    public void periodic() {
+        updateVisionEstimates();
     }
 
     @Override
     public void updateVisionEstimates() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateVisionEstimates'");
+        if(poseEstimator == null){
+            return;
+        }
+
+        Pose2d prevEstimatedRobotPose = poseEstimator.getEstimatedPosition();
+        for (int i = 0; i < cameras.length; i++) {
+            AprilTagPhotonCamera photonCamera = cameras[i];
+
+            // HEADING
+            photonCamera.addHeadingData(Timer.getFPGATimestamp(), headingSupplier.get());
+            photonCamera.update(prevEstimatedRobotPose, SINGLE_TAG_STD_DEVS,
+                    DriverStation.isAutonomous() ? MULTI_TAG_STD_DEVS : MULTI_TAG_TELEOP_STD_DEVS);
+
+            List<Pair<EstimatedRobotPose, Matrix<N3, N1>>> robotPoses = photonCamera.getEstimatedRobotPoses();
+            List<EstimatedRobotPose> trigPoses = photonCamera.getEstimatedTrigPoses();
+
+            latestUsedPoses[i] = new Pose3d(-100, -100, -100, new Rotation3d());
+            latestUsedTrigPoses[i] = new Pose3d(-100, -100, -100, new Rotation3d());
+
+            // System.out.println(robotPoses.size());
+            // System.out.println(trigPoses.size());
+
+            for (Pair<EstimatedRobotPose, Matrix<N3, N1>> item : robotPoses) {
+                EstimatedRobotPose estPose = item.getFirst();
+                Matrix<N3, N1> stddevs = item.getSecond();
+
+                latestUsedPoses[i] = estPose.estimatedPose;
+                Pose2d pose = estPose.estimatedPose.toPose2d();
+
+                double normSpeed = new Translation2d(chassisSpeedsSupplier.get().vxMetersPerSecond,
+                        chassisSpeedsSupplier.get().vyMetersPerSecond).getNorm();
+                if (normSpeed < 0.8 || !DriverStation.isAutonomous()) {
+                    visionMeasurementConsumer.accept(pose, estPose.timestampSeconds, stddevs);
+                }
+            }
+
+            for (EstimatedRobotPose trigPose : trigPoses) {
+                Pose2d pose = trigPose.estimatedPose.toPose2d();
+                latestUsedTrigPoses[i] = trigPose.estimatedPose;
+
+                double normSpeed = new Translation2d(chassisSpeedsSupplier.get().vxMetersPerSecond,
+                        chassisSpeedsSupplier.get().vyMetersPerSecond).getNorm();
+                if (normSpeed < 2.0 || !DriverStation.isAutonomous()) {
+                    preciseVisionMeasurementConsumer.accept(pose, trigPose.timestampSeconds,
+                            SINGLE_TAG_PRECISE_STD_DEVS);
+                }
+            }
+        }
     }
 
     @Override
     public void setVisionMeasurementConsumer(TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setVisionMeasurementConsumer'");
+        this.visionMeasurementConsumer = visionMeasurementConsumer;
     }
 
     @Override
     public void setPreciseVisionMeasurementConsumer(
             TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setPreciseVisionMeasurementConsumer'");
+        this.preciseVisionMeasurementConsumer = preciseVisionMeasurementConsumer;
     }
 
     @Override
     public void setChassisSpeedsSupplier(Supplier<ChassisSpeeds> chassisSpeedsSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setChassisSpeedsSupplier'");
+        this.chassisSpeedsSupplier = chassisSpeedsSupplier;
     }
 
     @Override
     public void setHeadingSupplier(Supplier<Rotation2d> headingSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setHeadingSupplier'");
+        this.headingSupplier = headingSupplier;
     }
 
     @Override
     public Pose3d[] getEstimatedRobotPoses() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getEstimatedRobotPoses'");
+        return new Pose3d[]{
+                houndeye01.getLoggedEstimatedRobotPose(),
+                houndeye02.getLoggedEstimatedRobotPose(),
+                houndeye03.getLoggedEstimatedRobotPose()};
     }
 
     @Override
     public Pose3d[] getEstimatedPreciseRobotPoses() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getEstimatedPreciseRobotPoses'");
+       return new Pose3d[]{
+            houndeye01.getLoggedEstimatedTrigRobotPose(),
+            houndeye02.getLoggedEstimatedTrigRobotPose(),
+            houndeye03.getLoggedEstimatedTrigRobotPose()};
     }
 
     @Override
     public Pose3d[] getLastUsedRobotPoses() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getLastUsedRobotPoses'");
+        return new Pose3d[]{
+            latestUsedPoses[0],
+            latestUsedPoses[1],
+            latestUsedPoses[2]};
     }
 
     @Override
     public Pose3d[] getLastUsedPreciseRobotPoses() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getLastUsedPreciseRobotPoses'");
+        return new Pose3d[]{
+            latestUsedTrigPoses[0],
+            latestUsedTrigPoses[1],
+            latestUsedTrigPoses[2]};
     }
 
     @Override
     public Pose3d[] getDetectedAprilTags() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getDetectedAprilTags'");
+        Pose3d[][] detectedTags = {
+            houndeye01.getLoggedDetectedAprilTags(),
+            houndeye02.getLoggedDetectedAprilTags(),
+            houndeye03.getLoggedDetectedAprilTags()};
+        int totalSize = 0;
+        for(Pose3d[] tags : detectedTags){
+            totalSize += tags.length;
+        }
+         Pose3d[] result = new Pose3d[totalSize];
+        for (int i = 0; i < totalSize; i++) {
+            result[i] = Pose3d.kZero;
+        }
+
+        int index = 0;
+        for (Pose3d[] tags : detectedTags) {
+            for (Pose3d tag : tags) {
+                result[index++] = tag;
+            }
+        }
+
+        return result;
     }
 
 }
