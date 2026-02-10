@@ -21,6 +21,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.Drivetrain;
+
+import static edu.wpi.first.units.Units.Radians;
+
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 
 public class ShotCalculator extends SubsystemBase {
@@ -40,15 +43,28 @@ public class ShotCalculator extends SubsystemBase {
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
     }
-
-    public double[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
+    /**
+     * Calculates shot stuff
+     * @param robotPosition
+     * @param robotVelocity
+     * @param goalPosition
+     * @return object list of values needed
+     * Shooter Angle, Shooter Velocity, Drivetrain Theta
+     */
+    public Object[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition) {
 
-        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
+            Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
 
-        // return targetLaunchAngle targetlaunchspseed and targetrobottheta
+            Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
 
-        return new double[] { 0, 0, 0 };
+            Angle newAngle = computeAngle(targetDistance);
+
+            AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
+
+            Angle theta = computeTheta(targetPosition, robotPosition);
+
+        return new Object[] {newAngle, newVelocity, theta};
     }
 
     /**
@@ -60,7 +76,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition,
             Translation2d robotVelocity) {
-
+                //TODO PARAMETERS
         // parameters
         // Robot posiiton 2d
         // xy velocities of robot
@@ -79,7 +95,7 @@ public class ShotCalculator extends SubsystemBase {
     public Angle computeAngle(Distance targetDistance) {
         double distance = targetDistance.in(Units.Meters);
 
-        //CALCULATE STUFF HERE
+        //TODO MATH
         Angle newAngle = Units.Degrees.of(0);
 
         return newAngle;
@@ -88,7 +104,7 @@ public class ShotCalculator extends SubsystemBase {
     public AngularVelocity computeVelocity(Distance targetDistance, Angle newAngle) {
         double distance = targetDistance.in(Units.Meters);
         double angle = newAngle.in(Units.Radians);
-
+        //TODO MATH
         AngularVelocity newVelocity = Units.RPM.of(0);
 
         return newVelocity;
@@ -117,12 +133,14 @@ public class ShotCalculator extends SubsystemBase {
      * @param robotPosition  Robot position
      * @return angle in radians that robot should turn
      */
-    public double robotTargetAngle(Translation2d targetPosition, Translation2d robotPosition) {
+    public Angle computeTheta(Translation2d targetPosition, Translation2d robotPosition) {
 
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
 
-        return Math.toRadians(Math.atan2(dy, dx));
+    //return Units.Radians.of(Math.atan2(dy, dx));
+    return Units.Radians.of(Math.atan2(dy, dx));
+
 
     }
 
