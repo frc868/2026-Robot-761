@@ -9,7 +9,12 @@ import com.techhounds.houndutil.houndlog.annotations.Tunable;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
@@ -39,44 +44,60 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     public void targetPosition() {
-        
 
-        //parameters
-        //Robot posiiton 2d
-        //xy velocities
-        //current angle of shooter
-        //current velocity of shooter
+        // parameters
+        // Robot posiiton 2d
+        // xy velocities
+        // current angle of shooter
+        // current velocity of shooter
 
-        //returns xy spot on field
+        // returns xy spot on field
     }
 
-    public void shooterValues() {
+    public record ShooterOutput(Angle angleRadians, AngularVelocity rpm) {}
 
-        //parameters
-        //current velocity of shooter
-        //current angle of shooter
-        //targetPosition
+    /**
+     * 
+     * @param targetPosition
+     * @param velocity
+     * @param position
+     * @return
+     */
+    public ShooterOutput shooterValues(Translation2d targetPosition, AngularVelocity velocity, Angle position) {
 
-        //returns angle of shooter in radians
-        //returns velocity of shooter in rpm
+
+        Angle newAngle = computeAngle(targetPosition);
+
+        AngularVelocity newVelocity = Units.RotationsPerSecond.of(0.0);
+        //double newVelocity = computeRpm(targetPosition, velocity);
+
+        return new ShooterOutput(newAngle, newVelocity);
     }
 
+    public Angle computeAngle(Translation2d targetPosition) {
+        double calculatedAngle = 0;
+        //MATH STUFFS HERE
+        return Units.Degrees.of(calculatedAngle);
+    }
 
+    /**
+     * 
+     * @param targetPosition Target goal position
+     * @param robotPosition  Robot position
+     * @return angle in radians that robot should turn
+     */
+    public double rotationOfRobot(Translation2d targetPosition, Translation2d robotPosition) {
 
-    public void rotationOfRobot() {
-        //target the goal
+        double dx = targetPosition.getX() - robotPosition.getX();
+        double dy = targetPosition.getY() - robotPosition.getY();
 
-        //parameters
-        //targetGoal
+        return Math.toRadians(Math.atan2(dy, dx));
 
-
-        //math the xy and robot positinand draw a line to find the gyro angle required
-        //Just turn to target position
     }
 
     @Override
     public void periodic() {
-        
+
         // Runs each cycle every 20ms, should have all shot calculations within here,
         // not sure where to return numbers though
 
