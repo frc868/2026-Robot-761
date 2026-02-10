@@ -128,11 +128,6 @@ public class Vision extends SubsystemBase implements BaseVision {
         }
     }
 
-    @Override
-    public void updatePoseEstimator() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updatePoseEstimator'");
-    }
 
     @Override
     public Pose3d[] getCameraPoses() {
@@ -160,6 +155,67 @@ public class Vision extends SubsystemBase implements BaseVision {
     public void setSimPoseSupplier(Supplier<Pose2d> simPoseSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'setSimPoseSupplier'");
+    }
+
+    @Override
+    public void updateVisionEstimates() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'updateVisionEstimates'");
+    }
+
+    @Override
+    public void setVisionMeasurementConsumer(TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setVisionMeasurementConsumer'");
+    }
+
+    @Override
+    public void setPreciseVisionMeasurementConsumer(
+            TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setPreciseVisionMeasurementConsumer'");
+    }
+
+    @Override
+    public void setChassisSpeedsSupplier(Supplier<ChassisSpeeds> chassisSpeedsSupplier) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setChassisSpeedsSupplier'");
+    }
+
+    @Override
+    public void setHeadingSupplier(Supplier<Rotation2d> headingSupplier) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setHeadingSupplier'");
+    }
+
+    @Override
+    public Pose3d[] getEstimatedRobotPoses() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getEstimatedRobotPoses'");
+    }
+
+    @Override
+    public Pose3d[] getEstimatedPreciseRobotPoses() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getEstimatedPreciseRobotPoses'");
+    }
+
+    @Override
+    public Pose3d[] getLastUsedRobotPoses() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getLastUsedRobotPoses'");
+    }
+
+    @Override
+    public Pose3d[] getLastUsedPreciseRobotPoses() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getLastUsedPreciseRobotPoses'");
+    }
+
+    @Override
+    public Pose3d[] getDetectedAprilTags() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getDetectedAprilTags'");
     }
 
 }
