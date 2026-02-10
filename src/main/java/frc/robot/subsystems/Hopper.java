@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -14,8 +15,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-import frc.robot.subsystems.Hopper.Constants.MOTOR;
-import frc.robot.subsystems.Hopper.Constants.Voltage;
+
 import static frc.robot.subsystems.Hopper.Constants.*;
 
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -36,8 +36,6 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             }
         }
 
-        /** Special motor constants */
-        public static final class MOTOR {
             /** Hopper motor is in Slot 12 on the CAN Bus. */
             public static final int CAN_ID = 12;
             /** Current limit in amps. DON'T SET THIS ABOVE 40. */
@@ -46,7 +44,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
              * Whether the motor should go clockwise (forward) or counterclockwise (reverse)
              */
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        }
+        
 
         /** Static friction override voltage */
         public static final double kS = 0.0; // Placeholder
@@ -64,10 +62,13 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final double MAX_JERK = 0.0; // Placeholder
         /** Motor to wheel(s) gear ratio */
         public static final double GEAR_RATIO = 1.0; // Placeholder
+
+            private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+
     }
 
     /** Motor controller object */
-    private TalonFX motor = new TalonFX(MOTOR.CAN_ID);
+    private TalonFX motor = new TalonFX(CAN_ID);
     /** Motor configuration object */
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
     /**
@@ -90,10 +91,10 @@ public class Hopper extends SubsystemBase implements BaseIntake {
                 motor.getAcceleration(), motor.getMotorVoltage());
         // Configuring everything using all of the defined constants
         motorConfig.MotorOutput
-                .withInverted(MOTOR.INVERTED)
+                .withInverted(INVERTED)
                 .withNeutralMode(NeutralModeValue.Coast);
         motorConfig.CurrentLimits
-                .withStatorCurrentLimit(MOTOR.CURRENT_LIMIT)
+                .withStatorCurrentLimit(CURRENT_LIMIT)
                 .withStatorCurrentLimitEnable(true); // Keep this on "true"
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
         motorConfig.Slot0.kP = kP;
