@@ -1,48 +1,19 @@
 
 package frc.robot.subsystems;
 
-import com.techhounds.houndutil.houndlog.annotations.Log;
-import com.techhounds.houndutil.houndlog.annotations.Tunable;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Velocity;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.FieldConstants;
-import frc.robot.subsystems.Drivetrain;
 
-import static edu.wpi.first.units.Units.Radians;
-
-import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
-
+@LoggedObject
 public class ShotCalculator extends SubsystemBase {
-
-    private final Drivetrain drivetrain;
-
-    // Numbers needed for shotCalculator
-    @Log
-    private Pose3d yawPose3d;
-    @Log
-    private double chassisSpeeds;
-    @Log
-    private Pose3d pose3d;
-    @Log
-    private double distanceToGoal;
-
-    public ShotCalculator(Drivetrain drivetrain) {
-        this.drivetrain = drivetrain;
-    }
 
     /**
      * Calculates shot stuff
