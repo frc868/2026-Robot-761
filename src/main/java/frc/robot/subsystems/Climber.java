@@ -67,9 +67,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
          */
         public static final double GEAR_RATIO = 23.625;
         /**
-         * diameter of the wheels in inches
+         * diameter of the wheels in inches 1.804 actual
          */
-        public static final double WHEEL_DIAMETER = 1.804;
+        public static final double WHEEL_DIAMETER = 0.0458216;
 
         /**
          * the distance between the intersections of the chain and the wheels as shown
@@ -115,10 +115,10 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             // and negative are offset.
             // TODO change values cuz they are placeholders
 
-            public final Distance value;
+            public final Distance meters;
 
             private CLIMBER_POSITION(Distance v) {
-                            this.value = v;
+                            this.meters = v;
             }
         }
 
@@ -139,8 +139,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         }
     }
 
-    private final TalonFX leftMotor = new TalonFX(Constants.LEFT_MOTOR.CAN_ID);
-    private final TalonFX rightMotor = new TalonFX(Constants.RIGHT_MOTOR.CAN_ID);
+    private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+    private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
 
     private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     private final TalonFXConfiguration rightConfig = new TalonFXConfiguration();
@@ -239,7 +239,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     @Override
     public Command moveToPositionCommand(Supplier<CLIMBER_POSITION> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().value));
+        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().meters));
     }// line 178
 
     @Override
@@ -272,8 +272,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        // TODO figure out what should be multiplied to speed.get rather than 12 cuz 12
-        // is random
         return runEnd(() -> setVoltage(Units.Volt.of(12.0 * speed.get())), () -> setVoltage(Units.Volt.of(0)))
                 .withName("elevator.setOverriddenSpeed");
     }
