@@ -28,10 +28,11 @@ public class ShotCalculator extends SubsystemBase {
      */
     public Object[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition) {
-
+        Distance goalHeight = Units.Inches.of(60);
         Distance goalDistance = distanceGoalPosition(goalPosition, robotPosition);
 
-        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity, goalDistance);
+        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, 
+        robotVelocity, goalDistance, goalHeight, newAngle);
 
         Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
 
@@ -52,12 +53,12 @@ public class ShotCalculator extends SubsystemBase {
      * @return
      */
     public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition,
-            Translation2d robotVelocity, Distance goalDistance) {
+            Translation2d robotVelocity, Distance goalDistance, Distance goalHeight, Angle newAngle) {
 
         double linearVelocity = Math.hypot(robotVelocity.getX(), robotVelocity.getY());
 
 
-        double time = computeTime(goalDistance, goalHeight, newAngle);
+        Time time = computeTime(goalDistance, goalHeight, newAngle);
 
         // negative Velocity times time
 
@@ -76,9 +77,7 @@ public class ShotCalculator extends SubsystemBase {
      * ion for the target position which can then be used for all of the other
      * important calculations
      */
-    public Translation2d findTargetPosition() {
-        throw new UnsupportedOperationException("Unimplemented metohd");
-    }
+
 
     /**
      * Finds time for ball to reach goal i think
@@ -95,7 +94,7 @@ public class ShotCalculator extends SubsystemBase {
         double a = newAngle.in(Units.Radians); // calculated launch angle
         double g = gravity.in(Units.MetersPerSecondPerSecond); //gravity
 
-        double time = (d * Math.tan(a) - h) / g;
+        double time = Math.sqrt((d * Math.tan(a) - h) / g);
 
         return Units.Seconds.of(time);
     }
