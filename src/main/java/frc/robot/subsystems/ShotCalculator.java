@@ -30,7 +30,7 @@ public class ShotCalculator extends SubsystemBase {
      * @return Commands.parallel setings shooter, and pivot angle/velocity
      * drivetrain controlledRotate
      */
-    public Command shootOnTheMove(boolean sotm, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
+    public ShotData shootOnTheMove(boolean sotm, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
         Pose2d robotPose2d = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
@@ -45,15 +45,12 @@ public class ShotCalculator extends SubsystemBase {
         Distance goalHeight = Units.Meters.of(zGoal);
 
         ShotData shotCalculations = calculateShot(robotPosition, robotVelocity, goalPosition, goalHeight, sotm);
-
+        //Below are redundant
         AngularVelocity shooterVelocity = shotCalculations.velocity();
         Angle pivotAngle = shotCalculations.angle();
         Angle driveTheta = shotCalculations.theta();
 
-        return Commands.parallel (
-                shooter.spinAtVelocityCommand(() -> shooterVelocity),
-                pivot.moveToArbitraryPositionCommand(() -> pivotAngle),
-                drivetrain.controlledRotateCommand(()-> driveTheta));
+        return (shotCalculations);
     }
 
     public record ShotData(

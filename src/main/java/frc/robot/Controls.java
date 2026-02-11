@@ -2,18 +2,33 @@ package frc.robot;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
+import frc.robot.subsystems.ShotCalculator.ShotData;
+import frc.robot.subsystems.ShotCalculator;
 
 public class Controls {
 
-    public static void configureControls(int port, Drivetrain drivetrain) {
+    public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, ShotCalculator shotCalculator) {
         CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
+
+        ShotData shotCalculations = shootOnTheMove(true, drivetrain, shooter, pivot);
+
         drivetrain.teleopDriveCommand(
                 () -> -joystick.getY(),
                 () -> -joystick.getX(),
-                () -> -joystick.getTwist());
+                    () -> {
+        if (joystick.getRedButtonPressed()) {
+
+
+            return shotCalculations.theta().in(Units.Radians);
+        } else {
+            return -joystick.getTwist();
+        }
+    }
+);
     }
 
     public static void configureControlsShooterTesting(int port, Shooter shooter, Pivot pivot) {
