@@ -20,60 +20,59 @@ import frc.robot.subsystems.LEDs.LEDState;
 import static com.techhounds.houndutil.houndlib.leds.LEDPatterns.*;
 import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 
-
 /**
  * Simple LED section implementation using WPILib AddressableLED.
  * Defaults to PWM port 0; change as needed in the constructor.
  * The section covers indices [start, end] inclusive.
  */
-public class LEDs extends SubsystemBase{
+public class LEDs extends SubsystemBase {
     public static enum LEDSection implements BaseLEDSection {
-            //Not finished will have more LEDS
-            ELEVATOR_RIGHT(0, 53, false),
-            ELEVATOR_L1_RIGHT(0, 13, false),
-            ELEVATOR_CENTER(54, 94, false),
-            ELEVATOR_LEFT(95, 132, true),
-            ELEVATOR_L1_LEFT(124, 132, true),
-            ALL(0, 132, true);
+        // Not finished will have more LEDS
+        ELEVATOR_RIGHT(0, 53, false),
+        ELEVATOR_L1_RIGHT(0, 13, false),
+        ELEVATOR_CENTER(54, 94, false),
+        ELEVATOR_LEFT(95, 132, true),
+        ELEVATOR_L1_LEFT(124, 132, true),
+        ALL(0, 132, true);
 
-            private final int startIdx;
-            private final int endIdx;
-            private final boolean inverted;
+        private final int startIdx;
+        private final int endIdx;
+        private final boolean inverted;
 
-            private LEDSection(int startIdx, int endIdx, boolean inverted) {
-                this.startIdx = startIdx;
-                this.endIdx = endIdx;
-                this.inverted = inverted;
-            }
-
-            private LEDSection(int startIdx, int endIdx) {
-                this(startIdx, endIdx, false);
-            }
-
-            @Override
-            public int start() {
-                return startIdx;
-            }
-
-            @Override
-            public int end() {
-                return endIdx;
-            }
-
-            @Override
-            public boolean inverted() {
-                return inverted;
-            }
-
-            @Override
-            public int length() {
-                return endIdx - startIdx + 1;
-            }
+        private LEDSection(int startIdx, int endIdx, boolean inverted) {
+            this.startIdx = startIdx;
+            this.endIdx = endIdx;
+            this.inverted = inverted;
         }
+
+        private LEDSection(int startIdx, int endIdx) {
+            this(startIdx, endIdx, false);
+        }
+
+        @Override
+        public int start() {
+            return startIdx;
+        }
+
+        @Override
+        public int end() {
+            return endIdx;
+        }
+
+        @Override
+        public boolean inverted() {
+            return inverted;
+        }
+
+        @Override
+        public int length() {
+            return endIdx - startIdx + 1;
+        }
+    }
+
     public static final int PORT = 6;
     public static final int LENGTH = 133;
     public static final List<LEDState> DEFAULT_STATES = List.of(LEDState.FIRE);
-
 
     private AddressableLED leds = new AddressableLED(6);
     private AddressableLEDBuffer buffer = new AddressableLEDBuffer(LENGTH);
@@ -83,15 +82,21 @@ public class LEDs extends SubsystemBase{
     private List<LEDState> activeLEDStates = new ArrayList<>();
     private final Drivetrain drivetrain;
 
-
     public enum LEDState {
+        // States
+        READY_TO_SHOOT(// make it green
+                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_L1_LEFT),
+                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_L1_RIGHT)),
+        AUTO_SHOOT_DISABLED(),
+
+        
+        // STATUSES
         CALIB(
-                 //Will have more colors for the different sections
+                // Will have more colors for the different sections
                 solid(Color.kRed, LEDSection.ELEVATOR_L1_RIGHT),
 
                 solid(Color.kYellow, LEDSection.ELEVATOR_CENTER),
                 solid(Color.kRed, LEDSection.ELEVATOR_L1_LEFT)),
-        ALGAE_DETECTOR(),
 
         MANUAL_DRIVING_OVERRIDE(
                 breathe(Color.kRed, 0.5, 0, 255, LEDSection.ELEVATOR_LEFT),
@@ -102,26 +107,13 @@ public class LEDs extends SubsystemBase{
 
         HOUNDBRIAN_CLICK(solid(Color.kYellow, LEDSection.ALL)),
 
-         //Will have more Uninitialized things bc we haven't finished all the sections
+        // Will have more Uninitialized things bc we haven't finished all the sections
         DRIVETRAIN_UNINITIALIZED(
                 breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_CENTER)),
 
-        CLIMBER_UNINITIALIZED(
-                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_L1_LEFT),
-                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_L1_RIGHT)),
-
-        INITIALIZATION_BLACK_BACKGROUND(solid(Color.kBlack, LEDSection.ALL)),
-
-        INITIALIZED_CONFIRM(breathe(Color.kGreen, 2, 0, 255, LEDSection.ALL)),
-
         READY_TO_SCORE(solid(Color.kGreen, LEDSection.ALL)),
 
-
-            //Will prob have an L2 and L3
-        L1(
-                solid(Color.kBlue, LEDSection.ELEVATOR_L1_RIGHT),
-                solid(Color.kBlue, LEDSection.ELEVATOR_L1_LEFT)),
-
+        // PATTERNS
         FIRE(
                 fire2012Palette(0.8, 0.4,
                         List.of(Color.kBlack, Color.kDarkBlue, Color.kBlue, Color.kGreen,
@@ -221,5 +213,3 @@ public class LEDs extends SubsystemBase{
         }
     }
 }
-
-    

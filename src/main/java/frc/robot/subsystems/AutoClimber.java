@@ -2,11 +2,12 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.AutoClimber.Constants.CLIMBER_POSITION;
+import frc.robot.subsystems.AutoClimber.Constants.MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
-
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
@@ -62,7 +63,8 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          * a higher number means it goes up farther for less spin
          */
         public static final double GEAR_RATIO = 60.0;
-        public static final double SPOOL_DIAMETER = 1.25; //Inches
+        //Inches is 1.25, inchestometers is being bad
+        public static final double SPOOL_DIAMETER = (0.03175);
         public static final double SPOOL_CIRCUMFERENCE = SPOOL_DIAMETER * Math.PI;
 
         public static final class MOTOR {
@@ -75,7 +77,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          */
         public static enum CLIMBER_POSITION { // TODO
             // in meters
-            BOTTOM (Units.Meters.of(0.0)),
+            BOTTOM(Units.Meters.of(0.0)),
             HOLDCLIMB(Units.Meters.of(0.15)),
             TOP(Units.Meters.of(0.22225));
 
