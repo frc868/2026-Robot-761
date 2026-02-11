@@ -20,25 +20,23 @@ public class ShotCalculator extends SubsystemBase {
     /**
      * Calculates shot stuff
      * 
-     * @param robotPosition
-     * @param robotVelocity
-     * @param goalPosition
+     * @param robotPosition Translation2d
+     * @param robotVelocity Translation2d
+     * @param goalPosition  Translation2d
+     * @param goalHeight    Distance of height goal
      * @return object list of values needed
      *         Shooter Angle, Shooter Velocity, Drivetrain Theta
      */
     public Object[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
-            Translation2d goalPosition, boolean shootOnTheMove) {
-
-        Distance goalHeight = Units.Inches.of(60);
+            Translation2d goalPosition, Distance goalHeight, boolean shootOnTheMove) {
 
         Translation2d targetPosition;
+        // if sotm is enabled adjusts targetPosition
+        // If sotm is disabled, it doesn't adjust goal position
 
-        if (shootOnTheMove = true) {
-            // if sotm is enabled adjusts targetPosition
+        if (shootOnTheMove) {
             targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight, 5);
-
         } else {
-            // If sotm is disabled, it doesn't adjust goal position
             targetPosition = goalPosition;
         }
 
@@ -58,11 +56,11 @@ public class ShotCalculator extends SubsystemBase {
     /**
      * Finds targetPosition if sotm is enabled
      * 
-     * @param goalPosition
-     * @param robotPos
-     * @param robotVelocity
-     * @param goalHeight
-     * @param iterations
+     * @param goalPosition  Translation2d
+     * @param robotPosition Translation2d
+     * @param robotVelocity Translation2d
+     * @param goalHeight    Distance
+     * @param iterations    int
      * @return adjustedGoal
      */
     public Translation2d calculateTargetPosition(Translation2d goalPosition, Translation2d robotPosition,
@@ -95,10 +93,12 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * Finds time for ball to reach goal i think
+     * Finds time for ball to reach goal
      * 
-     * @param goalDistance distance to goal in meters
-     * @return time
+     * @param goalDistance Distance to goal
+     * @param goalHeight   Height of goal
+     * @param newAngle     Angle of shot
+     * @return Time
      */
     public Time computeTime(Distance goalDistance, Distance goalHeight, Angle newAngle) {
         LinearAcceleration gravity = Units.MetersPerSecondPerSecond.of(9.8);
@@ -117,14 +117,14 @@ public class ShotCalculator extends SubsystemBase {
     /**
      * Computes Angle of shooter
      * 
-     * @param targetDistance distance of robot to target
+     * @param targetDistance Distance of robot to target
      * @return Angle of shooter
      */
     public Angle computeAngle(Distance targetDistance) {
         double distance = targetDistance.in(Units.Meters);
 
         // TODO MATH
-        
+
         Angle newAngle = Units.Degrees.of(0);
 
         return newAngle;
