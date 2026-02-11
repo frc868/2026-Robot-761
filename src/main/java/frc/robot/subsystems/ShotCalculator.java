@@ -30,41 +30,19 @@ public class ShotCalculator extends SubsystemBase {
             Translation2d goalPosition, boolean shootOnTheMove) {
 
         Distance goalHeight = Units.Inches.of(60);
-        Distance goalDistance = distanceGoalPosition(goalPosition, robotPosition);
-
 
         Translation2d targetPosition;
 
         if (shootOnTheMove = true) {
-            //set intitial adjustedGoal
-            Translation2d adjustedGoal = goalPosition;
-            //Loop recursively 5 times
-            for (int i = 0; i < 5; i++) {
-            //set distance as double
-            double d = adjustedGoal.getDistance(adjustedGoal);
-
-            //Angle based on distance
-            double a = (Math.PI / 2 - d / 10);
-            Angle angle = Units.Radians.of(a);
-
-            //Find time
-            Time time = computeTime(goalDistance, goalHeight, angle);
-            double t = time.in(Units.Seconds);
-
-            //I totally know what this does
-            Translation2d shift = robotVelocity.times(t);
-            adjustedGoal = goalPosition.minus(shift);
-
-            }
-            //set targetPosition
-            targetPosition = adjustedGoal;
+            // if sotm is enabled adjusts targetPosition
+            targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight, 5);
 
         } else {
-            //If sotm is disabled, it doesn't adjust goal position
+            // If sotm is disabled, it doesn't adjust goal position
             targetPosition = goalPosition;
         }
 
-        //Calculate for velocity and rotations
+        // Calculate for velocity and rotations
 
         Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
 
@@ -78,45 +56,43 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * 
-     * @param robotPosition
+     * Finds targetPosition if sotm is enabled
      * @param goalPosition
+     * @param robotPos
      * @param robotVelocity
-     * @return
+     * @param goalHeight
+     * @param iterations
+     * @return adjustedGoal
      */
-    public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition,
-            Translation2d robotVelocity, Distance goalDistance, Distance goalHeight, Angle angle) {
+    public Translation2d calculateTargetPosition(Translation2d goalPosition, Translation2d robotPosition,
+            Translation2d robotVelocity, Distance goalHeight, int iterations) // number of loops
+    {
+        // Initialize adjusted goal
+        Translation2d adjustedGoal = goalPosition;
 
-        double linearVelocity = Math.hypot(robotVelocity.getX(), robotVelocity.getY());
+        for (int i = 0; i < iterations; i++) {
 
-        Time time = computeTime(goalDistance, goalHeight, angle);
+            // Distance from robot to the adjusted goal
+            double d = robotPosition.getDistance(adjustedGoal);
+            Distance dMeters = Units.Meters.of(d);
 
-        // negative Velocity times time
+            // Angle based on distance
+            double a = Math.PI / 2 - d / 10.0;
+            Angle angle = Units.Radians.of(a);
 
-        // returns xy spot on field
-        throw new UnsupportedOperationException("Unimplemented method 'targetPosition'");
+            // Compute flight time
+            Time time = computeTime(dMeters, goalHeight, angle);
+            double t = time.in(Units.Seconds);
 
+            // Totally know what this does
+            Translation2d shift = robotVelocity.times(t);
+            adjustedGoal = goalPosition.minus(shift);
+        }
+
+        // return final adjusted goal
+        return adjustedGoal;
     }
 
-    /*
-     * input the known goal position into the top equation (with angle as you've
-     * modeled it with distance) to solve for T
-     * change the goal position by -VT (robot's velocity * -1 * time)
-     * 
-     * recalculate T using the new goal position
-     * if you do this a few times it should give a good enough approximat
-     * ion for the target position which can then be used for all of the other
-     * important calculations
-     */
-    /*
-     * if shoot on the move is enabled, it will use the actual
-     * goal pos and a few loops of calculating the shoot time and plugging it back
-     * into the change by the robot's velocity (4-6 or so is good) to calculate the
-     * target pos
-     * if shoot on the move is disabled, it will just use the initial pos and move
-     * on immediately
-     * 
-     */
 
     /**
      * Finds time for ball to reach goal i think
@@ -228,7 +204,25 @@ public class ShotCalculator extends SubsystemBase {
         // ChassisSpeeds drivetrainSpeeds = drivetrain.swerve.getFieldRelativeSpeeds();
         // ChassisAccelerations drivetrainAccelerations =
         // drivetrain.getFieldRelativeAccelerations();
-
+    /*
+     * input the known goal position into the top equation (with angle as you've
+     * modeled it with distance) to solve for T
+     * change the goal position by -VT (robot's velocity * -1 * time)
+     * 
+     * recalculate T using the new goal position
+     * if you do this a few times it should give a good enough approximat
+     * ion for the target position which can then be used for all of the other
+     * important calculations
+     */
+    /*
+     * if shoot on the move is enabled, it will use the actual
+     * goal pos and a few loops of calculating the shoot time and plugging it back
+     * into the change by the robot's velocity (4-6 or so is good) to calculate the
+     * target pos
+     * if shoot on the move is disabled, it will just use the initial pos and move
+     * on immediately
+     * 
+     */
     }
 
 }
