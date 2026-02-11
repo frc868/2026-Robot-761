@@ -47,7 +47,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
-    private TalonFX motor = new TalonFX(CAN_ID);
+    private TalonFX motor = new TalonFX(Constants.CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Feeder() {
@@ -58,8 +58,8 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                 motor.getAcceleration(), motor.getMotorVoltage());
         motor.setNeutralMode(NeutralModeValue.Brake);
 
-        motorConfig.MotorOutput.Inverted = INVERTED;
-        motorConfig.CurrentLimits.StatorCurrentLimit = CURRENT_LIMIT;
+        motorConfig.MotorOutput.Inverted = Constants.INVERTED;
+        motorConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
