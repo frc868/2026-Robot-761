@@ -3,8 +3,9 @@ package frc.robot.subsystems;
 
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
-
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Acceleration;
 import edu.wpi.first.units.measure.Angle;
@@ -12,22 +13,67 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
 
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
 
     /**
+     * 
+     * @param sotm boolean for if shoot on the move is enabled
+     * @param drivetrain drivetrain subsystem
+     * @param shooter shooter subsystem
+     * @param pivot pivot subsystem
+     * @return Commands.parallel setings shooter, and pivot angle/velocity
+     * drivetrain controlledRotate
+     */
+    public Command shootOnTheMove(boolean sotm, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
+        Pose2d robotPose2d = drivetrain.drivetrain.getPose();
+        ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
+
+        double xGoal = 182.11 * 0.0254;
+        double yGoal = (317.69 / 2) * 0.0254;
+        double zGoal = 72 * 0.0254;
+
+        Translation2d robotPosition = robotPose2d.getTranslation();
+        Translation2d robotVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
+                currentSpeeds.vyMetersPerSecond);
+        Translation2d goalPosition = new Translation2d(xGoal, yGoal);
+        Distance goalHeight = Units.Meters.of(zGoal);
+
+        ShotData shotCalculations = calculateShot(robotPosition, robotVelocity, goalPosition, goalHeight, sotm);
+
+        AngularVelocity shooterVelocity = shotCalculations.velocity();
+        Angle pivotAngle = shotCalculations.angle();
+        Angle driveTheta = shotCalculations.theta();
+
+        return Commands.parallel (
+                shooter.spinAtVelocityCommand(() -> shooterVelocity),
+                pivot.moveToArbitraryPositionCommand(() -> pivotAngle),
+                drivetrain.controlledRotateCommand(()-> driveTheta));
+    }
+
+    public record ShotData(
+            Angle angle,
+            AngularVelocity velocity,
+            Angle theta) {
+    }
+
+    /**
      * Calculates shot stuff
      * 
-     * @param robotPosition Translation2d
-     * @param robotVelocity Translation2d
-     * @param goalPosition  Translation2d
-     * @param goalHeight    Distance of height goal
+     * @param robotPosition  Translation2d
+     * @param robotVelocity  Translation2d
+     * @param goalPosition   Translation2d
+     * @param goalHeight     Distance of height goal
+     * @param shootOnTheMove boolean
      * @return object list of values needed
      *         Shooter Angle, Shooter Velocity, Drivetrain Theta
      */
-    public Object[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
+    public ShotData calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition, Distance goalHeight, boolean shootOnTheMove) {
 
         Translation2d targetPosition;
@@ -50,7 +96,7 @@ public class ShotCalculator extends SubsystemBase {
 
         Angle theta = computeTheta(targetPosition, robotPosition);
 
-        return new Object[] { newAngle, newVelocity, theta };
+        return new ShotData(newAngle, newVelocity, theta);
     }
 
     /**

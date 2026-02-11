@@ -14,7 +14,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
+import frc.robot.subsystems.Hopper.Constants.Voltage;
 
 import static frc.robot.subsystems.Hopper.Constants.*;
 
@@ -36,15 +36,14 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             }
         }
 
-            /** Hopper motor is in Slot 12 on the CAN Bus. */
-            public static final int CAN_ID = 12;
-            /** Current limit in amps. DON'T SET THIS ABOVE 40. */
-            public static final double CURRENT_LIMIT = 40;
-            /**
-             * Whether the motor should go clockwise (forward) or counterclockwise (reverse)
-             */
-            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        
+        /** Hopper motor is in Slot 12 on the CAN Bus. */
+        public static final int CAN_ID = 12;
+        /** Current limit in amps. DON'T SET THIS ABOVE 40. */
+        public static final double CURRENT_LIMIT = 40;
+        /**
+         * Whether the motor should go clockwise (forward) or counterclockwise (reverse)
+         */
+        public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
 
         /** Static friction override voltage */
         public static final double kS = 0.0; // Placeholder
@@ -63,19 +62,16 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** Motor to wheel(s) gear ratio */
         public static final double GEAR_RATIO = 1.0; // Placeholder
 
-            private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+        private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
     }
 
-    /** Motor controller object */
-    private TalonFX motor = new TalonFX(CAN_ID);
-    /** Motor configuration object */
-    private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
-    /**
-     * Motion magic controller
-     * For feedback, feedforward, and motion profiling
-     */
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private MotionMagicVelocityVoltage mmRequest = new MotionMagicVelocityVoltage(0);
+
+    private TalonFX motor = new TalonFX(CAN_ID);
+    private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
 
     /**
      * Hopper object constructor

@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -10,7 +11,6 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Intake.Constants.*;
-import frc.robot.subsystems.Intake.Constants.Voltage;
 
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
@@ -39,6 +39,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
             private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         }
     }
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
     private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
