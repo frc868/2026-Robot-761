@@ -6,10 +6,12 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import edu.wpi.first.math.geometry.Translation2d;
 
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Acceleration;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-
+import edu.wpi.first.units.measure.LinearAcceleration;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 @LoggedObject
@@ -27,7 +29,9 @@ public class ShotCalculator extends SubsystemBase {
     public Object[] calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition) {
 
-        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity);
+        Distance goalDistance = distanceGoalPosition(goalPosition, robotPosition);
+
+        Translation2d targetPosition = targetPosition(robotPosition, goalPosition, robotVelocity, goalDistance);
 
         Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
 
@@ -48,16 +52,52 @@ public class ShotCalculator extends SubsystemBase {
      * @return
      */
     public Translation2d targetPosition(Translation2d robotPosition, Translation2d goalPosition,
-            Translation2d robotVelocity) {
-        // TODO PARAMETERS
-        // parameters
-        // Robot posiiton 2d
-        // xy velocities of robot
-        // targetGoal
+            Translation2d robotVelocity, Distance goalDistance) {
+
+        double linearVelocity = Math.hypot(robotVelocity.getX(), robotVelocity.getY());
+
+
+        double time = computeTime(goalDistance, goalHeight, newAngle);
+
+        // negative Velocity times time
 
         // returns xy spot on field
         throw new UnsupportedOperationException("Unimplemented method 'targetPosition'");
 
+    }
+
+    /*
+     * input the known goal position into the top equation (with angle as you've
+     * modeled it with distance) to solve for T
+     * change the goal position by -VT (robot's velocity * -1 * time)
+     * 
+     * recalculate T using the new goal position
+     * if you do this a few times it should give a good enough approximat
+     * ion for the target position which can then be used for all of the other
+     * important calculations
+     */
+    public Translation2d findTargetPosition() {
+        throw new UnsupportedOperationException("Unimplemented metohd");
+    }
+
+    /**
+     * Finds time for ball to reach goal i think
+     * 
+     * @param goalDistance distance to goal in meters
+     * @return time
+     */
+    public Time computeTime(Distance goalDistance, Distance goalHeight, Angle newAngle) {
+        LinearAcceleration gravity = Units.MetersPerSecondPerSecond.of(9.8);
+
+        // Height is 60 inches, value in meters
+        double h = goalHeight.in(Units.Meters);// height of goal
+        double d = goalDistance.in(Units.Meters); //distance from goal
+        double a = newAngle.in(Units.Radians); // calculated launch angle
+        double g = gravity.in(Units.MetersPerSecondPerSecond); //gravity
+
+        double time = (d * Math.tan(a) - h) / g;
+
+        return Units.Seconds.of(time);
     }
 
     /**
@@ -100,6 +140,15 @@ public class ShotCalculator extends SubsystemBase {
     public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d robotPosition) {
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
+
+        double distanceTargetPosition = Math.hypot(dx, dy);
+
+        return Units.Meters.of(distanceTargetPosition);
+    }
+
+    public Distance distanceGoalPosition(Translation2d goalPosition, Translation2d robotPosition) {
+        double dx = goalPosition.getX() - robotPosition.getX();
+        double dy = goalPosition.getY() - robotPosition.getY();
 
         double distanceTargetPosition = Math.hypot(dx, dy);
 
