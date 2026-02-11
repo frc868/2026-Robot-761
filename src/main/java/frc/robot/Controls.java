@@ -1,47 +1,64 @@
 package frc.robot;
 
+import java.util.function.Supplier;
+
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.subsystems.*;
-import frc.robot.subsystems.ShotCalculator.ShotData;
 import frc.robot.subsystems.ShotCalculator;
+import frc.robot.subsystems.ShotCalculator.ShotData;
+import frc.robot.subsystems.Drivetrain;
+
+import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.Pivot;
 
 public class Controls {
 
-    public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, ShotCalculator shotCalculator) {
+    public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
+            ShotCalculator shotCalculator) {
         CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
 
-        ShotData shotCalculations = shootOnTheMove(true, drivetrain, shooter, pivot);
+        // Supplier<ShotData> shotSupplier = () -> shootOnTheMove(true, drivetrain,
+        // shooter, pivot);
+        // ShotData shotData = shotSupplier.get();
 
         drivetrain.teleopDriveCommand(
                 () -> -joystick.getY(),
                 () -> -joystick.getX(),
-                    () -> {
-        if (joystick.getRedButtonPressed()) {
+                () -> {
+                    // If red button for sotm is on, run shot calculations and return theta
+                    if (joystick.redButton().getAsBoolean()) {
+                        ShotData shotData = shotCalculator.getLatestShotData();
+                        double theta = shotData.theta().in(Units.Rotations);
+                        return theta;
+                    } else {
+                        return -joystick.getTwist();
+                    }
+                });
+                
+        joystick.redButton().whileTrue(
+                Commands.run(() -> {
+                    ShotData shotData = shotCalculator.getLatestShotData();
+                    shooter.spinAtVelocityCommand(() -> shotData.velocity());
+                    pivot.moveToArbitraryPositionCommand(()-> shotData.angle());
+                }, shooter, pivot));
 
-
-            return shotCalculations.theta().in(Units.Radians);
-        } else {
-            return -joystick.getTwist();
-        }
-    }
-);
     }
 
     public static void configureControlsShooterTesting(int port, Shooter shooter, Pivot pivot) {
         CommandXboxController controller = new CommandXboxController(port);
 
-        
         shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
 
         controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
-        
+
         controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
         controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
-        
+
     }
 
     public static void configureControlsDriveTesting(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {

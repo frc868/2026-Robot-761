@@ -17,18 +17,17 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
 
     /**
      * 
-     * @param sotm boolean for if shoot on the move is enabled
+     * @param sotm       boolean for if shoot on the move is enabled
      * @param drivetrain drivetrain subsystem
-     * @param shooter shooter subsystem
-     * @param pivot pivot subsystem
+     * @param shooter    shooter subsystem
+     * @param pivot      pivot subsystem
      * @return Commands.parallel setings shooter, and pivot angle/velocity
-     * drivetrain controlledRotate
+     *         drivetrain controlledRotate
      */
     public ShotData shootOnTheMove(boolean sotm, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
         Pose2d robotPose2d = drivetrain.drivetrain.getPose();
@@ -45,15 +44,12 @@ public class ShotCalculator extends SubsystemBase {
         Distance goalHeight = Units.Meters.of(zGoal);
 
         ShotData shotCalculations = calculateShot(robotPosition, robotVelocity, goalPosition, goalHeight, sotm);
-        //Below are redundant
-        AngularVelocity shooterVelocity = shotCalculations.velocity();
-        Angle pivotAngle = shotCalculations.angle();
-        Angle driveTheta = shotCalculations.theta();
+        // Below are redundant
 
         return (shotCalculations);
     }
 
-    public record ShotData(
+    public static record ShotData(
             Angle angle,
             AngularVelocity velocity,
             Angle theta) {
@@ -89,7 +85,9 @@ public class ShotCalculator extends SubsystemBase {
 
         Angle newAngle = computeAngle(targetDistance);
 
-        AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle);
+        Time time = computeTime(goalHeight, goalHeight, newAngle);
+
+        AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle, time);
 
         Angle theta = computeTheta(targetPosition, robotPosition);
 
@@ -164,11 +162,11 @@ public class ShotCalculator extends SubsystemBase {
      * @return Angle of shooter
      */
     public Angle computeAngle(Distance targetDistance) {
-        double distance = targetDistance.in(Units.Meters);
+        double d = targetDistance.in(Units.Meters);
 
-        // TODO MATH
+        double a = Math.PI/2-d/10;
 
-        Angle newAngle = Units.Degrees.of(0);
+        Angle newAngle = Units.Radians.of(a);
 
         return newAngle;
     }
@@ -180,11 +178,14 @@ public class ShotCalculator extends SubsystemBase {
      * @param newAngle       calculated angle of shooter
      * @return AngularVelocity of shooter
      */
-    public AngularVelocity computeVelocity(Distance targetDistance, Angle newAngle) {
-        double distance = targetDistance.in(Units.Meters);
-        double angle = newAngle.in(Units.Radians);
-        // TODO MATH
-        AngularVelocity newVelocity = Units.RPM.of(0);
+    public AngularVelocity computeVelocity(Distance targetDistance, Angle newAngle, Time time) {
+        double d = targetDistance.in(Units.Meters);
+        double a = newAngle.in(Units.Radians);
+        double t = time.in(Units.Seconds);
+
+        double v = (d * (1.0 / Math.cos(a))) / t;
+
+        AngularVelocity newVelocity = Units.RPM.of(v);
 
         return newVelocity;
     }
@@ -234,44 +235,31 @@ public class ShotCalculator extends SubsystemBase {
         return Units.Meters.of(distanceTargetPosition);
     }
 
+    private final Drivetrain drivetrain;
+    private final Pivot pivot;
+    private final Shooter shooter;
+
+    public ShotCalculator(Drivetrain drivetrain, Pivot pivot, Shooter shooter) {
+        this.drivetrain = drivetrain;
+        this.pivot = pivot;
+        this.shooter = shooter;
+    }
+
+    public ShotData latestShotData;
+
     @Override
     public void periodic() {
 
-        // Runs each cycle every 20ms, should have all shot calculations within here,
-        // not sure where to return numbers though
+        ShotData shotCalculations = shootOnTheMove(true, drivetrain, shooter, pivot);
 
-        // Set all variables to whatever they have to be
+        double calculatedVelocity = shotCalculations.velocity().in(Units.RPM);
+        double calculatedAngle = shotCalculations.angle().in(Units.Degrees);
+        double calculatedTheta = shotCalculations.angle().in(Units.Degrees);
 
-        // Pose2d drivetrainPose = drivetrain.drivetrain.getPose();
+    }
 
-        // targetDistance =
-        // drivetrainPose.getTranslation().getDistance(targetLocation.toPose2d().getTranslation());
-        // targetSpeedRps = DISTANCE_TO_SHOT_SPEED.get(targetDistance);
-
-        // Pose3d shooterPose = new Pose3d(drivetrainPose).plus(BALL_TRANSFORM_CENTER);
-
-        // ChassisSpeeds drivetrainSpeeds = drivetrain.swerve.getFieldRelativeSpeeds();
-        // ChassisAccelerations drivetrainAccelerations =
-        // drivetrain.getFieldRelativeAccelerations();
-        /*
-         * input the known goal position into the top equation (with angle as you've
-         * modeled it with distance) to solve for T
-         * change the goal position by -VT (robot's velocity * -1 * time)
-         * 
-         * recalculate T using the new goal position
-         * if you do this a few times it should give a good enough approximat
-         * ion for the target position which can then be used for all of the other
-         * important calculations
-         */
-        /*
-         * if shoot on the move is enabled, it will use the actual
-         * goal pos and a few loops of calculating the shoot time and plugging it back
-         * into the change by the robot's velocity (4-6 or so is good) to calculate the
-         * target pos
-         * if shoot on the move is disabled, it will just use the initial pos and move
-         * on immediately
-         * 
-         */
+    public ShotData getLatestShotData() {
+        return latestShotData;
     }
 
 }
