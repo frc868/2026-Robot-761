@@ -1,6 +1,8 @@
 
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Meters;
+
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -13,6 +15,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -33,18 +37,21 @@ public class ShotCalculator extends SubsystemBase {
         Pose2d robotPose2d = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
-        double xGoal = 182.11 * 0.0254;
-        double yGoal = (317.69 / 2) * 0.0254;
-        double zGoal = 72 * 0.0254;
+        Distance xGoal = Units.Inches.of(182.11);
+        Distance yGoal = Units.Inches.of(317.69 / 2);
+        Distance zGoal = Units.Inches.of(72);
+
+        if (DriverStation.getAlliance().get() == Alliance.Red) {
+            // Need to flip goalPosition
+        }
 
         Translation2d robotPosition = robotPose2d.getTranslation();
         Translation2d robotVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
                 currentSpeeds.vyMetersPerSecond);
-        Translation2d goalPosition = new Translation2d(xGoal, yGoal);
-        Distance goalHeight = Units.Meters.of(zGoal);
+        Translation2d goalPosition = new Translation2d(xGoal.in(Units.Meters), yGoal.in(Units.Meters));
+        Distance goalHeight = zGoal;
 
         ShotData shotCalculations = calculateShot(robotPosition, robotVelocity, goalPosition, goalHeight, sotm);
-        // Below are redundant
 
         return (shotCalculations);
     }
@@ -150,9 +157,11 @@ public class ShotCalculator extends SubsystemBase {
         double a = newAngle.in(Units.Radians); // calculated launch angle
         double g = gravity.in(Units.MetersPerSecondPerSecond); // gravity
 
-        double time = Math.sqrt((d * Math.tan(a) - h) / g);
+        double t = Math.sqrt((d * Math.tan(a) - h) / g);
 
-        return Units.Seconds.of(time);
+        Time time = Units.Seconds.of(t);
+
+        return time;
     }
 
     /**
@@ -164,7 +173,7 @@ public class ShotCalculator extends SubsystemBase {
     public Angle computeAngle(Distance targetDistance) {
         double d = targetDistance.in(Units.Meters);
 
-        double a = Math.PI/2-d/10;
+        double a = Math.PI / 2 - d / 10;
 
         Angle newAngle = Units.Radians.of(a);
 
@@ -250,11 +259,11 @@ public class ShotCalculator extends SubsystemBase {
     @Override
     public void periodic() {
 
-        ShotData shotCalculations = shootOnTheMove(true, drivetrain, shooter, pivot);
+        ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
 
-        double calculatedVelocity = shotCalculations.velocity().in(Units.RPM);
-        double calculatedAngle = shotCalculations.angle().in(Units.Degrees);
-        double calculatedTheta = shotCalculations.angle().in(Units.Degrees);
+        double calculatedVelocity = latestShotData.velocity().in(Units.RPM);
+        double calculatedAngle = latestShotData.angle().in(Units.Degrees);
+        double calculatedTheta = latestShotData.angle().in(Units.Degrees);
 
     }
 
