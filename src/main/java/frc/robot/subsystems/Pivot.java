@@ -45,10 +45,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             HARD_STOP(0.0),
             MIDDLE(7.5),
             MAX(15);
-            public final Angle position;
+            public final Angle value;
 
             private Position(final double rotations) {
-                this.position = Units.Rotations.of(rotations);
+                this.value = Units.Rotations.of(rotations);
             }
         }
 
@@ -78,7 +78,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.HARD_STOP.position);
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.HARD_STOP.value);
     /** Request object for setting elevator motors' voltage directly. */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); // TODO find good value
     /** Request object for stopping the motor. */
@@ -139,7 +139,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public void resetPosition() {
-        motor.setPosition(Position.HARD_STOP.position);
+        motor.setPosition(Position.HARD_STOP.value);
     }
 
     @Override
@@ -161,7 +161,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return runOnce(() -> {
             Angle currentPosition = getPosition();
 
-            if (currentPosition.in(Units.Rotations) >= (Position.HARD_STOP.position).in(Units.Rotations)) {
+            if (currentPosition.in(Units.Rotations) >= (Position.HARD_STOP.value).in(Units.Rotations)) {
                 motor.setControl(stopRequest);
             } else {
                 motor.setControl(outputRequestWithSafeties(
@@ -199,7 +199,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().position)
+        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().value)
                 .withName("Pivot.moveToPositionCommand");
     }
 

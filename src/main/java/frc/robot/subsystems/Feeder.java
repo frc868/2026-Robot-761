@@ -29,7 +29,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         private static final int CAN_ID = 9;
         private static final double CURRENT_LIMIT = 40.0;
         private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        
+
         public static enum VOLTAGE {
             FORWARD(Volts.of(6)),
             REVERSE(Volts.of(-6));
@@ -40,8 +40,6 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                 this.voltage = voltage;
             }
         }
-
-
 
     }
 
