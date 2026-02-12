@@ -17,6 +17,7 @@ import com.ctre.phoenix6.controls.VoltageOut;
 
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
@@ -86,11 +87,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     private final StatusSignal<AngularVelocity> leftVelocitySignal;
     private final StatusSignal<AngularVelocity> rightVelocitySignal;
 
-
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
-    
+    @Log
     private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+    @Log
     private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
 
     private TalonFXConfiguration leftConfig = new TalonFXConfiguration();
@@ -245,6 +246,17 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      */
     public Command sysIdDynamic(SysIdRoutine.Direction direction) {
         return sysIdRoutine.dynamic(direction);
+    }
+
+    public Command setVoltageCommand(Voltage voltage) {
+        return startEnd(() -> {
+            System.out.println("Running rollers");
+            leftMotor.setControl(voltageRequest.withOutput(voltage));
+            rightMotor.setControl(voltageRequest.withOutput(voltage));
+
+        }, () -> {
+            stop();
+        }).withName("Feeder.runRollersCommand");
     }
 
 }

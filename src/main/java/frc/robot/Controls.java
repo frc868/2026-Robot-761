@@ -2,6 +2,7 @@ package frc.robot;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
@@ -21,12 +22,34 @@ public class Controls {
 
         
         shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
+        controller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(2)));
+        controller.b().whileTrue(shooter.setVoltageCommand(Units.Volts.of(4)));
+        controller.x().whileTrue(shooter.setVoltageCommand(Units.Volts.of(6)));
+        controller.y().whileTrue(shooter.setVoltageCommand(Units.Volts.of(8)));
+// //2V 10.7rpm
+// 4V 23.2rpm
+// 36.7rpm
+// 48.5rpm
+        //controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
+        
+        // controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
+        // controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
+        /*
+         * ontroller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(4)));
+        controller.b().whileTrue(shooter.setVoltageCommand(Units.Volts.of(6)));
+        controller.x().whileTrue(shooter.setVoltageCommand(Units.Volts.of(8)));
+        controller.y().whileTrue(shooter.setVoltageCommand(Units.Volts.of(10)));
 
-        controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
-        
-        controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
-        controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
-        
+        // shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() ->
+        // controller.getLeftY()));
+        pivot.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
+
+        // controller.a().whileTrue(pivot.setOverridenSpeedCommand(() ->
+        // controller.getRightY()));
+
+        // controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
+        // controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
+         */
     }
 
     public static void configureControlsDriveTesting(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
