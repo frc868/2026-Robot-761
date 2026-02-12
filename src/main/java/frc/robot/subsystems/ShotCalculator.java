@@ -24,6 +24,33 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
 
+    private final Drivetrain drivetrain;
+    private final Pivot pivot;
+    private final Shooter shooter;
+
+    public ShotCalculator(Drivetrain drivetrain, Pivot pivot, Shooter shooter) {
+        this.drivetrain = drivetrain;
+        this.pivot = pivot;
+        this.shooter = shooter;
+    }
+
+    public ShotData latestShotData;
+
+    @Override
+    public void periodic() {
+
+        ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
+
+        double calculatedVelocity = latestShotData.velocity().in(Units.RPM);
+        double calculatedAngle = latestShotData.angle().in(Units.Degrees);
+        double calculatedTheta = latestShotData.angle().in(Units.Degrees);
+
+    }
+
+    public ShotData getLatestShotData() {
+        return latestShotData;
+    }
+
     /**
      * 
      * @param sotm       boolean for if shoot on the move is enabled
@@ -242,33 +269,6 @@ public class ShotCalculator extends SubsystemBase {
         double distanceTargetPosition = Math.hypot(dx, dy);
 
         return Units.Meters.of(distanceTargetPosition);
-    }
-
-    private final Drivetrain drivetrain;
-    private final Pivot pivot;
-    private final Shooter shooter;
-
-    public ShotCalculator(Drivetrain drivetrain, Pivot pivot, Shooter shooter) {
-        this.drivetrain = drivetrain;
-        this.pivot = pivot;
-        this.shooter = shooter;
-    }
-
-    public ShotData latestShotData;
-
-    @Override
-    public void periodic() {
-
-        ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
-
-        double calculatedVelocity = latestShotData.velocity().in(Units.RPM);
-        double calculatedAngle = latestShotData.angle().in(Units.Degrees);
-        double calculatedTheta = latestShotData.angle().in(Units.Degrees);
-
-    }
-
-    public ShotData getLatestShotData() {
-        return latestShotData;
     }
 
 }

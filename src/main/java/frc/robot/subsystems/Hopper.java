@@ -14,8 +14,10 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.Feeder.Constants.VOLTAGE;
 import frc.robot.subsystems.Hopper.Constants.Voltage;
 
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Hopper.Constants.*;
 
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -72,7 +74,6 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     private TalonFX motor = new TalonFX(CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
-
     /**
      * Hopper object constructor
      * Call this in RobotContainer.java
@@ -105,20 +106,6 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     }
 
     /**
-     * Runs intake at voltage -12 to 12
-     * 
-     * @param voltageSupplier
-     * @return
-     */
-    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
-        return startEnd(() -> {
-            motor.setVoltage(voltageSupplier.get().value);
-        }, () -> {
-            motor.stopMotor();
-        }).withName("Intake.setVoltageCommand");
-    }
-
-    /**
      * Spin hopper motor at given velocity
      * 
      * @param velocity in RPS
@@ -134,7 +121,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running hopper motor forward");
-            motor.setVoltage(Voltage.NORMAL.value);
+            motor.setControl(voltageRequest.withOutput(VOLTAGE.FORWARD.voltage));
         }, () -> {
             motor.stopMotor();
         }).withName("Hopper.runRollersCommand");
@@ -144,7 +131,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running hopper motor in reverse");
-            motor.setVoltage(Voltage.REVERSE.value);
+            motor.setControl(voltageRequest.withOutput(VOLTAGE.REVERSE.voltage));
         }, () -> {
             motor.stopMotor();
         }).withName("Hopper.reverseRollersCommand");
@@ -165,8 +152,22 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         return runEnd(
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    motor.setVoltage(value * 12.0);
+                    motor.setControl(voltageRequest.withOutput(value));
                 },
-                () -> motor.setVoltage(0.0)).withName("shooter.setOverriddenSpeed");
+                () -> motor.stopMotor()).withName("shooter.setOverriddenSpeed");
+    }
+
+    /**
+     * Runs intake at voltage -12 to 12
+     * 
+     * @param voltageSupplier
+     * @return
+     */
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd(() -> {
+            motor.setVoltage(voltageSupplier.get().value);
+        }, () -> {
+            motor.stopMotor();
+        }).withName("Intake.setVoltageCommand");
     }
 }
