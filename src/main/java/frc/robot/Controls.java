@@ -1,14 +1,11 @@
 package frc.robot;
 
-import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
 import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.ShotCalculator;
 import frc.robot.subsystems.ShotCalculator.ShotData;
 import frc.robot.subsystems.Drivetrain;
