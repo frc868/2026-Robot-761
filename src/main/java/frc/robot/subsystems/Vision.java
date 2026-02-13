@@ -138,7 +138,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                     + "2026-rebuilt-welded-blue.json");
         } catch (IOException e) {
             e.printStackTrace();
-            tagLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+            tagLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeWelded); //TODO change to 2026
         }
 
         houndeye01 = new AprilTagPhotonCamera("FrontLeft",

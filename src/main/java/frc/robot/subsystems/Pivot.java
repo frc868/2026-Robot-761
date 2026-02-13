@@ -52,8 +52,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
             public final Angle value;
 
-            private Position(final double rotations) {
-                this.value = Units.Rotations.of(rotations);
+            private Position(final double degrees) {
+                this.value = Units.Degrees.of(degrees);
             }
         }
 
@@ -189,7 +189,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
                 () -> {
                     // double value = MathUtil.applyDeadband(speed.get(), 0.05);
                     double value = speed.get();
-                    setVoltage(Volts.of(1.0 * value));
+                    setVoltage(Volts.of(12.0 * value));
                 },
                 () -> setVoltage(Volts.of(0.0))).withName("pivot.setOverriddenSpeed");
     }

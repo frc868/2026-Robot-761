@@ -16,12 +16,10 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Distance;
+
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Feeder.Constants.VOLTAGE;
 
 import static frc.robot.subsystems.Feeder.Constants.*;
 
@@ -114,6 +112,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                 () -> stop())
                 .withName("Feeder.setOverridenSpeedCommand");
     }
+
     /**
      * Runs intake at voltage -12 to 12
      * 

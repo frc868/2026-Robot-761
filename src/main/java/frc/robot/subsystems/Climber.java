@@ -107,10 +107,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static enum CLIMBER_POSITION { // TODO
             // BASES OFF OF INNER CARRIAGE
             // in meters
-            BOTTOM (Units.Meters.of(0.0)),
-            ORIGIN (Units.Meters.of(0.0)),
-            FINALPOSITION (Units.Meters.of(0.0)),
-            TOP (Units.Meters.of(0.0));
+            BOTTOM(Units.Meters.of(0.0)),
+            ORIGIN(Units.Meters.of(0.0)),
+            FINALPOSITION(Units.Meters.of(0.0)),
+            RELEASE_INNER(Units.Meters.of(0.0)),
+            TOP(Units.Meters.of(0.0));
 
             // origin should be dead center so either side is level with the other. Positive
             // and negative are offset.
@@ -119,7 +120,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             public final Distance meters;
 
             private CLIMBER_POSITION(Distance v) {
-                            this.meters = v;
+                this.meters = v;
             }
         }
 
@@ -139,6 +140,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
         }
     }
+
     @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
     @Log
@@ -158,8 +160,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         SignalManager.register("right motor climber.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(),
                 rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
-
-
         leftConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
         leftConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
 
@@ -175,8 +175,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         leftConfig.Slot0.kD = kD;
         leftConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         leftConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        leftConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; //TODO
-
+        leftConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; // TODO
 
         rightConfig.Slot0.kS = kS;
         rightConfig.Slot0.kG = kG;
@@ -187,14 +186,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         rightConfig.Slot0.kD = kD;
         rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        rightConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; //TODO
+        rightConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; // TODO
 
         leftConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         leftConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
 
         rightConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         rightConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
-
 
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
@@ -326,22 +324,30 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                 .withName("elevator.toMaxAndBack");
     }
 
+    public Command prepareClimbCommand() {
+        return Commands.sequence(
+                moveToPositionCommand(() -> CLIMBER_POSITION.RELEASE_INNER), // Up a little bit inner hook + slide thing
+                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // Down all the way to release outer hooks
+                moveToPositionCommand(() -> CLIMBER_POSITION.TOP)) // Arms above L1
+                .withName("Climber.prepareClimbCommand");
+
+    }
+
     /**
      * Command that climbs climber to L3
      * 
      * @return the command
      */
-    public Command ClimbToL3() {
+    public Command ClimbToL3Command() {
         return Commands.sequence(
                 // Climber default command should be hold position at origin
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Arms above L1
+
                 moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // On L1, climbing to L2
                 moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Climbing other arm to L2
                 moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // On L2, climbing to L3
                 moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Climbing other arm to L3
                 moveToPositionCommand(() -> CLIMBER_POSITION.FINALPOSITION)) // Going slightly down to get bumpers over
-                .repeatedly()
-                .withName("elevator.toMaxAndBack");
+                .withName("Climber.ClimbToL3Command");
     }
 
 }

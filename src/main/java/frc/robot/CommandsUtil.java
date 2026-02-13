@@ -14,7 +14,7 @@ public class CommandsUtil {
     public static Command climbCommand(Drivetrain drivetrain, Climber climber) {
         return Commands.sequence(
                 drivetrain.wheelLockCommand(),
-                climber.ClimbToL3());
+                climber.ClimbToL3Command());
     }
 
     public static Command prepareClimbCommand(Drivetrain drivetrain, Climber climber, Arm arm) {
@@ -22,7 +22,7 @@ public class CommandsUtil {
                 Commands.parallel(
                         arm.moveToPositionCommand(() -> Position.HARD_STOP),
                         drivetrain.driveToPoseCommand(null)),
-                climber.ClimbToL3());
+                climber.ClimbToL3Command());
     }
 
     public static Command shootonTheMoveCommand(Drivetrain drivetrain, Shooter shooter, Feeder feeder, Hopper hopper) {
