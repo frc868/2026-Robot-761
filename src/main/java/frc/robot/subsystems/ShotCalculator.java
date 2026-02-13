@@ -1,15 +1,15 @@
 
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Meters;
 
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LogProfile;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Acceleration;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
@@ -17,12 +17,25 @@ import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+import static frc.robot.subsystems.ShotCalculator.Constants.*;
+
+@SuppressWarnings("unused")
 
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
+    public final class Constants {
+    
+        public static final Distance XGOAL = Units.Inches.of(182.11);
+        public static final Distance YGOAL = Units.Inches.of(317.69/2);
+        public static final Distance ZGOAL = Units.Inches.of(72);
+
+        public static final int ITERATION_MAX = 5;
+
+
+    }
+
 
     private final Drivetrain drivetrain;
     private final Pivot pivot;
@@ -33,24 +46,13 @@ public class ShotCalculator extends SubsystemBase {
         this.pivot = pivot;
         this.shooter = shooter;
     }
-
+    @Log
     public ShotData latestShotData;
-    private Translation2d previousTargetPosition = null;
 
     @Override
     public void periodic() {
 
         ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
-
-        // double calculatedVelocity = latestShotData.velocity().in(Units.RPM);
-        // double calculatedAngle = latestShotData.angle().in(Units.Degrees);
-        // double calculatedTheta = latestShotData.theta().in(Units.Degrees);
-
-        AngularVelocity calculatedVelocity = latestShotData.velocity();
-        Angle calculatedAngle = latestShotData.angle();
-        Angle calculatedTheta = latestShotData.theta();
-
-        // effctively doesn't run if it's running its first iteration
 
     }
 
@@ -77,9 +79,9 @@ public class ShotCalculator extends SubsystemBase {
         Pose2d robotPose2d = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
-        Distance xGoal = Units.Inches.of(182.11);
-        Distance yGoal = Units.Inches.of(317.69 / 2);
-        Distance zGoal = Units.Inches.of(72);
+        Distance xGoal = XGOAL;
+        Distance yGoal = YGOAL;
+        Distance zGoal = ZGOAL;
 
         if (DriverStation.getAlliance().get() == Alliance.Red) {
             // Need to flip goalPosition
@@ -115,7 +117,7 @@ public class ShotCalculator extends SubsystemBase {
         // If sotm is disabled, it doesn't adjust goal position
 
         if (shootOnTheMove) {
-            targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight, 5);
+            targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight, ITERATION_MAX);
         } else {
             targetPosition = goalPosition;
         }
