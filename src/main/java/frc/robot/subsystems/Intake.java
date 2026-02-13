@@ -2,8 +2,11 @@ package frc.robot.subsystems;
 
 import java.util.function.Supplier;
 
+import static edu.wpi.first.units.Units.Volts;
+
+import edu.wpi.first.units.measure.Voltage;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -15,13 +18,13 @@ import frc.robot.subsystems.Intake.Constants.*;
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        public static enum Voltage {
-            NORMAL(7.0),
-            REVERSE(-5.0);
+        public static enum VOLTAGE {
+            NORMAL(Volts.of(7.0)),
+            REVERSE(Volts.of(-5.0));
 
-            public final double value;
+            public final Voltage value;
 
-            private Voltage(double value) {
+            private VOLTAGE(Voltage value) {
                 this.value = value;
             }
         }
@@ -39,7 +42,6 @@ public class Intake extends SubsystemBase implements BaseIntake {
             private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         }
     }
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
     private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -61,7 +63,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
      */
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
         return startEnd (() ->{
-            motor.setVoltage(voltageSupplier.get().value);
+            motor.setVoltage(voltageSupplier.get().in(Volts));
         }, () -> {
             stop();
         }).withName("Intake.setVoltageCommand");
@@ -71,7 +73,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd (() ->{
             System.out.println("Running rollers");
-            motor.setVoltage(Voltage.NORMAL.value);
+            motor.setVoltage(VOLTAGE.NORMAL.value.in(Volts));
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
@@ -81,10 +83,10 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd (() ->{
             System.out.println("Running rollers");
-            motor.setVoltage(Voltage.REVERSE.value);
+            motor.setVoltage(VOLTAGE.REVERSE.value.in(Volts));
         }, () -> {
             stop();
-        }).withName("Intake.runRollersCommand");
+        }).withName("Intake.reverseRollersCommand");
     }
 
     /**Sets the motor voltage to 0 
