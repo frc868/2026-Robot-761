@@ -34,19 +34,10 @@ public class Intake extends SubsystemBase implements BaseIntake {
             }
         }
 
-        public static enum Current_Limit {
-            NORMAL(40.0);
-
-            public final double value;
-
-            private Current_Limit(double value) {
-                this.value = value;
-            }
-        }
 
         public static final class INTAKE_MOTOR {
             private static final int CAN_ID = 9;
-            private static final Current_Limit CURRENT_LIMIT = Current_Limit.NORMAL;
+            private static final double CURRENT_LIMIT = 40;
             private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         }
     }
@@ -60,7 +51,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.setNeutralMode(NeutralModeValue.Brake);
 
         motorConfig.MotorOutput.Inverted = INTAKE_MOTOR.INVERTED;
-        motorConfig.CurrentLimits.StatorCurrentLimit = Constants.INTAKE_MOTOR.CURRENT_LIMIT.value;
+        motorConfig.CurrentLimits.StatorCurrentLimit = INTAKE_MOTOR.CURRENT_LIMIT;
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
@@ -83,7 +74,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(VOLTAGE.NORMAL.value.in(Volts));
+            motor.setVoltage(5);
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
@@ -93,7 +84,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(VOLTAGE.REVERSE.value.in(Volts));
+            motor.setVoltage(-5);
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");
