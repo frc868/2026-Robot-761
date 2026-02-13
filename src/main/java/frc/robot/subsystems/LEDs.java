@@ -15,7 +15,6 @@ import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.LEDs.LEDState;
 
 import static com.techhounds.houndutil.houndlib.leds.LEDPatterns.*;
 import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
@@ -25,6 +24,7 @@ import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
  * Defaults to PWM port 0; change as needed in the constructor.
  * The section covers indices [start, end] inclusive.
  */
+@LoggedObject
 public class LEDs extends SubsystemBase {
     public static enum LEDSection implements BaseLEDSection {
         // Not finished will have more LEDS

@@ -29,7 +29,6 @@ import frc.robot.subsystems.Pivot.Constants.Position;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Pivot.Constants.*;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 
 @LoggedObject

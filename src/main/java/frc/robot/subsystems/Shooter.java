@@ -22,17 +22,14 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Acceleration;
-import edu.wpi.first.units.measure.AngularAcceleration;
+
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
-import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
-import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
+
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
@@ -87,7 +84,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     }
 
     private final StatusSignal<AngularVelocity> leftVelocitySignal;
-    private final StatusSignal<AngularVelocity> rightVelocitySignal;
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
@@ -156,7 +152,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getConfigurator().apply(rightConfig);
 
         leftVelocitySignal = leftMotor.getVelocity();
-        rightVelocitySignal = rightMotor.getVelocity();
 
         music.addInstrument(leftMotor);
         music.addInstrument(rightMotor);
