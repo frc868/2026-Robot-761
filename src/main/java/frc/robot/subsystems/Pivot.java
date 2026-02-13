@@ -182,7 +182,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
                 () -> {
-                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    //double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    double value = speed.get();
                     setVoltage(Volts.of(1.0 * value));
                 },
                 () -> setVoltage(Volts.of(0.0))).withName("pivot.setOverriddenSpeed");

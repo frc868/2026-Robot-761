@@ -176,7 +176,7 @@ public class ShotCalculator extends SubsystemBase {
      * @return Time
      */
     public Time computeTime(Distance goalDistance, Distance goalHeight, Angle newAngle) {
-        LinearAcceleration gravity = Units.MetersPerSecondPerSecond.of(9.8);
+        LinearAcceleration gravity = Units.MetersPerSecondPerSecond.of(9.80665);
 
         // Height is 60 inches, value in meters
         double h = goalHeight.in(Units.Meters);// height of goal

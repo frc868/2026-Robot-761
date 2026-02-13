@@ -53,19 +53,27 @@ public class Controls {
         CommandXboxController controller = new CommandXboxController(port);
 
         shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
-        controller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(2)));
-        controller.b().whileTrue(shooter.setVoltageCommand(Units.Volts.of(4)));
-        controller.x().whileTrue(shooter.setVoltageCommand(Units.Volts.of(6)));
-        controller.y().whileTrue(shooter.setVoltageCommand(Units.Volts.of(8)));
+        // controller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(7)));
+        // controller.b().whileTrue(shooter.setVoltageCommand(Units.Volts.of(4)));
+        // controller.x().whileTrue(shooter.setVoltageCommand(Units.Volts.of(5)));
+        // controller.y().whileTrue(shooter.setVoltageCommand(Units.Volts.of(6)));
 
-        controller.leftBumper().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(50)));
+        // controller.a().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(40)));
+        // controller.b().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(50)));
+        // controller.x().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(60)));
+        // controller.y().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(70)));
+
+        controller.b().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(50)));
+        controller.x().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(60)));
+        controller.y().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(70)));
+        
         // //2V 10.7rpm
         // 4V 23.2rpm
         // 36.7rpm
         // 48.5rpm
-        // controller.a().whileTrue(pivot.setOverridenSpeedCommand(() ->
-        // controller.getRightY()));
-
+        //controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
+        //controller.b().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
+        shooter.setDefaultCommand(pivot.setOverridenSpeedCommand(() ->controller.getRightY()));
         // controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
         // controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
         /*

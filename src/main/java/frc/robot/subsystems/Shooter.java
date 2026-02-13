@@ -55,11 +55,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final class MOTION_MAGIC {
             private static final double kS = 0.235;
-            private static final double kV = 0.2;
+            //6.57309 rps for 1 voltage
+            //.1521
+            private static final double kV = 0.1541; //voltage for 1 rps
             private static final double kG = 0.0;
             private static final double kA = 0.0;
 
-            private static final double kP = 0.0;
+            private static final double kP = 0.3;
             private static final double kI = 0.0;
             private static final double kD = 0.0;
 
