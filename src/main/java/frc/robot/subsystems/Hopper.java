@@ -18,6 +18,7 @@ import frc.robot.subsystems.Hopper.Constants.Voltage;
 import static frc.robot.subsystems.Hopper.Constants.*;
 
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 @LoggedObject
@@ -46,7 +47,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     }
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-
+    @Log
     private TalonFX motor = new TalonFX(CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 

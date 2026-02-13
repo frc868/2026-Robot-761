@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.units.Units;
 
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import static frc.robot.subsystems.Arm.Constants.*;
@@ -84,9 +85,9 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final double JERK = 0;
         }
     }
-
+    @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
-
+    @Log
     private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
 
     private final TalonFXConfiguration leftMotorConfigs = new TalonFXConfiguration();

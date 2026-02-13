@@ -12,6 +12,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.units.measure.Angle;
@@ -75,7 +76,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             public static final double JERK = 1;
         }
     }
-
+    @Log
     private final TalonFX motor = new TalonFX(CAN_ID);
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 

@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
@@ -46,7 +47,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     }
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-
+    @Log
     private TalonFX motor = new TalonFX(Constants.CAN_ID);
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 

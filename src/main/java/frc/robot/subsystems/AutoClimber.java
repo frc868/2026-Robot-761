@@ -10,6 +10,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import java.util.function.Supplier;
@@ -90,7 +91,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     }
 
     private final StatusSignal<Angle> positionSignal;
-
+    @Log
     private final TalonFX motor = new TalonFX(Constants.MOTOR.CAN_ID);
 
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();

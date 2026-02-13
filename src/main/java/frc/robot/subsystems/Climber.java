@@ -12,6 +12,7 @@ import edu.wpi.first.units.Units;
 
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import java.util.function.Supplier;
@@ -138,8 +139,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
         }
     }
-
+    @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+    @Log
     private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
 
     private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();

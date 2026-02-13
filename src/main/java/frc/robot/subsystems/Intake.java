@@ -8,6 +8,8 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Intake.Constants.*;
@@ -41,7 +43,9 @@ public class Intake extends SubsystemBase implements BaseIntake {
     }
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
+    @Log
     private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID);
+    
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Intake() {
