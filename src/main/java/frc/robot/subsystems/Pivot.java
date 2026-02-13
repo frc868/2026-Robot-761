@@ -35,7 +35,7 @@ import edu.wpi.first.units.Units;
 public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
-        public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
         public static final double CURRENT_LIMIT = 40;
         public static final double GOAL_POSITION_RANGE = 0.0;
         public static final int CAN_ID = 14;
@@ -75,6 +75,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             public static final double JERK = 1;
         }
     }
+
     @Log
     private final TalonFX motor = new TalonFX(CAN_ID);
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
@@ -184,13 +185,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(
-                () -> {
-                    // double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    double value = speed.get();
-                    setVoltage(Volts.of(12.0 * value));
-                },
-                () -> setVoltage(Volts.of(0.0))).withName("pivot.setOverriddenSpeed");
+        return runEnd(() -> motor.setVoltage(2.0 * speed.get()), () -> motor.setVoltage(0))
+                .withName("shooterHood.setOverriddenSpeed");
     }
 
     @Override

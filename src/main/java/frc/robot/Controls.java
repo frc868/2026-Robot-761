@@ -1,6 +1,5 @@
 package frc.robot;
 
-
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
 import edu.wpi.first.units.Units;
@@ -52,17 +51,23 @@ public class Controls {
         shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
         // controller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(7)));
 
-        // controller.a().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(40)));
+        // controller.a().whileTrue(shooter.spinAtVelocityCommand(() ->
+        // Units.RotationsPerSecond.of(40)));0
+                pivot.setDefaultCommand(pivot.setOverridenSpeedCommand(()-> controller.getLeftY()));
 
         controller.a().whileTrue(pivot.setVoltageCommand(Units.Volts.of(3)));
+        controller.b().whileTrue(pivot.setVoltageCommand(Units.Volts.of(-3)));
 
         // //2V 10.7rpm
         // 4V 23.2rpm
         // 36.7rpm
         // 48.5rpm
-        //controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
-        //controller.b().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
-        shooter.setDefaultCommand(pivot.setOverridenSpeedCommand(() ->controller.getRightY()));
+        // controller.a().whileTrue(pivot.setOverridenSpeedCommand(() ->
+        // controller.getRightY()));
+        // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
+        // controller.getRightY()));
+
+        pivot.setDefaultCommand(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
         // controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
         // controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
         /*
