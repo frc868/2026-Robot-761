@@ -11,6 +11,8 @@ import frc.robot.subsystems.Drivetrain;
 
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Pivot;
+import frc.robot.subsystems.Arm;
+import frc.robot.subsystems.Intake;
 
 public class Controls {
 
@@ -45,48 +47,16 @@ public class Controls {
 
     }
 
-    public static void configureControlsShooterTesting(int port, Shooter shooter, Pivot pivot) {
+    public static void configureControlsShooterTesting(int port, Shooter shooter, Pivot pivot, Intake intake, Arm arm) {
         CommandXboxController controller = new CommandXboxController(port);
 
-        shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
-        // controller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(7)));
+        controller.a().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(3)));
+        controller.b().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(5)));
+        controller.x().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(7)));
+        controller.y().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(9)));
 
-        // controller.a().whileTrue(shooter.spinAtVelocityCommand(() ->
-        // Units.RotationsPerSecond.of(40)));0
-                pivot.setDefaultCommand(pivot.setOverridenSpeedCommand(()-> controller.getLeftY()));
 
-        controller.a().whileTrue(pivot.setVoltageCommand(Units.Volts.of(3)));
-        controller.b().whileTrue(pivot.setVoltageCommand(Units.Volts.of(-3)));
-
-        // //2V 10.7rpm
-        // 4V 23.2rpm
-        // 36.7rpm
-        // 48.5rpm
-        // controller.a().whileTrue(pivot.setOverridenSpeedCommand(() ->
-        // controller.getRightY()));
-        // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
-        // controller.getRightY()));
-
-        pivot.setDefaultCommand(pivot.setOverridenSpeedCommand(() -> controller.getRightY()));
-        // controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
-        // controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
-        /*
-         * ontroller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(4)));
-         * controller.b().whileTrue(shooter.setVoltageCommand(Units.Volts.of(6)));
-         * controller.x().whileTrue(shooter.setVoltageCommand(Units.Volts.of(8)));
-         * controller.y().whileTrue(shooter.setVoltageCommand(Units.Volts.of(10)));
-         * 
-         * // shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() ->
-         * // controller.getLeftY()));
-         * pivot.setDefaultCommand(shooter.setOverridenSpeedCommand(() ->
-         * controller.getLeftY()));
-         * 
-         * // controller.a().whileTrue(pivot.setOverridenSpeedCommand(() ->
-         * // controller.getRightY()));
-         * 
-         * // controller.x().whileTrue(shooter.sysIdDynamic(Direction.kForward));
-         * // controller.y().whileTrue(shooter.sysIdQuasistatic(Direction.kReverse));
-         */
+        arm.setDefaultCommand(arm.setOverridenSpeedCommand(() -> controller.getLeftY() * 7));
 
     }
 

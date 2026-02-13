@@ -108,7 +108,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      */
     private boolean initialized = false;
 
-    public Arm(PositionTracker positionTracker) {
+    public Arm() {
         // TODO the bus
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
         leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);

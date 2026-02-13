@@ -66,7 +66,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         return startEnd (() ->{
             motor.setVoltage(voltageSupplier.get().in(Volts));
         }, () -> {
-            stop();
+            stop();     
         }).withName("Intake.setVoltageCommand");
         }
 

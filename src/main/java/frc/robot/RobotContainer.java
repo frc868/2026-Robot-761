@@ -4,7 +4,6 @@
 
 package frc.robot;
 
-
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -23,7 +22,10 @@ public class RobotContainer {
   Shooter shooter = new Shooter(music);
   @Log(groups = "subsystems")
   Pivot pivot = new Pivot();
-  
+  @Log(groups = "subsystems")
+  Intake intake = new Intake();
+  @Log(groups = "subsystems")
+  Arm arm = new Arm();
 
   public RobotContainer() {
     configureBindings();
@@ -36,7 +38,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControlsShooterTesting(0, shooter, pivot);
+    Controls.configureControlsShooterTesting(0, shooter, pivot, intake, arm);
 
   }
 
