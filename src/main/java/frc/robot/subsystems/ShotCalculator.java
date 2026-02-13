@@ -50,28 +50,14 @@ public class ShotCalculator extends SubsystemBase {
         Angle calculatedAngle = latestShotData.angle();
         Angle calculatedTheta = latestShotData.theta();
 
-        Translation2d newTargetPosition = latestShotData.targetPosition();
-        //effctively doesn't run if it's running its first iteration
-        if (previousTargetPosition != null) {
-            Distance delta = Units.Meters.of(previousTargetPosition.getDistance(newTargetPosition));
-
-            if (delta.in(Meters) <= 0) {
-                latestShotData = new ShotData(
-                        latestShotData.angle(),
-                        latestShotData.velocity(),
-                        latestShotData.theta(),
-                        previousTargetPosition);
-            }
-
-        }
+        // effctively doesn't run if it's running its first iteration
 
     }
 
     public static record ShotData(
             Angle angle,
             AngularVelocity velocity,
-            Angle theta,
-            Translation2d targetPosition) {
+            Angle theta) {
     }
 
     public ShotData getLatestShotData() {
@@ -146,7 +132,7 @@ public class ShotCalculator extends SubsystemBase {
 
         Angle theta = computeTheta(targetPosition, robotPosition);
 
-        return new ShotData(newAngle, newVelocity, theta, targetPosition);
+        return new ShotData(newAngle, newVelocity, theta);
     }
 
     /**
@@ -166,6 +152,7 @@ public class ShotCalculator extends SubsystemBase {
         Translation2d adjustedGoal = goalPosition;
 
         for (int i = 0; i < iterations; i++) {
+            Translation2d oldAdjustedGoal = adjustedGoal;
 
             // Distance from robot to the adjusted goal
             double d = robotPosition.getDistance(adjustedGoal);
@@ -182,9 +169,17 @@ public class ShotCalculator extends SubsystemBase {
             // Totally know what this does
             Translation2d shift = robotVelocity.times(t);
             adjustedGoal = goalPosition.minus(shift);
-        }
 
-        // return final adjusted goal
+            //Difference between old and new adjusted goals
+            double delta = oldAdjustedGoal.getDistance(adjustedGoal);
+
+            //If difference is less than 0.02 meters, it returns
+            if (delta < 0.02) {
+                return adjustedGoal;
+            }
+
+        }
+        //If the code can't find an adjustedGoal under x interations, it returns
         return adjustedGoal;
     }
 
