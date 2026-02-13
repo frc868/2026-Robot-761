@@ -35,16 +35,43 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     public ShotData latestShotData;
+    private Translation2d previousTargetPosition = null;
 
     @Override
     public void periodic() {
 
         ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
 
-        double calculatedVelocity = latestShotData.velocity().in(Units.RPM);
-        double calculatedAngle = latestShotData.angle().in(Units.Degrees);
-        double calculatedTheta = latestShotData.angle().in(Units.Degrees);
+        // double calculatedVelocity = latestShotData.velocity().in(Units.RPM);
+        // double calculatedAngle = latestShotData.angle().in(Units.Degrees);
+        // double calculatedTheta = latestShotData.theta().in(Units.Degrees);
 
+        AngularVelocity calculatedVelocity = latestShotData.velocity();
+        Angle calculatedAngle = latestShotData.angle();
+        Angle calculatedTheta = latestShotData.theta();
+
+        Translation2d newTargetPosition = latestShotData.targetPosition();
+        //effctively doesn't run if it's running its first iteration
+        if (previousTargetPosition != null) {
+            Distance delta = Units.Meters.of(previousTargetPosition.getDistance(newTargetPosition));
+
+            if (delta.in(Meters) <= 0) {
+                latestShotData = new ShotData(
+                        latestShotData.angle(),
+                        latestShotData.velocity(),
+                        latestShotData.theta(),
+                        previousTargetPosition);
+            }
+
+        }
+
+    }
+
+    public static record ShotData(
+            Angle angle,
+            AngularVelocity velocity,
+            Angle theta,
+            Translation2d targetPosition) {
     }
 
     public ShotData getLatestShotData() {
@@ -83,12 +110,6 @@ public class ShotCalculator extends SubsystemBase {
         return (shotCalculations);
     }
 
-    public static record ShotData(
-            Angle angle,
-            AngularVelocity velocity,
-            Angle theta) {
-    }
-
     /**
      * Calculates shot stuff
      * 
@@ -125,7 +146,7 @@ public class ShotCalculator extends SubsystemBase {
 
         Angle theta = computeTheta(targetPosition, robotPosition);
 
-        return new ShotData(newAngle, newVelocity, theta);
+        return new ShotData(newAngle, newVelocity, theta, targetPosition);
     }
 
     /**
