@@ -20,7 +20,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
+import frc.robot.subsystems.Pivot.Constants.FEEDFORWARD;
+import frc.robot.subsystems.Pivot.Constants.MM;
+import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
+import frc.robot.subsystems.Pivot.Constants.Position;
 
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Pivot.Constants.*;
@@ -45,6 +48,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             HARD_STOP(0.0),
             MIDDLE(7.5),
             MAX(15);
+
             public final Angle value;
 
             private Position(final double rotations) {
@@ -182,7 +186,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
                 () -> {
-                    //double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    // double value = MathUtil.applyDeadband(speed.get(), 0.05);
                     double value = speed.get();
                     setVoltage(Volts.of(1.0 * value));
                 },
@@ -216,5 +220,14 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public void setVoltage(Voltage voltage) {
         motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
+    }
+
+    public Command setVoltageCommand(Voltage voltage) {
+        return startEnd(() -> {
+            System.out.println("Running rollers");
+            motor.setControl(voltageRequest.withOutput(voltage));
+        }, () -> {
+            motor.stopMotor();
+        }).withName("Feeder.runRollersCommand");
     }
 }

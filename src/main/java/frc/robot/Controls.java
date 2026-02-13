@@ -54,19 +54,11 @@ public class Controls {
 
         shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
         // controller.a().whileTrue(shooter.setVoltageCommand(Units.Volts.of(7)));
-        // controller.b().whileTrue(shooter.setVoltageCommand(Units.Volts.of(4)));
-        // controller.x().whileTrue(shooter.setVoltageCommand(Units.Volts.of(5)));
-        // controller.y().whileTrue(shooter.setVoltageCommand(Units.Volts.of(6)));
 
         // controller.a().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(40)));
-        // controller.b().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(50)));
-        // controller.x().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(60)));
-        // controller.y().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(70)));
 
-        controller.b().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(50)));
-        controller.x().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(60)));
-        controller.y().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(70)));
-        
+        controller.a().whileTrue(pivot.setVoltageCommand(Units.Volts.of(3)));
+
         // //2V 10.7rpm
         // 4V 23.2rpm
         // 36.7rpm
