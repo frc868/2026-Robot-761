@@ -20,6 +20,8 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.Feeder.Constants.VOLTAGE;
+
 import static frc.robot.subsystems.Feeder.Constants.*;
 
 @LoggedObject
@@ -111,5 +113,17 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                 () -> stop())
                 .withName("Feeder.setOverridenSpeedCommand");
     }
-
+    /**
+     * Runs intake at voltage -12 to 12
+     * 
+     * @param voltageSupplier
+     * @return
+     */
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd(() -> {
+            motor.setVoltage(voltageSupplier.get().in(Units.Volts));
+        }, () -> {
+            motor.stopMotor();
+        }).withName("Intake.setVoltageCommand");
+    }
 }
