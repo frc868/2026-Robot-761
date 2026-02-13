@@ -3,8 +3,11 @@ package frc.robot.subsystems;
 
 import java.util.function.Supplier;
 
+import static edu.wpi.first.units.Units.Volts;
+
+import edu.wpi.first.units.measure.Voltage;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -20,13 +23,13 @@ import frc.robot.subsystems.Intake.Constants.*;
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        public static enum Voltage {
-            NORMAL(7.0),
-            REVERSE(-5.0);
+        public static enum VOLTAGE {
+            NORMAL(Volts.of(7.0)),
+            REVERSE(Volts.of(-5.0));
 
-            public final double value;
+            public final Voltage value;
 
-            private Voltage(double value) {
+            private VOLTAGE(Voltage value) {
                 this.value = value;
             }
         }
@@ -48,8 +51,6 @@ public class Intake extends SubsystemBase implements BaseIntake {
         }
     }
 
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-
     @Log
     private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID);
 
@@ -65,20 +66,24 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.getConfigurator().apply(motorConfig);
     }
 
-    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(
-                () -> {
-                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    motor.setControl(voltageRequest.withOutput(value));
-                },
-                () -> stop())
-                .withName("Feeder.setOverridenSpeedCommand");
-    }
+    /**
+     * Runs intake at voltage -12 to 12
+     * @param voltageSupplier
+     * @return
+     */
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd (() ->{
+            motor.setVoltage(voltageSupplier.get().in(Volts));
+        }, () -> {
+            stop();
+        }).withName("Intake.setVoltageCommand");
+        }
+
 
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setControl(voltageRequest.withOutput(VOLTAGE.FORWARD.voltage));
+            motor.setVoltage(VOLTAGE.NORMAL.value.in(Volts));
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
@@ -88,10 +93,10 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setControl(voltageRequest.withOutput(VOLTAGE.REVERSE.voltage));
+            motor.setVoltage(VOLTAGE.REVERSE.value.in(Volts));
         }, () -> {
             stop();
-        }).withName("Intake.runRollersCommand");
+        }).withName("Intake.reverseRollersCommand");
     }
 
     /**

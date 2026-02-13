@@ -15,13 +15,10 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.Units;
-
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
-import static frc.robot.subsystems.Feeder.Constants.*;
+import frc.robot.subsystems.Feeder.Constants.VOLTAGE;
 
 @LoggedObject
 public class Feeder extends SubsystemBase implements BaseIntake {
@@ -121,7 +118,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
      */
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
         return startEnd(() -> {
-            motor.setVoltage(voltageSupplier.get().in(Units.Volts));
+            motor.setVoltage(voltageSupplier.get().in(Volts));
         }, () -> {
             motor.stopMotor();
         }).withName("Intake.setVoltageCommand");
