@@ -47,7 +47,7 @@ public class Controls {
 
     }
 
-    public static void configureControlsShooterTesting(int port, Shooter shooter, Pivot pivot, Intake intake, Arm arm) {
+    public static void configureControlsXbox(int port, Shooter shooter, Pivot pivot, Intake intake, Arm arm) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.a().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(3)));
@@ -55,33 +55,7 @@ public class Controls {
         controller.x().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(7)));
         controller.y().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(9)));
 
-
         arm.setDefaultCommand(arm.setOverridenSpeedCommand(() -> controller.getLeftY() * 7));
 
-    }
-
-    public static void configureControlsDriveTesting(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
-        CommandXboxController controller = new CommandXboxController(port);
-
-        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(
-                () -> controller.getLeftX(),
-                () -> controller.getLeftY(),
-                () -> controller.getRightY()));
-
-        // controller.x().toggleOnTrue(drivetrain.coastMotorsCommand());
-
-        // TELEOP ON XBOX
-
-        // drivetrain.basicTeleopCommand(
-        // () -> -controller.getLeftY(),
-        // () -> -controller.getLeftX(),
-        // () -> -controller.getRightY()));
-
-        // SYSID
-
-        // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
-        // controller.y().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
-        // controller.b().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
-        // controller.a().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kForward));
     }
 }

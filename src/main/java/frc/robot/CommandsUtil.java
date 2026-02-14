@@ -25,18 +25,6 @@ public class CommandsUtil {
                 climber.ClimbToL3Command());
     }
 
-    public static Command shootonTheMoveCommand(Drivetrain drivetrain, Shooter shooter, Feeder feeder, Hopper hopper) {
-        return Commands.parallel(
-            hopper.runRollersCommand()
-            //use shotCalculator to calculate
-            //Velocity shooter
-            //Angle pivot
-            //Theta drivetrain
-            
-            //Set subsystems to all those values
-            //drivetrain should probably have some command for teleop drive without rotating
-        );
-    }
 
 
 

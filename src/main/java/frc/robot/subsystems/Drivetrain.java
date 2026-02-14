@@ -159,10 +159,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final boolean STEER_INVERTED = false;
         public static final boolean ENCODER_INVERTED = false;
 
-
         public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.0);
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.0);
-
 
         public static final Distance WHEEL_DIAMETER = Inches.of(4.0);
         public static final Distance WHEEL_RADIUS = Inches.of(2.0);
@@ -274,9 +272,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             sysIdConfigDrive, sysIdConfigSteer, 1);
 
     public Drivetrain() {
-        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians), ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
+        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
+                ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
         rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
     }
+
     @Override
     public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
@@ -430,7 +430,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
                 .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
-    }   
+    }
 
     @Override
     public Command driveDeltaCommand(Transform2d delta, PathConstraints constraints) {
@@ -506,6 +506,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                             Rotation2d.fromDegrees(rotationsPerSecond.getAsDouble() * 90.0)),
             });
         }).withName("drivetrain.basicTeleopCommand");
+
+        // TELEOP ON XBOX
+        // drivetrain.basicTeleopCommand(
+        // () -> -controller.getLeftY(),
+        // () -> -controller.getLeftX(),
+        // () -> -controller.getRightY()));
     }
 
 }
