@@ -126,7 +126,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
         public static final class LEFT_MOTOR {
 
-            public static final int CAN_ID = 1;
+            public static final int CAN_ID = 18;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
             public static StatusSignal<Angle> positionSignal;
 
@@ -134,7 +134,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
         public static final class RIGHT_MOTOR {
 
-            public static final int CAN_ID = 2;
+            public static final int CAN_ID = 19;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
             public static StatusSignal<Angle> positionSignal;
 
@@ -212,7 +212,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
-        return Units.Meter.of(rotationToInches(getPositionAsAngle()) * 0.0254);
+        return Units.Meters.of(rotationToInches(getPositionAsAngle()) * 0.0254);
     }
 
     @Override
@@ -253,13 +253,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
         return moveToArbitraryPositionCommand(
-                () -> goalPosition = Units.Meter.of(goalPosition.magnitude() + delta.get().magnitude()))
+                () -> goalPosition = Units.Meters.of(goalPosition.magnitude() + delta.get().magnitude()))
                 .withName("elevator.movePositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> goalPosition = Units.Meter.of(
+        return runOnce(() -> goalPosition = Units.Meters.of(
                 Constants.LEFT_MOTOR.positionSignal.getValueAsDouble() / 2 +
                         0.5 * Constants.RIGHT_MOTOR.positionSignal.getValueAsDouble()))
                 .andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
@@ -305,8 +305,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      * mechanism)
      */
     private double rotationToInches(double rotation) {
-        return rotation / GEAR_RATIO * Math.PI * WHEEL_DIAMETER
-                + Math.PI * WHEEL_DIAMETER / 4 + CHAIN_LINEAR_SECTION_LENGTH / 2; // TODO check with ro to see where
+        return rotation / GEAR_RATIO * Math.PI * WHEEL_DIAMETER; // TODO check with ro to see where
                                                                                   // they wil put center and stuff
     }
 

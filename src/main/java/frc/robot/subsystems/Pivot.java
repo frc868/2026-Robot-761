@@ -134,12 +134,12 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     /** Calculates if the pivot is at its goal position. */
     public boolean atGoal() {
-        return Math.abs(getPosition().in(Units.Rotations) - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
+        return Math.abs(getPosition().in(Units.Degrees) - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
     }
 
     @Override
     public Angle getPosition() {
-        return Units.Rotations.of(motor.getPosition().getValueAsDouble());
+        return Units.Degrees.of(motor.getPosition().getValueAsDouble());
     }
 
     @Override
@@ -157,7 +157,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
         return moveToArbitraryPositionCommand(
-                () -> Units.Rotations.of(getPosition().in(Units.Rotations) + delta.get().in(Units.Rotations)))
+                () -> Units.Degrees.of(getPosition().in(Units.Degrees) + delta.get().in(Units.Degrees)))
                 .withName("Pivot.movePositionDeltaCommand");
     }
 
@@ -166,7 +166,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return runOnce(() -> {
             Angle currentPosition = getPosition();
 
-            if (currentPosition.in(Units.Rotations) >= (Position.HARD_STOP.value).in(Units.Rotations)) {
+            if (currentPosition.in(Units.Degrees) >= (Position.HARD_STOP.value).in(Units.Degrees)) {
                 motor.setControl(stopRequest);
             } else {
                 motor.setControl(outputRequestWithSafeties(
@@ -209,7 +209,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return Commands.sequence(
                 runOnce(() -> motor
                         .setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                                .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
+                                .withPosition(goalPositionSupplier.get().in(Units.Degrees)).withEnableFOC(true)))),
                 moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
     }
 
