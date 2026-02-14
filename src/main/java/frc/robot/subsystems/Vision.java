@@ -11,6 +11,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import org.photonvision.EstimatedRobotPose;
@@ -138,7 +139,8 @@ public class Vision extends SubsystemBase implements BaseVision {
                     + "2026-rebuilt-welded-blue.json");
         } catch (IOException e) {
             e.printStackTrace();
-            tagLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeWelded); //TODO change to 2026
+            //TODO this is welded but possibly change before match at andymark field
+            tagLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
         }
 
         houndeye01 = new AprilTagPhotonCamera("FrontLeft",
