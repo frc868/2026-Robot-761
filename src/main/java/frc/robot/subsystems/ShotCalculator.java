@@ -1,13 +1,16 @@
 
 package frc.robot.subsystems;
 
-
+import com.techhounds.houndutil.houndauto.Reflector;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LogProfile;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
@@ -18,6 +21,7 @@ import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.FieldConstants;
 
 import static frc.robot.subsystems.ShotCalculator.Constants.*;
 
@@ -26,16 +30,17 @@ import static frc.robot.subsystems.ShotCalculator.Constants.*;
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
     public final class Constants {
-    
+
         public static final Distance XGOAL = Units.Inches.of(182.11);
-        public static final Distance YGOAL = Units.Inches.of(317.69/2);
+        public static final Distance YGOAL = Units.Inches.of(317.69 / 2);
         public static final Distance ZGOAL = Units.Inches.of(72);
 
         public static final int ITERATION_MAX = 5;
 
+        public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
 
+        public static final Distance START_SHOT_HEIGHT = Units.Inches.of(0);
     }
-
 
     private final Drivetrain drivetrain;
     private final Pivot pivot;
@@ -46,6 +51,7 @@ public class ShotCalculator extends SubsystemBase {
         this.pivot = pivot;
         this.shooter = shooter;
     }
+
     @Log
     public ShotData latestShotData;
 
@@ -79,13 +85,20 @@ public class ShotCalculator extends SubsystemBase {
         Pose2d robotPose2d = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
-        Distance xGoal = XGOAL;
-        Distance yGoal = YGOAL;
-        Distance zGoal = ZGOAL;
+        Pose3d goalPose3d = new Pose3d(
+                XGOAL.in(Units.Meters),
+                YGOAL.in(Units.Meters),
+                ZGOAL.in(Units.Meters),
+                new Rotation3d());
 
         if (DriverStation.getAlliance().get() == Alliance.Red) {
-            // Need to flip goalPosition
+            Reflector.reflectPose3d(goalPose3d, FIELD_LENGTH.in(Units.Meters));
         }
+
+        Distance xGoal = Units.Meters.of(goalPose3d.getX());
+        Distance yGoal = Units.Meters.of(goalPose3d.getY());
+        Distance zGoal = STARTING_SHOT_HEIGHT.in(Units.Meters)
+
 
         Translation2d robotPosition = robotPose2d.getTranslation();
         Translation2d robotVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
@@ -117,7 +130,8 @@ public class ShotCalculator extends SubsystemBase {
         // If sotm is disabled, it doesn't adjust goal position
 
         if (shootOnTheMove) {
-            targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight, ITERATION_MAX);
+            targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight,
+                    ITERATION_MAX);
         } else {
             targetPosition = goalPosition;
         }
@@ -172,16 +186,16 @@ public class ShotCalculator extends SubsystemBase {
             Translation2d shift = robotVelocity.times(t);
             adjustedGoal = goalPosition.minus(shift);
 
-            //Difference between old and new adjusted goals
+            // Difference between old and new adjusted goals
             double delta = oldAdjustedGoal.getDistance(adjustedGoal);
 
-            //If difference is less than 0.02 meters, it returns
+            // If difference is less than 0.02 meters, it returns
             if (delta < 0.02) {
                 return adjustedGoal;
             }
 
         }
-        //If the code can't find an adjustedGoal under x interations, it returns
+        // If the code can't find an adjustedGoal under x interations, it returns
         return adjustedGoal;
     }
 
