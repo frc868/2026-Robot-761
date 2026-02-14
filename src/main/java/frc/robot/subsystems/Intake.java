@@ -14,10 +14,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Feeder.Constants.VOLTAGE;
 import frc.robot.subsystems.Intake.Constants.*;
 
 public class Intake extends SubsystemBase implements BaseIntake {

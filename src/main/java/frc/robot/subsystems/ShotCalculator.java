@@ -41,7 +41,6 @@ public class ShotCalculator extends SubsystemBase {
 
         public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
 
-
         public static final Distance SHOOTERX_OFFSET = Units.Inches.of(0);
         public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0);
         public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(0);
@@ -90,7 +89,7 @@ public class ShotCalculator extends SubsystemBase {
         Pose2d robotPose2d = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
-        //Accounts for if goalPosition has to be reflected to other side of field
+        // Accounts for if goalPosition has to be reflected to other side of field
         Pose3d goalPose3d = new Pose3d(
                 XGOAL.in(Units.Meters),
                 YGOAL.in(Units.Meters),
@@ -98,22 +97,17 @@ public class ShotCalculator extends SubsystemBase {
                 new Rotation3d());
 
         if (DriverStation.getAlliance().get() == Alliance.Red) {
-            //If alliance is red, flip goal posiiton
+            // If alliance is red, flip goal posiiton
             Reflector.reflectPose3d(goalPose3d, FIELD_LENGTH.in(Units.Meters));
         }
 
-
-
-        //Shooter offset relative to center of robot
+        // Shooter offset relative to center of robot
         Transform2d offset = new Transform2d(
                 new Translation2d(robotPose2d.getX(), robotPose2d.getY()),
-                new Rotation2d()   // no change in heading
+                new Rotation2d() // no change in heading
         );
 
         Pose2d newPose = robotPose2d.plus(offset);
-
-
-
 
         Distance xGoal = Units.Meters.of(goalPose3d.getX());
         Distance yGoal = Units.Meters.of(goalPose3d.getY());

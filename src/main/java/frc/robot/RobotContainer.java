@@ -26,16 +26,25 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   Pivot pivot = new Pivot();
   @Log(groups = "subsystems")
-  Intake intake = new Intake();
-  @Log(groups = "subsystems")
   Arm arm = new Arm();
   @Log(groups = "subsystems")
   Climber climber = new Climber();
   @Log(groups = "subsystems")
-  LEDs leds = new LEDs(drivetrain);
+  AutoClimber autoClimber = new AutoClimber();
+  @Log(groups = "subsystems")
+  Intake intake = new Intake();
+  @Log(groups = "subsystems")
+  Hopper hopper = new Hopper();
+  @Log(groups = "subsystems")
+  Feeder feeder = new Feeder();
 
   @Log(groups = "subsystems")
+  LEDs leds = new LEDs(drivetrain);
+  @Log(groups = "subsystems")
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
+
+  @Log
+  ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot, shooter);
 
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();
@@ -51,6 +60,8 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
+    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+    //     shotCalculator);
     Controls.configureControlsXbox(0, shooter, pivot, intake, arm);
 
   }

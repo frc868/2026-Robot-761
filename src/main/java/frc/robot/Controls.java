@@ -7,17 +7,14 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.ShotCalculator;
 import frc.robot.subsystems.ShotCalculator.ShotData;
-import frc.robot.subsystems.Drivetrain;
-
-import frc.robot.subsystems.Shooter;
-import frc.robot.subsystems.Pivot;
-import frc.robot.subsystems.Arm;
-import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.*;
 
 public class Controls {
 
-    public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
+    public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
             ShotCalculator shotCalculator) {
+
         CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
 
         // Supplier<ShotData> shotSupplier = () -> shootOnTheMove(true, drivetrain,
