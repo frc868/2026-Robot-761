@@ -39,6 +39,7 @@ import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.Swerve
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -212,6 +213,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     private final CANBus CANBus = new CANBus("canivore");
 
+    @Log
+    @SendableLog(name = "pigeonSendable")
     private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CANBus);
     private DriveMode driveMode = DriveMode.FIELD_ORIENTED;
 

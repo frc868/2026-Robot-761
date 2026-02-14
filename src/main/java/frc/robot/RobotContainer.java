@@ -7,9 +7,12 @@ package frc.robot;
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.SendableLog;
+
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
@@ -26,6 +29,16 @@ public class RobotContainer {
   Intake intake = new Intake();
   @Log(groups = "subsystems")
   Arm arm = new Arm();
+  @Log(groups = "subsystems")
+  Climber climber = new Climber();
+  @Log(groups = "subsystems")
+  LEDs leds = new LEDs(drivetrain);
+
+  @Log(groups = "subsystems")
+  HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
+
+  @SendableLog
+  CommandScheduler scheduler = CommandScheduler.getInstance();
 
   public RobotContainer() {
     configureBindings();
