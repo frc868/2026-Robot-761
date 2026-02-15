@@ -65,7 +65,6 @@ public class ShotCalculator extends SubsystemBase {
         ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
 
     }
-
     public static record ShotData(
             Angle angle,
             AngularVelocity velocity,

@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Hopper.Constants.VOLTAGE;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.Timer;
 
 import static frc.robot.subsystems.Hopper.Constants.*;
 
@@ -29,7 +30,10 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** Voltage constants for forward and reverse */
         public static enum VOLTAGE {
             NORMAL(Volts.of(6.0)),
-            REVERSE(Volts.of(-6.0));
+            REVERSE(Volts.of(-6.0)),
+
+            LOW(Volts.of(7.0)),
+            HIGH(Volts.of(3));
 
             public final Voltage value;
 
@@ -123,6 +127,24 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
         return startEnd(() -> {
             motor.setVoltage(voltageSupplier.get().in(Volts));
+        }, () -> {
+            motor.stopMotor();
+        }).withName("Hopper.setVoltageCommand");
+    }
+
+    /**
+     * If button is being pressed flips between low and high voltage for running hopper automatically
+     * @return the command
+     */
+    public Command flipVoltagesCommand() {
+        return startEnd(() -> {
+            double time = Timer.getFPGATimestamp();
+            time = Math.round(time);
+            if (time % 2 == 1) {
+                motor.setControl(voltageRequest.withOutput(VOLTAGE.LOW.value));
+            } else {
+                motor.setControl(voltageRequest.withOutput(VOLTAGE.HIGH.value));
+            }
         }, () -> {
             motor.stopMotor();
         }).withName("Hopper.setVoltageCommand");
