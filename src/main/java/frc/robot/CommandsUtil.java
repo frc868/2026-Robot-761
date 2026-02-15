@@ -21,8 +21,7 @@ public class CommandsUtil {
         return Commands.sequence(
                 Commands.parallel(
                         arm.moveToPositionCommand(() -> Position.HARD_STOP),
-                        drivetrain.driveToPoseCommand(null)),
-                climber.ClimbToL3Command());
+                        drivetrain.driveToPoseCommand(null)));
     }
 
 

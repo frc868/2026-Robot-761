@@ -1,18 +1,12 @@
 
 package frc.robot.subsystems;
 
-import com.techhounds.houndutil.houndauto.Reflector;
 import com.techhounds.houndutil.houndlog.annotations.Log;
-import com.techhounds.houndutil.houndlog.annotations.LogProfile;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
@@ -20,14 +14,11 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.FieldConstants;
 
 import static frc.robot.subsystems.ShotCalculator.Constants.*;
 
-@SuppressWarnings("unused")
+// @SuppressWarnings("unused")
 
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
@@ -40,10 +31,13 @@ public class ShotCalculator extends SubsystemBase {
         public static final int ITERATION_MAX = 5;
 
         public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
-
-        public static final Distance SHOOTERX_OFFSET = Units.Inches.of(0);
-        public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0);
-        public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(0);
+        // 16.953 inches z translation
+        // .4375 inches y translation
+        // 7.9013 inches x translation
+        public static final Distance SHOOTERX_OFFSET = Units.Inches.of(7.9013);
+        public static final Distance SHOOTERY_OFFSET = Units.Inches.of(.4375);
+        public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
+        public static final Distance SHOOTER_RADIUS = Units.Inches.of(3);
     }
 
     private final Drivetrain drivetrain;
@@ -65,6 +59,7 @@ public class ShotCalculator extends SubsystemBase {
         ShotData latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
 
     }
+
     public static record ShotData(
             Angle angle,
             AngularVelocity velocity,
@@ -85,34 +80,27 @@ public class ShotCalculator extends SubsystemBase {
      *         drivetrain controlledRotate
      */
     public ShotData shootOnTheMove(boolean sotm, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
-        Pose2d robotPose2d = drivetrain.drivetrain.getPose();
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
         // Accounts for if goalPosition has to be reflected to other side of field
-        Pose3d goalPose3d = new Pose3d(
-                XGOAL.in(Units.Meters),
-                YGOAL.in(Units.Meters),
-                ZGOAL.in(Units.Meters),
-                new Rotation3d());
+        // Pose3d goalPose3d = new Pose3d(
+        // XGOAL.in(Units.Meters),
+        // YGOAL.in(Units.Meters),
+        // ZGOAL.in(Units.Meters),
+        // new Rotation3d());
 
-        if (DriverStation.getAlliance().get() == Alliance.Red) {
-            // If alliance is red, flip goal posiiton
-            Reflector.reflectPose3d(goalPose3d, FIELD_LENGTH.in(Units.Meters));
-        }
+        // if (DriverStation.getAlliance().get() == Alliance.Red) {
+        // // If alliance is red, flip goal posiiton
+        // Reflector.reflectPose3d(goalPose3d, FIELD_LENGTH.in(Units.Meters));
+        // }
 
-        // Shooter offset relative to center of robot
-        Transform2d offset = new Transform2d(
-                new Translation2d(robotPose2d.getX(), robotPose2d.getY()),
-                new Rotation2d() // no change in heading
-        );
+        // Below is redundant but is cleaner imo
 
-        Pose2d newPose = robotPose2d.plus(offset);
+        Distance xGoal = Units.Meters.of(XGOAL.in(Units.Meters));
+        Distance yGoal = Units.Meters.of(YGOAL.in(Units.Meters));
+        Distance zGoal = Units.Meters.of(ZGOAL.in(Units.Meters));
 
-        Distance xGoal = Units.Meters.of(goalPose3d.getX());
-        Distance yGoal = Units.Meters.of(goalPose3d.getY());
-        Distance zGoal = Units.Meters.of(ZGOAL.in(Units.Meters) - SHOOTERZ_OFFSET.in(Units.Meters));
-
-        Translation2d robotPosition = robotPose2d.getTranslation();
         Translation2d robotVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
                 currentSpeeds.vyMetersPerSecond);
         Translation2d goalPosition = new Translation2d(xGoal.in(Units.Meters), yGoal.in(Units.Meters));
@@ -134,13 +122,13 @@ public class ShotCalculator extends SubsystemBase {
      * @return object list of values needed
      *         Shooter Angle, Shooter Velocity, Drivetrain Theta
      */
-    public ShotData calculateShot(Translation2d robotPosition, Translation2d robotVelocity,
+    public ShotData calculateShot(Pose2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition, Distance goalHeight, boolean shootOnTheMove) {
-
+        // Makes targetPosition exist as a variable
         Translation2d targetPosition;
+
         // if sotm is enabled adjusts targetPosition
         // If sotm is disabled, it doesn't adjust goal position
-
         if (shootOnTheMove) {
             targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight,
                     ITERATION_MAX);
@@ -148,17 +136,24 @@ public class ShotCalculator extends SubsystemBase {
             targetPosition = goalPosition;
         }
 
-        // Calculate for velocity and rotations
+        Angle theta = computeTheta(targetPosition, robotPosition);
 
+        Translation2d shooterOffset = new Translation2d(SHOOTERX_OFFSET, SHOOTERY_OFFSET);
+
+        targetPosition = targetPosition.minus(shooterOffset);
+
+        goalHeight = goalHeight.minus(SHOOTERZ_OFFSET);
+
+        targetPosition = targetPosition.rotateBy(new Rotation2d(theta.in(Units.Radians)));
+        // Calculate for velocity and rotations
+        
         Distance targetDistance = distanceTargetPosition(targetPosition, robotPosition);
 
         Angle newAngle = computeAngle(targetDistance);
 
-        Time time = computeTime(goalHeight, goalHeight, newAngle);
+        Time time = computeTime(targetDistance, goalHeight, newAngle);
 
         AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle, time);
-
-        Angle theta = computeTheta(targetPosition, robotPosition);
 
         return new ShotData(newAngle, newVelocity, theta);
     }
@@ -173,7 +168,7 @@ public class ShotCalculator extends SubsystemBase {
      * @param iterations    int
      * @return adjustedGoal
      */
-    public Translation2d calculateTargetPosition(Translation2d goalPosition, Translation2d robotPosition,
+    public Translation2d calculateTargetPosition(Translation2d goalPosition, Pose2d robotPosition,
             Translation2d robotVelocity, Distance goalHeight, int iterations) // number of loops
     {
         // Initialize adjusted goal
@@ -183,7 +178,7 @@ public class ShotCalculator extends SubsystemBase {
             Translation2d oldAdjustedGoal = adjustedGoal;
 
             // Distance from robot to the adjusted goal
-            double d = robotPosition.getDistance(adjustedGoal);
+            double d = robotPosition.getTranslation().getDistance(adjustedGoal);
             Distance dMeters = Units.Meters.of(d);
 
             // Angle based on distance
@@ -276,7 +271,7 @@ public class ShotCalculator extends SubsystemBase {
      * @param robotPosition  Robot position
      * @return Angle robot should turn
      */
-    public Angle computeTheta(Translation2d targetPosition, Translation2d robotPosition) {
+    public Angle computeTheta(Translation2d targetPosition, Pose2d robotPosition) {
 
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
@@ -291,7 +286,7 @@ public class ShotCalculator extends SubsystemBase {
      * @param robotPosition  Translation 2d of robot
      * @return distance from the 2 positions as Distance
      */
-    public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d robotPosition) {
+    public Distance distanceTargetPosition(Translation2d targetPosition, Pose2d robotPosition) {
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
 
