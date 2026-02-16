@@ -24,7 +24,7 @@ import frc.robot.subsystems.Arm.Constants.FEEDFORWARD;
 import frc.robot.subsystems.Arm.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Arm.Constants.MM;
 import frc.robot.subsystems.Arm.Constants.MOTIONMAGIC;
-import frc.robot.subsystems.Arm.Constants.Position;
+import frc.robot.subsystems.Arm.Constants.POSITION;
 import frc.robot.subsystems.Arm.Constants.RIGHT_MOTOR;
 import edu.wpi.first.units.Units;
 
@@ -34,15 +34,14 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import static frc.robot.subsystems.Arm.Constants.*;
 
-
 @LoggedObject
-public class Arm extends SubsystemBase implements BasePivot<Position> {
+public class Arm extends SubsystemBase implements BasePivot<POSITION> {
 
     public static final class Constants {
         public static final class ARM {
             /** Acceptable range for goal position (used for atGoal command) */
             public static final double GOAL_POSITION_RANGE = 0.0; // TODO
-            public static final double LINKAGE_RATIO = 0.0; //TODO
+            public static final double LINKAGE_RATIO = 0.0; // TODO
             public static final double GEAR_RATIO = 23.0;
 
         }
@@ -59,15 +58,15 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final double CURRENT_LIMIT = 40;
         }
 
-        public static enum Position { // TODO
+        public static enum POSITION {
             STOW(0.0),
-            DEPLOY(0.0),
-            HARD_STOP(0.0);
+            MIDDLE(7.5),
+            DEPLOY(15);
 
-            public final double position;
+            public final Angle value;
 
-            private Position(final double position) {
-                this.position = position;
+            private POSITION(final double degrees) {
+                this.value = Units.Degrees.of(degrees);
             }
         }
 
@@ -90,6 +89,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final double JERK = 1;
         }
     }
+
     @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
     @Log
@@ -101,7 +101,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.position);
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(POSITION.STOW.value);
     /** Request object for setting elevator motors' voltage directly. */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     /** Request object for stopping the motor. */
@@ -155,7 +155,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         rightMotorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
         rightMotorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
 
-
         leftMotorConfigs.Feedback.SensorToMechanismRatio = (ARM.GEAR_RATIO * ARM.LINKAGE_RATIO) * 360;
         rightMotorConfigs.Feedback.SensorToMechanismRatio = (ARM.GEAR_RATIO * ARM.LINKAGE_RATIO) * 360;
 
@@ -190,8 +189,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public void resetPosition() {
-        leftMotor.setPosition(Position.STOW.position);
-        rightMotor.setPosition(Position.STOW.position);
+        leftMotor.setPosition(POSITION.STOW.value);
+        rightMotor.setPosition(POSITION.STOW.value);
     }
 
     @Override
@@ -213,7 +212,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         return runOnce(() -> {
             Angle currentPosition = getPosition();
 
-            if (currentPosition.in(Units.Degrees) >= Position.HARD_STOP.position) {
+            if (currentPosition.in(Units.Degrees) >= POSITION.STOW.value.in(Units.Degrees)) {
                 leftMotor.setControl(stopRequest);
                 rightMotor.setControl(stopRequest);
             } else {
@@ -256,8 +255,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
-    public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> Units.Degrees.of(goalPositionSupplier.get().position))
+    public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
+        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().value)
                 .withName("Arm.moveToPositionCommand");
     }
 
@@ -276,4 +275,5 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         leftMotor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
         rightMotor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
     }
+
 }

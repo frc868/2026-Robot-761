@@ -4,7 +4,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
-import frc.robot.subsystems.Arm.Constants.Position;
+import frc.robot.subsystems.Arm.Constants.POSITION;
 
 public class CommandsUtil {
 
@@ -20,7 +20,7 @@ public class CommandsUtil {
     public static Command prepareClimbCommand(Drivetrain drivetrain, Climber climber, Arm arm) {
         return Commands.sequence(
                 Commands.parallel(
-                        arm.moveToPositionCommand(() -> Position.HARD_STOP),
+                        arm.moveToPositionCommand(() -> POSITION.DEPLOY),
                         drivetrain.driveToPoseCommand(null)));
     }
 
