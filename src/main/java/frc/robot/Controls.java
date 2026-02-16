@@ -25,18 +25,18 @@ public class Controls {
                 () -> -joystick.getX(),
                 () -> {
                     // If red button for sotm is on, run shot calculations and return theta
-                    //If joystick is being used use that for theta instead of twist
+                    // If joystick is being used use that for theta instead of twist
                     if (joystick.redButton().getAsBoolean()) {
                         ShotData shotData = shotCalculator.getLatestShotData();
                         double theta = shotData.theta().in(Units.Rotations);
                         return theta;
-                    } if ((joystick.getStickX() > 0.05 || joystick.getStickY() > 0.05)){
+                    }
+                    if ((joystick.getStickX() > 0.05 || joystick.getStickY() > 0.05)) {
                         double x = joystick.getStickX();
                         double y = joystick.getStickX();
                         double theta = Math.atan2(y, x); // result in radians
                         return theta;
-                     }
-                        else {
+                    } else {
                         return -joystick.getTwist();
                     }
                 });
@@ -48,11 +48,70 @@ public class Controls {
                     pivot.moveToArbitraryPositionCommand(() -> shotData.angle());
                 }, shooter, pivot));
 
+        //Deploy hooks for climb
+        joystick.bottomHatUp().onTrue(
+                Commands.runOnce(() -> {
+                    climber.prepareClimbCommand();
+                }));
+        //Align to climb position
+        joystick.bottomHatRight().onTrue(
+                Commands.run(() -> {
+                    drivetrain.driveToPoseCommand(() -> Constants.CLIMB_POSITION.CLIMB_POS);
+                }));
+        //Run climb sequence
+        joystick.bottomHatDown().onTrue(
+                Commands.run(() -> {
+                    drivetrain.wheelLockCommand();
+                    climber.ClimbToL3Command();
+                }));
 
+        joystick.bottomHatLeft().onTrue(
+                Commands.run(() -> {
 
-        // Example command cuz im skill issue
-        // joystick.flipTriggerIn().onTrue(shooter.spinAtVelocityCommand(() ->
-        // Units.RPM.of(40)));
+                }));
+
+        // Rando buttons
+        joystick.centerTopHatUp().onTrue(
+                Commands.runOnce(() -> {
+                    drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)); // TODO
+                }));
+
+        joystick.centerTopHatRight().onTrue(
+                Commands.runOnce(() -> {
+                    arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY);
+                }));
+
+        joystick.centerTopHatDown().onTrue(
+                Commands.run(() -> {
+                    arm.moveToPositionCommand(() -> Arm.Constants.POSITION.STOW);
+                }));
+
+        joystick.centerTopHatLeft().onTrue(
+                Commands.run(() -> {
+                    intake.runRollersCommand();
+                }));
+
+        joystick.centerTopHatUpRight().whileTrue(
+                Commands.run(() -> {
+                    hopper.runRollersCommand();
+                }));
+        joystick.centerBottomHatDownRight().whileTrue(
+                Commands.run(() -> {
+                    hopper.reverseRollersCommand();
+                }));
+        joystick.centerBottomHatDownLeft().onTrue(
+                Commands.runOnce(() -> {
+                    autoClimber.declimbCommad();
+                }));
+
+        joystick.centerBottomHatUpLeft().onTrue(
+                Commands.run(() -> {
+
+                }));
+        joystick.centerBottomHatDownLeft().onTrue(
+                Commands.run(() -> {
+
+                }));
 
     }
 
