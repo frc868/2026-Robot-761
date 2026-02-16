@@ -224,6 +224,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             motor.setControl(voltageRequest.withOutput(voltage));
         }, () -> {
             motor.stopMotor();
-        }).withName("Feeder.runRollersCommand");
+        }).withName("Pivot.setVoltageCommand");
     }
 }
