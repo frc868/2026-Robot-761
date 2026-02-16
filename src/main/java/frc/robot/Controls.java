@@ -5,7 +5,6 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.subsystems.ShotCalculator;
 import frc.robot.subsystems.ShotCalculator.ShotData;
 import frc.robot.subsystems.*;
 
@@ -26,11 +25,18 @@ public class Controls {
                 () -> -joystick.getX(),
                 () -> {
                     // If red button for sotm is on, run shot calculations and return theta
+                    //If joystick is being used use that for theta instead of twist
                     if (joystick.redButton().getAsBoolean()) {
                         ShotData shotData = shotCalculator.getLatestShotData();
                         double theta = shotData.theta().in(Units.Rotations);
                         return theta;
-                    } else {
+                    } if ((joystick.getStickX() > 0.05 || joystick.getStickY() > 0.05)){
+                        double x = joystick.getStickX();
+                        double y = joystick.getStickX();
+                        double theta = Math.atan2(y, x); // result in radians
+                        return theta;
+                     }
+                        else {
                         return -joystick.getTwist();
                     }
                 });
@@ -41,6 +47,12 @@ public class Controls {
                     shooter.spinAtVelocityCommand(() -> shotData.velocity());
                     pivot.moveToArbitraryPositionCommand(() -> shotData.angle());
                 }, shooter, pivot));
+
+
+
+        // Example command cuz im skill issue
+        // joystick.flipTriggerIn().onTrue(shooter.spinAtVelocityCommand(() ->
+        // Units.RPM.of(40)));
 
     }
 
