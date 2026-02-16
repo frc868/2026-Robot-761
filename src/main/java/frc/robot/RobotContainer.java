@@ -48,7 +48,7 @@ public class RobotContainer {
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
 
   @Log
-  ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot, shooter);
+  ShotCalculator shotCalculator = new ShotCalculator(drivetrain);
 
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();
@@ -76,7 +76,7 @@ public class RobotContainer {
     try {
 
       AutoManager.getInstance()
-          .addRoutine(Autos.test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder));
+          .addRoutine(Autos.HC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

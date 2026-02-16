@@ -6,21 +6,15 @@ import java.util.function.Supplier;
 
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
-import com.techhounds.houndutil.houndlib.BooleanContainer;
-import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive.DriveMode;
 import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 import static frc.robot.Autos.Constants.*;
-import frc.robot.subsystems.ShotCalculator.ShotData;
 
 public class Autos {
     public static final class Constants {

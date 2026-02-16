@@ -41,13 +41,11 @@
         }
 
         private final Drivetrain drivetrain;
-        private final Pivot pivot;
-        private final Shooter shooter;
+ 
 
-        public ShotCalculator(Drivetrain drivetrain, Pivot pivot, Shooter shooter) {
+        public ShotCalculator(Drivetrain drivetrain) {
             this.drivetrain = drivetrain;
-            this.pivot = pivot;
-            this.shooter = shooter;
+ 
         }
 
         @Log
@@ -56,7 +54,7 @@
         @Override
         public void periodic() {
 
-            latestShotData = shootOnTheMove(true, drivetrain, shooter, pivot);
+            latestShotData = shootOnTheMove(true, drivetrain);
 
         }
 
@@ -79,7 +77,7 @@
          * @return Commands.parallel setings shooter, and pivot angle/velocity
          *         drivetrain controlledRotate
          */
-        public ShotData shootOnTheMove(boolean sotm, Drivetrain drivetrain, Shooter shooter, Pivot pivot) {
+        public ShotData shootOnTheMove(boolean sotm, Drivetrain drivetrain) {
             Pose2d robotPosition = drivetrain.drivetrain.getPose();
             ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
