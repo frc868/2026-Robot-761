@@ -5,7 +5,6 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
@@ -19,7 +18,6 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import static frc.robot.subsystems.ShotCalculator.Constants.*;
-
 // @SuppressWarnings("unused")
 
 @LoggedObject
@@ -32,10 +30,8 @@ public class ShotCalculator extends SubsystemBase {
 
         public static final int ITERATION_MAX = 5;
 
-        public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
-
         public static final Distance SHOOTERX_OFFSET = Units.Inches.of(7.9013);
-        public static final Distance SHOOTERY_OFFSET = Units.Inches.of(.4375);
+        public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0.4375);
         public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
         public static final Distance WHEEL_RADIUS = Units.Inches.of(1.5);
     }
@@ -44,7 +40,6 @@ public class ShotCalculator extends SubsystemBase {
 
     public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
-
     }
 
     @Log
@@ -75,20 +70,22 @@ public class ShotCalculator extends SubsystemBase {
      *         drivetrain controlledRotate
      */
     public ShotData shootOnTheMove(boolean sotm, Drivetrain drivetrain) {
-        //Get drivetrain info
+        // Get drivetrain info
         Pose2d robotPosition = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
-        //All of below does all translations and creates variables needed to do calculations
-        //It esentially prepares all the variables needed
+        // All of below does all translations and creates variables needed to do
+        // calculations
+        // It esentially prepares all the variables needed
 
         Distance xGoal = Units.Meters.of(XGOAL.in(Units.Meters));
         Distance yGoal = Units.Meters.of(YGOAL.in(Units.Meters));
         Distance zGoal = Units.Meters.of(ZGOAL.in(Units.Meters));
-        
-        //If on red flip goalPosition to other side
+
+        // If on red flip goalPosition to other side
         if (DriverStation.getAlliance().get() == Alliance.Red) {
-            xGoal = Units.Meters.of(FIELD_LENGTH.in(Units.Meters) - xGoal.in(Units.Meters));
+            xGoal = Units.Meters
+                    .of(frc.robot.Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters) - xGoal.in(Units.Meters));
         }
 
         Translation2d robotVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
@@ -114,7 +111,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     public ShotData calculateShot(Pose2d robotPosition, Translation2d robotVelocity,
             Translation2d goalPosition, Distance goalHeight, boolean shootOnTheMove) {
-            //Does all computation for calculating shot from start to finish
+        // Does all computation for calculating shot from start to finish
 
         // Makes targetPosition exist as a variable
         Translation2d targetPosition;
@@ -128,11 +125,11 @@ public class ShotCalculator extends SubsystemBase {
             targetPosition = goalPosition;
         }
 
-        //Find theta of drivetrain first 
-        //No idea if this is right
+        // Find theta of drivetrain first
+        // No idea if this is right
         Angle theta = computeTheta(targetPosition, robotPosition);
 
-        //Create shift for shooter offset
+        // Create shift for shooter offset
         Translation2d shooterOffset = new Translation2d(
                 SHOOTERX_OFFSET.in(Units.Meters),
                 SHOOTERY_OFFSET.in(Units.Meters));

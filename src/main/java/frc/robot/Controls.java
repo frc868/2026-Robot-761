@@ -48,17 +48,17 @@ public class Controls {
                     pivot.moveToArbitraryPositionCommand(() -> shotData.angle());
                 }, shooter, pivot));
 
-        //Deploy hooks for climb
+        // Deploy hooks for climb
         joystick.bottomHatUp().onTrue(
                 Commands.runOnce(() -> {
                     climber.prepareClimbCommand();
                 }));
-        //Align to climb position
+        // Align to climb position
         joystick.bottomHatRight().onTrue(
                 Commands.run(() -> {
                     drivetrain.driveToPoseCommand(() -> Constants.CLIMB_POSITION.CLIMB_POS);
                 }));
-        //Run climb sequence
+        // Run climb sequence
         joystick.bottomHatDown().onTrue(
                 Commands.run(() -> {
                     drivetrain.wheelLockCommand();

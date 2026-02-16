@@ -27,7 +27,7 @@ import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 @LoggedObject
 public class LEDs extends SubsystemBase {
     public static enum LEDSection implements BaseLEDSection {
-        // Not finished will have more LEDS
+        //TODO Not finished will have more LEDS
         ELEVATOR_RIGHT(0, 53, false),
         ELEVATOR_L1_RIGHT(0, 13, false),
         ELEVATOR_CENTER(54, 94, false),
