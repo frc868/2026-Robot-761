@@ -11,6 +11,7 @@ import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
+import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -54,6 +55,7 @@ public class RobotContainer {
 
   public RobotContainer() {
     configureBindings();
+    configureAuto();
 
     LoggingManager.getInstance().registerObject(this);
     DataLogManager.logNetworkTables(true);
@@ -63,20 +65,21 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
-    //     shotCalculator);
+    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+    // autoClimber, intake, hopper, feeder,
+    // shotCalculator);
     Controls.configureControlsXbox(0, shooter, pivot, intake, arm);
 
   }
 
-    public void configureAuto() {
-        // try {
-        //     // RIGHT SIDE
-        //     AutoManager.getInstance().addRoutine(Autos.test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+  public void configureAuto() {
+    try {
 
-            
-        // } catch (IOException | ParseException e) {
-        //     throw new RuntimeException("Could not create trajectories.");
-        // }
+      AutoManager.getInstance()
+          .addRoutine(Autos.test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder));
+
+    } catch (IOException | ParseException e) {
+      throw new RuntimeException("Could not create trajectories.");
     }
+  }
 }

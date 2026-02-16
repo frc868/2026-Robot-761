@@ -269,7 +269,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
             BackRight.ENCODER_OFFSET, SWERVE_CONSTANTS);
 
-    final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
+    public final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
             frontLeft, frontRight, backLeft, backRight,
             pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,
             sysIdConfigDrive, sysIdConfigSteer, 1);

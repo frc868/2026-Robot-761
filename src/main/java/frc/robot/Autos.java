@@ -5,39 +5,50 @@ import java.util.List;
 
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
+import com.techhounds.houndutil.houndlib.BooleanContainer;
+import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive.DriveMode;
+import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.util.struct.parser.ParseException;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
+    //H = Human
+    //D = Depot
+    //C = climber
+    public static AutoRoutine HC(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder)
+            throws IOException, ParseException {
+        PathPlannerPath path1 = PathPlannerPath.fromChoreoTrajectory("path1");
 
-    // public static AutoRoutine FDC(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-    //         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder)
-    //         throws IOException, ParseException {
-    //     PathPlannerPath pathStartToF = PathPlannerPath.fromChoreoTrajectory("FDCB", 0);
+        Pose2d startingPose = path1.getStartingHolonomicPose().get();
 
-    //     Pose2d startingPose = pathStartToF.getStartingHolonomicPose().get();
+        Command command = Commands.sequence(
+            drivetrain.followPathCommand(path1)
+        );
 
-    //     Command command = Commands.sequence(
-    //     // path here
-    //     );
-
-    //     return new AutoRoutine("FDC", command, List.of(pathStartToF), startingPose);
-    // }
-
-    // public static AutoRoutine test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-    //         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder)
-    //         throws IOException, ParseException {
+        return new AutoRoutine("path1", command, List.of(path1), startingPose);
+    }
 
 
-    //     Command command = Commands.sequence(
-    //     // path here
-    //     );
 
-    //     return new AutoRoutine("FDC", command, List.of(), startingPose);
-    // }
+    public static AutoRoutine test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder)
+            throws IOException, ParseException {
+        PathPlannerPath path1 = PathPlannerPath.fromChoreoTrajectory("path1");
+
+        Pose2d startingPose = path1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+            drivetrain.followPathCommand(path1)
+        );
+
+        return new AutoRoutine("path1", command, List.of(path1), startingPose);
+    }
+
 
 }
