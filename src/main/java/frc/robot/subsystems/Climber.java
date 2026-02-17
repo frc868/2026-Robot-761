@@ -323,7 +323,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                 .withName("elevator.toMaxAndBack");
     }
 
-    public Command prepareClimbCommand() {
+    public Command deployHooksCommand() {
         return Commands.sequence(
                 moveToPositionCommand(() -> CLIMBER_POSITION.RELEASE_INNER), // Up a little bit inner hook + slide thing
                 moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // Down all the way to release outer hooks

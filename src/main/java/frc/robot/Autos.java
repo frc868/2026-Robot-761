@@ -51,14 +51,15 @@ public class Autos {
                 // drive to hub with preset 2d translation, shotcalculator for theta
                 // shoot on the move during for velocity and angle of shooter
                 // Move autoclimber to top
-                Commands.parallel(
+                Commands.deadline(
                         drivetrain.driveToPoseCommand(() -> {
                             return new Pose2d(
                                     HC_POSE2D.getTranslation(),
                                     Rotation2d.fromRadians(
                                             shotSupplier.get().theta().in(Units.Radians)));
                         }),
-
+                        hopper.flipVoltagesCommand(),
+                        feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
                         pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
                         autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.TOP)),

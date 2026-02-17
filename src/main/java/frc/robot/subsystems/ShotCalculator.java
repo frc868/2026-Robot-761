@@ -83,7 +83,9 @@ public class ShotCalculator extends SubsystemBase {
         Distance zGoal = Units.Meters.of(ZGOAL.in(Units.Meters));
 
         // If on red flip goalPosition to other side
-        if (DriverStation.getAlliance().get() == Alliance.Red) {
+        if (DriverStation.getAlliance()
+                .map(a -> a == Alliance.Red)
+                .orElse(false)) {
             xGoal = Units.Meters
                     .of(frc.robot.Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters) - xGoal.in(Units.Meters));
         }

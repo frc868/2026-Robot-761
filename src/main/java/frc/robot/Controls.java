@@ -51,7 +51,7 @@ public class Controls {
         // Deploy hooks for climb
         joystick.bottomHatUp().onTrue(
                 Commands.runOnce(() -> {
-                    climber.prepareClimbCommand();
+                    climber.deployHooksCommand();
                 }));
         // Align to climb position
         joystick.bottomHatRight().onTrue(
