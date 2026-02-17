@@ -7,6 +7,7 @@ import frc.robot.subsystems.Climber.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Climber.Constants.RIGHT_MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
 
@@ -113,9 +114,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             RELEASE_INNER(Units.Meters.of(0.0)),
             TOP(Units.Meters.of(0.0));
 
-            // origin should be dead center so either side is level with the other. Positive
-            // and negative are offset.
-            // TODO change values cuz they are placeholders
 
             public final Distance meters;
 
@@ -128,7 +126,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
             public static final int CAN_ID = 18;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-            public static StatusSignal<Angle> positionSignal;
+            public static StatusSignal<Distance> positionSignal;
 
         }
 
@@ -136,10 +134,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
             public static final int CAN_ID = 19;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-            public static StatusSignal<Angle> positionSignal;
+            public static StatusSignal<Distance> positionSignal;
 
         }
     }
+
 
     @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
@@ -199,20 +198,12 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     }
 
-    /**
-     * gets average rotation (in mechanism rotations as a double) of the two motors
-     * 
-     * @return a double (in mechanism rotations)
-     */
-    public double getPositionAsAngle() {
-        // Average the individual positions to get a more accurate position
-        return (leftMotor.getPosition().getValueAsDouble() + rightMotor.getPosition().getValueAsDouble()) / 2;
-    }
+
 
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
-        return Units.Meters.of(rotationToInches(getPositionAsAngle()) * 0.0254);
+        return Units.Meters.of((leftMotor.getPosition().getValueAsDouble() + (rightMotor.getPosition().getValueAsDouble())) / 2);
     }
 
     @Override
@@ -297,7 +288,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      * 
      */
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(), TOLERANCE);
+        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(), TOLERANCE);
     }
 
     /**

@@ -26,7 +26,6 @@ import frc.robot.subsystems.Pivot.Constants.MM;
 import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
 import frc.robot.subsystems.Pivot.Constants.Position;
 
-import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Pivot.Constants.*;
 
 import edu.wpi.first.units.Units;
@@ -46,7 +45,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         /** Enum for pivot positions */
         public static enum Position {
             HARD_STOP(0.0),
-            MIDDLE(7.5),
             MAX(15);
 
             public final Angle value;

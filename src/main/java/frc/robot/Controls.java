@@ -33,7 +33,7 @@ public class Controls {
                     }
                     if ((joystick.getStickX() > 0.05 || joystick.getStickY() > 0.05)) {
                         double x = joystick.getStickX();
-                        double y = joystick.getStickX();
+                        double y = joystick.getStickY();
                         double theta = Math.atan2(y, x); // result in radians
                         return theta;
                     } else {

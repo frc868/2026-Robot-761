@@ -64,7 +64,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          * a higher number means it goes up farther for less spin
          */
         public static final double GEAR_RATIO = 60.0;
-        //Inches is 1.25, inchestometers is being bad
+        // Inches is 1.25, inchestometers is being bad
         public static final double SPOOL_DIAMETER = (0.03175);
         public static final double SPOOL_CIRCUMFERENCE = SPOOL_DIAMETER * Math.PI;
 
@@ -84,8 +84,8 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
 
             public final Distance value;
 
-            private CLIMBER_POSITION(Distance v) {
-                this.value = v;
+            private CLIMBER_POSITION(Distance position) {
+                this.value = position;
             }
         }
     }
@@ -127,20 +127,11 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         positionSignal = motor.getPosition();
     }
 
-    /**
-     * gets average rotation (in mechanism rotations as a double) of the two motors
-     * 
-     * @return a double (in mechanism rotations)
-     */
-    public double getPositionAsAngle() {
-        // Average the individual positions to get a more accurate position
-        return motor.getPosition().getValueAsDouble();
-    }
 
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
-        return (getPosition());
+        return Units.Meters.of((motor.getPosition().getValueAsDouble()));
     }
 
     @Override
@@ -178,13 +169,13 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
         return moveToArbitraryPositionCommand(
-                () -> goalPosition = Units.Meter.of(goalPosition.magnitude() + delta.get().magnitude()))
+                () -> goalPosition = Units.Meters.of(goalPosition.magnitude() + delta.get().magnitude()))
                 .withName("elevator.movePositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> goalPosition = Units.Meter.of(
+        return runOnce(() -> goalPosition = Units.Meters.of(
                 positionSignal.getValueAsDouble())).andThen(moveToCurrentGoalCommand())
                 .withName("elevator.holdCurrentPositon");
     }
@@ -196,13 +187,14 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volt.of(12.0 * speed.get())), () -> setVoltage(Units.Volt.of(0)))
+        return runEnd(() -> setVoltage(Units.Volts.of(12.0 * speed.get())),
+                () -> setVoltage(Units.Volts.of(0)))
                 .withName("elevator.setOverriddenSpeed");
     }
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(() -> setVoltage(Units.Volt.of(0)))
+        return runOnce(() -> setVoltage(Units.Volts.of(0)))
                 .andThen(() -> {
                     motor.setNeutralMode(NeutralModeValue.Coast);
                 })
@@ -221,7 +213,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
      * @return the command
      */
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPositionAsAngle(), goalPosition.magnitude(),
+        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(),
                 TOLERANCE);
     }
 

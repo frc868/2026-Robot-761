@@ -31,8 +31,9 @@ public class Autos {
 
     // H = Human
     // D = Depot
-    // C = climber
-    public static AutoRoutine HC(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+    // C = Climb
+    // S = Shoot
+    public static AutoRoutine HSC(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, ShotCalculator shotCalculator)
             throws IOException, ParseException {
         PathPlannerPath path1 = PathPlannerPath.fromChoreoTrajectory("path1");
