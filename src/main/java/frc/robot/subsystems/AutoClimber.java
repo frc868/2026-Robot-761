@@ -82,10 +82,10 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
             HOLDCLIMB(Units.Meters.of(0.15)),
             TOP(Units.Meters.of(0.22225));
 
-            public final Distance value;
+            public final Distance meters;
 
             private CLIMBER_POSITION(Distance position) {
-                this.value = position;
+                this.meters = position;
             }
         }
     }
@@ -155,7 +155,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     @Override
     public Command moveToPositionCommand(
             Supplier<CLIMBER_POSITION> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().value));
+        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().meters));
     }
 
     @Override

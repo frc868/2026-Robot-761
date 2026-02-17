@@ -6,8 +6,6 @@ import frc.robot.subsystems.Climber.Constants.CLIMBER_POSITION;
 import frc.robot.subsystems.Climber.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Climber.Constants.RIGHT_MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.units.Units;
 
@@ -99,8 +97,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
          *}
          * </pre>
          */
-        public static final double CHAIN_LINEAR_SECTION_LENGTH = 0.0;
-        // TODO change this once RO tells us what it should be
 
         /**
          * climber position in rotations
@@ -117,8 +113,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
             public final Distance meters;
 
-            private CLIMBER_POSITION(Distance v) {
-                this.meters = v;
+            private CLIMBER_POSITION(Distance position) {
+                this.meters = position;
             }
         }
 
@@ -289,15 +285,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      */
     public boolean atGoal() {
         return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(), TOLERANCE);
-    }
-
-    /**
-     * takes rotation in mechanism rotatoins and converst it to inches (height of
-     * mechanism)
-     */
-    private double rotationToInches(double rotation) {
-        return rotation / GEAR_RATIO * Math.PI * WHEEL_DIAMETER; // TODO check with ro to see where
-                                                                                  // they wil put center and stuff
     }
 
     /**
