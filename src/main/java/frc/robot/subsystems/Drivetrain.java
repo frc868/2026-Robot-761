@@ -317,10 +317,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         }).withName("drivetrain.teleopDrive");
     }
 
-    public Command saHiCommand() {
-        return runOnce(() -> System.out.println("COMMAND RUN"));
-    }
-
     @Override
     public Command controlledRotateCommand(Supplier<Angle> angleSupplier) {
         return Commands.run(() -> {

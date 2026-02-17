@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Volts;
 
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Voltage;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -22,7 +23,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         public static enum VOLTAGE {
-            NORMAL(Volts.of(7.0)),
+            FORWARD(Volts.of(7.0)),
             REVERSE(Volts.of(-5.0));
 
             public final Voltage value;
@@ -72,7 +73,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(5);
+            motor.setVoltage(6);
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");

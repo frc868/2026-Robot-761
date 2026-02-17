@@ -5,6 +5,7 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.ShotCalculator.ShotData;
 import frc.robot.subsystems.*;
 
@@ -20,32 +21,22 @@ public class Controls {
         // shooter, pivot);
         // ShotData shotData = shotSupplier.get();
 
-        drivetrain.teleopDriveCommand(
-                () -> -joystick.getY(),
-                () -> -joystick.getX(),
-                () -> {
-                    // If red button for sotm is on, run shot calculations and return theta
-                    // If joystick is being used use that for theta instead of twist
-                    if (joystick.redButton().getAsBoolean()) {
-                        ShotData shotData = shotCalculator.getLatestShotData();
-                        double theta = shotData.theta().in(Units.Rotations);
-                        return theta;
-                    }
-                    if ((joystick.getStickX() > 0.05 || joystick.getStickY() > 0.05)) {
-                        double x = joystick.getStickX();
-                        double y = joystick.getStickY();
-                        double theta = Math.atan2(y, x); // result in radians
-                        return theta;
-                    } else {
-                        return -joystick.getTwist();
-                    }
-                });
+        drivetrain.setDefaultCommand(
+                drivetrain.teleopDriveCommand(
+                        () -> -joystick.getY(),
+                        () -> -joystick.getX(),
+                        () -> -joystick.getTwist()));
 
+        new Trigger(() -> (Math.abs(joystick.getTwist()) > 0.05))
+                .whileTrue(drivetrain.disableControlledRotateCommand());
+
+                
         joystick.redButton().whileTrue(
                 Commands.run(() -> {
                     ShotData shotData = shotCalculator.getLatestShotData();
                     shooter.spinAtVelocityCommand(() -> shotData.velocity());
                     pivot.moveToArbitraryPositionCommand(() -> shotData.angle());
+                    drivetrain.controlledRotateCommand(() -> shotData.theta());
                 }, shooter, pivot));
 
         // Deploy hooks for climb
@@ -55,19 +46,19 @@ public class Controls {
                 }));
         // Align to climb position
         joystick.bottomHatRight().onTrue(
-                Commands.run(() -> {
+                Commands.runOnce(() -> {
                     drivetrain.driveToPoseCommand(() -> Constants.CLIMB_POSITION.CLIMB_POS);
                 }));
         // Run climb sequence
         joystick.bottomHatDown().onTrue(
-                Commands.run(() -> {
+                Commands.runOnce(() -> {
                     drivetrain.wheelLockCommand();
                     climber.ClimbToL3Command();
                 }));
 
         joystick.bottomHatLeft().onTrue(
-                Commands.run(() -> {
-
+                Commands.runOnce(() -> {
+                    drivetrain.resetGyroCommand();
                 }));
 
         // Rando buttons
