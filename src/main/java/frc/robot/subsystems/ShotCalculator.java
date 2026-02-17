@@ -127,10 +127,6 @@ public class ShotCalculator extends SubsystemBase {
             targetPosition = goalPosition;
         }
 
-        // Find theta of drivetrain first
-        // No idea if this is right
-        Angle theta = computeTheta(targetPosition, robotPosition);
-
         // Create shift for shooter offset
         Translation2d shooterOffset = new Translation2d(
                 SHOOTERX_OFFSET.in(Units.Meters),
@@ -138,12 +134,15 @@ public class ShotCalculator extends SubsystemBase {
 
         Translation2d rotatedOffset = shooterOffset.rotateBy(robotPosition.getRotation());
 
+        Translation2d shooterPosition = robotPosition.getTranslation().plus(rotatedOffset);
+        
+        // Find theta of drivetrain first
+        // No idea if this is right
+        Angle theta = computeTheta(targetPosition, robotPosition);
+
         targetPosition = targetPosition.minus(rotatedOffset);
 
         goalHeight = goalHeight.minus(SHOOTERZ_OFFSET);
-
-        Translation2d shooterPosition = robotPosition.getTranslation()
-                .plus(shooterOffset.rotateBy(robotPosition.getRotation()));
 
         Distance targetDistance = distanceTargetPosition(targetPosition, shooterPosition);
 
