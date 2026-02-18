@@ -33,19 +33,22 @@ public class Autos {
     // D = Depot
     // C = Climb
     // S = Shoot
-    public static AutoRoutine HSC(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+
+    public static AutoRoutine HSCl(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, ShotCalculator shotCalculator)
             throws IOException, ParseException {
-        PathPlannerPath path1 = PathPlannerPath.fromChoreoTrajectory("path1");
+        PathPlannerPath pathStartToHuman = PathPlannerPath.fromChoreoTrajectory("HSC", 0);
+        PathPlannerPath pathHumanToShoot = PathPlannerPath.fromChoreoTrajectory("HSC", 1);
+        PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("HSC", 2);
 
-        Pose2d startingPose = path1.getStartingHolonomicPose().get();
+        Pose2d startingPose = pathStartToHuman.getStartingHolonomicPose().get();
 
         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
         Command command = Commands.sequence(
                 // Start position to human player, deploy intake
                 Commands.parallel(
-                        drivetrain.followPathCommand(path1),
+                        drivetrain.followPathCommand(pathStartToHuman),
                         arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY)),
                 // Let human player deloy balls
                 Commands.waitSeconds(1.5),
@@ -53,12 +56,9 @@ public class Autos {
                 // shoot on the move during for velocity and angle of shooter
                 // Move autoclimber to top
                 Commands.deadline(
-                        drivetrain.driveToPoseCommand(() -> {
-                            return new Pose2d(
-                                    HC_POSE2D.getTranslation(),
-                                    Rotation2d.fromRadians(
-                                            shotSupplier.get().theta().in(Units.Radians)));
-                        }),
+                        drivetrain.followPathCommand(pathHumanToShoot)
+                                .alongWith(drivetrain
+                                        .controlledRotateCommand(() -> shotCalculator.getLatestShotData().theta())),
                         hopper.flipVoltagesCommand(),
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
@@ -66,25 +66,97 @@ public class Autos {
                         autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.TOP)),
                 // Move drivetrain to autoclimb position then climb
                 Commands.sequence(
-                        drivetrain.driveToPoseCommand(() -> AUTOCLIMB_XY),
+                        drivetrain.followPathCommand(pathShootToClimb),
                         autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.HOLDCLIMB))
 
         );
 
-        return new AutoRoutine("path1", command, List.of(path1), startingPose);
+        return new AutoRoutine("HSC", command, List.of(pathStartToHuman, pathHumanToShoot, pathShootToClimb),
+                startingPose);
     }
 
-    public static AutoRoutine test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder)
+    public static AutoRoutine DSCr(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, ShotCalculator shotCalculator)
             throws IOException, ParseException {
-        PathPlannerPath path1 = PathPlannerPath.fromChoreoTrajectory("path1");
+        PathPlannerPath pathStartToDepot = PathPlannerPath.fromChoreoTrajectory("DSC", 0);
+        PathPlannerPath pathDepotToShoot = PathPlannerPath.fromChoreoTrajectory("DSC", 1);
+        PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("DSC", 2);
 
-        Pose2d startingPose = path1.getStartingHolonomicPose().get();
+        Pose2d startingPose = pathStartToDepot.getStartingHolonomicPose().get();
+
+        Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
         Command command = Commands.sequence(
-                drivetrain.followPathCommand(path1));
+                // Start position to human player, deploy intake
+                Commands.parallel(
+                        drivetrain.followPathCommand(pathStartToDepot),
+                        arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY)),
+                // Let human player deloy balls
+                Commands.waitSeconds(1.5),
+                // drive to hub with preset 2d translation, shotcalculator for theta
+                // shoot on the move during for velocity and angle of shooter
+                // Move autoclimber to top
+                Commands.deadline(
+                        drivetrain.followPathCommand(pathDepotToShoot)
+                                .alongWith(drivetrain
+                                        .controlledRotateCommand(() -> shotCalculator.getLatestShotData().theta())),
+                        hopper.flipVoltagesCommand(),
+                        feeder.runRollersCommand(),
+                        shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
+                        pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
+                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.TOP)),
+                // Move drivetrain to autoclimb position then climb
+                Commands.sequence(
+                        drivetrain.followPathCommand(pathShootToClimb),
+                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.HOLDCLIMB))
 
-        return new AutoRoutine("path1", command, List.of(path1), startingPose);
+        );
+
+        return new AutoRoutine("DSC", command, List.of(pathStartToDepot, pathDepotToShoot, pathShootToClimb),
+                startingPose);
     }
+    //TODO all of below is copy paste, but add shoot climb routine
+    //TODO add only shoot routine for testing
+    public static AutoRoutine SCl(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, ShotCalculator shotCalculator)
+            throws IOException, ParseException {
+        PathPlannerPath pathStartToDepot = PathPlannerPath.fromChoreoTrajectory("DSC", 0);
+        PathPlannerPath pathDepotToShoot = PathPlannerPath.fromChoreoTrajectory("DSC", 1);
+        PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("DSC", 2);
+
+        Pose2d startingPose = pathStartToDepot.getStartingHolonomicPose().get();
+
+        Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+
+        Command command = Commands.sequence(
+                // Start position to human player, deploy intake
+                Commands.parallel(
+                        drivetrain.followPathCommand(pathStartToDepot),
+                        arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY)),
+                // Let human player deloy balls
+                Commands.waitSeconds(1.5),
+                // drive to hub with preset 2d translation, shotcalculator for theta
+                // shoot on the move during for velocity and angle of shooter
+                // Move autoclimber to top
+                Commands.deadline(
+                        drivetrain.followPathCommand(pathDepotToShoot)
+                                .alongWith(drivetrain
+                                        .controlledRotateCommand(() -> shotCalculator.getLatestShotData().theta())),
+                        hopper.flipVoltagesCommand(),
+                        feeder.runRollersCommand(),
+                        shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
+                        pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
+                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.TOP)),
+                // Move drivetrain to autoclimb position then climb
+                Commands.sequence(
+                        drivetrain.followPathCommand(pathShootToClimb),
+                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.HOLDCLIMB))
+
+        );
+
+        return new AutoRoutine("SC", command, List.of(pathStartToDepot, pathDepotToShoot, pathShootToClimb),
+                startingPose);
+    }
+
 
 }
