@@ -76,7 +76,7 @@ public class RobotContainer {
     try {
 
       AutoManager.getInstance()
-          .addRoutine(Autos.HSC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+          .addRoutine(Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");
