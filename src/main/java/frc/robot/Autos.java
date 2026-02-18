@@ -14,6 +14,8 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
+import static frc.robot.subsystems.AutoClimber.Constants.*;
+import static frc.robot.subsystems.Arm.Constants.*;
 import static frc.robot.Autos.Constants.*;
 
 public class Autos {
@@ -49,7 +51,7 @@ public class Autos {
                 // Start position to human player, deploy intake
                 Commands.parallel(
                         drivetrain.followPathCommand(pathStartToHuman),
-                        arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY)),
+                        arm.moveToPositionCommand(() -> POSITION.DEPLOY)),
                 // Let human player deloy balls
                 Commands.waitSeconds(1.5),
                 // drive to hub with preset 2d translation, shotcalculator for theta
@@ -63,11 +65,11 @@ public class Autos {
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
                         pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
-                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.TOP)),
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.TOP)),
                 // Move drivetrain to autoclimb position then climb
                 Commands.sequence(
                         drivetrain.followPathCommand(pathShootToClimb),
-                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.HOLDCLIMB))
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB))
 
         );
 
@@ -104,11 +106,11 @@ public class Autos {
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
                         pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
-                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.TOP)),
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.TOP)),
                 // Move drivetrain to autoclimb position then climb
                 Commands.sequence(
                         drivetrain.followPathCommand(pathShootToClimb),
-                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.HOLDCLIMB))
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB))
 
         );
 
@@ -137,12 +139,12 @@ public class Autos {
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
                         pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
-                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.UNDERBAR)),
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.UNDERBAR)),
                 // Move drivetrain to autoclimb position then climb
                 Commands.sequence(
                         drivetrain.followPathCommand(pathShootToClimb),
 
-                        autoClimber.moveToPositionCommand(() -> AutoClimber.Constants.CLIMBER_POSITION.HOLDCLIMB))
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB))
         );
 
         return new AutoRoutine("SC", command, List.of(pathStartToShoot, pathShootToClimb),

@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Volts;
 
-import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Voltage;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
