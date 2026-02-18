@@ -23,6 +23,12 @@ public class Constants {
         public static final Pose2d CLIMB_POS = new Pose2d(CLIMB_XY, CLIMB_THETA);
     }
 
+    public static class AUTOCLIMB_POSITION {
+        public static final Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(0), Units.Meters.of(0));
+        public static final Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(0));
+        public static final Pose2d CLIMB_POS = new Pose2d(CLIMB_XY, CLIMB_THETA);
+    }
+
     public class FieldConstants {
 
     }

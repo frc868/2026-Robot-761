@@ -79,6 +79,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static enum CLIMBER_POSITION { // TODO
             // in meters
             BOTTOM(Units.Meters.of(0.0)),
+            UNDERBAR(Units.Meters.of(0.0)),
             HOLDCLIMB(Units.Meters.of(0.15)),
             TOP(Units.Meters.of(0.22225));
 

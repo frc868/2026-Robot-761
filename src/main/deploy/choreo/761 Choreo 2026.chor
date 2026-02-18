@@ -3,16 +3,31 @@
  "version":2,
  "type":"Swerve",
  "variables":{
-  "expressions":{},
+  "expressions":{
+   "Field_L":{
+    "dimension":"Length",
+    "var":{
+     "exp":"16.541 m",
+     "val":16.541
+    }
+   },
+   "Field_W":{
+    "dimension":"Length",
+    "var":{
+     "exp":"8.0692 m",
+     "val":8.0692
+    }
+   }
+  },
   "poses":{
    "AutoClimbL":{
     "x":{
-     "exp":"1.5 m",
-     "val":1.5
+     "exp":"1.05994199999999 m",
+     "val":1.05994199999999
     },
     "y":{
-     "exp":"3 m",
-     "val":3.0
+     "exp":"3.44408125 m",
+     "val":3.44408125
     },
     "heading":{
      "exp":"90 deg",
@@ -21,16 +36,16 @@
    },
    "AutoClimbR":{
     "x":{
-     "exp":"0.55 m",
-     "val":0.55
+     "exp":"1.06289549999999 m",
+     "val":1.06289549999999
     },
     "y":{
-     "exp":"4.6 m",
-     "val":4.6
+     "exp":"5.20303125000001 m",
+     "val":5.20303125000001
     },
     "heading":{
-     "exp":"270 deg",
-     "val":4.71238898038469
+     "exp":"90 deg",
+     "val":1.5707963267948966
     }
    }
   }
