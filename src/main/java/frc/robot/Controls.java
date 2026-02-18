@@ -39,35 +39,39 @@ public class Controls {
                     drivetrain.controlledRotateCommand(() -> shotData.theta());
                 }, shooter, pivot));
 
+
+                
+
         // Deploy hooks for climb
-        joystick.bottomHatUp().onTrue(
+        joystick.bottomHatRight().onTrue(
                 Commands.runOnce(() -> {
                     climber.deployHooksCommand();
                 }));
         // Align to climb position
-        joystick.bottomHatRight().onTrue(
+        joystick.bottomHatLeft().onTrue(
                 Commands.runOnce(() -> {
                     drivetrain.driveToPoseCommand(() -> Constants.CLIMB_POSITION.CLIMB_POS);
                 }));
         // Run climb sequence
-        joystick.bottomHatDown().onTrue(
+        joystick.bottomHatUp().onTrue(
                 Commands.runOnce(() -> {
                     drivetrain.wheelLockCommand();
                     climber.ClimbToL3Command();
                 }));
-
-        joystick.bottomHatLeft().onTrue(
+        //Reset gyro
+        // Will fix after find I find purpose of this gyro.
+        joystick.bottomHatButton().onTrue(
                 Commands.runOnce(() -> {
                     drivetrain.resetGyroCommand();
                 }));
 
         // Rando buttons
-        joystick.centerTopHatUp().onTrue(
+        joystick.centerTopHatRight().onTrue(
                 Commands.runOnce(() -> {
-                    drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)); // TODO
+                    drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)); // This is unfinnished so it will be changed to a dif joystick.
                 }));
 
-        joystick.centerTopHatRight().onTrue(
+        joystick.centerTopHatUp().onTrue(
                 Commands.runOnce(() -> {
                     arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY);
                 }));
@@ -77,24 +81,30 @@ public class Controls {
                     arm.moveToPositionCommand(() -> Arm.Constants.POSITION.STOW);
                 }));
 
-        joystick.centerTopHatLeft().onTrue(
+        joystick.centerBottomHatUp().onTrue(
                 Commands.run(() -> {
                     intake.runRollersCommand();
                 }));
-
-        joystick.centerTopHatUpRight().whileTrue(
+                
+                joystick.centerBottomHatDown().onTrue(
+                Commands.run(() -> {
+                    intake.reverseRollersCommand();
+                }));
+                
+                //This only work if the intake is linked to the hopper, if not then I'll fix it.
+        joystick.centerBottomHatUp().whileTrue(
                 Commands.run(() -> {
                     hopper.runRollersCommand();
                 }));
-        joystick.centerBottomHatDownRight().whileTrue(
+        joystick.centerBottomHatDown().whileTrue(
                 Commands.run(() -> {
                     hopper.reverseRollersCommand();
                 }));
-        joystick.centerBottomHatDownLeft().onTrue(
+        joystick.centerTopHatLeft().onTrue(
                 Commands.runOnce(() -> {
                     autoClimber.declimbCommad();
                 }));
-
+        //Will change after its purpose is finalized:
         joystick.centerBottomHatUpLeft().onTrue(
                 Commands.run(() -> {
 
