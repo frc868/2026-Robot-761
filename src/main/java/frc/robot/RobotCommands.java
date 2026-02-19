@@ -6,7 +6,7 @@ import frc.robot.subsystems.*;
 
 import frc.robot.subsystems.Arm.Constants.POSITION;
 
-public class CommandsUtil {
+public class RobotCommands {
 
 
     

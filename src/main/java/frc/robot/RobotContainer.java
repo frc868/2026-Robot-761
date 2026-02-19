@@ -68,15 +68,23 @@ public class RobotContainer {
     // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
     // autoClimber, intake, hopper, feeder,
     // shotCalculator);
+    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+    // autoClimber, intake, hopper, feeder,
+    // shotCalculator);
     Controls.configureControlsXbox(0, shooter, pivot, intake, arm);
 
   }
 
   public void configureAuto() {
     try {
-
-      AutoManager.getInstance()
-          .addRoutine(Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.SCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");
