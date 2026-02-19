@@ -5,6 +5,7 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
@@ -23,13 +24,16 @@ import static frc.robot.subsystems.ShotCalculator.Constants.*;
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
     public final class Constants {
-
+        // (x,y,z) of the goal on the field
         public static final Distance XGOAL = Units.Inches.of(182.11);
-        public static final Distance YGOAL = Units.Inches.of(317.69 / 2);
+        // We will probably want to adjust the YGOAL position to be slightly above the goal for better results
+        public static final Distance YGOAL = Units.Inches.of(317.69 / 2); //TODO
         public static final Distance ZGOAL = Units.Inches.of(72);
-
+        
+        // Prevents the loop that finds the target position from lasting forever
         public static final int ITERATION_MAX = 5;
 
+        // Offset to the center of the shooters from the center of the robot
         public static final Distance SHOOTERX_OFFSET = Units.Inches.of(7.9013);
         public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0.4375);
         public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
@@ -47,6 +51,7 @@ public class ShotCalculator extends SubsystemBase {
 
     @Override
     public void periodic() {
+        // Every 20ms, calculate a new shot for the robot to aim for
         latestShotData = shootOnTheMove(true, drivetrain);
     }
 
@@ -74,9 +79,7 @@ public class ShotCalculator extends SubsystemBase {
         Pose2d robotPosition = drivetrain.drivetrain.getPose();
         ChassisSpeeds currentSpeeds = drivetrain.drivetrain.getFieldRelativeSpeeds();
 
-        // All of below does all translations and creates variables needed to do
-        // calculations
-        // It esentially prepares all the variables needed
+        // Prepares needed positions/variables for the calculations
 
         Distance xGoal = Units.Meters.of(XGOAL.in(Units.Meters));
         Distance yGoal = Units.Meters.of(YGOAL.in(Units.Meters));
@@ -94,14 +97,15 @@ public class ShotCalculator extends SubsystemBase {
                 currentSpeeds.vyMetersPerSecond);
         Translation2d goalPosition = new Translation2d(xGoal.in(Units.Meters), yGoal.in(Units.Meters));
         Distance goalHeight = zGoal;
-
+        
+        // Send everything needed to the calculator and get the requested pose back
         ShotData shotCalculations = calculateShot(robotPosition, robotVelocity, goalPosition, goalHeight, sotm);
 
         return (shotCalculations);
     }
 
     /**
-     * Calculates shot stuff
+     * Does all of the calculations and returns the pose that will make the shot.
      * 
      * @param robotPosition  Translation2d
      * @param robotVelocity  Translation2d
@@ -118,8 +122,8 @@ public class ShotCalculator extends SubsystemBase {
         // Makes targetPosition exist as a variable
         Translation2d targetPosition;
 
-        // if sotm is enabled adjusts targetPosition
-        // If sotm is disabled, it doesn't adjust goal position
+        // if sotm is enabled adjusts targetPosition based on the speed of the robot
+        // If sotm is disabled, it doesn't adjust its position (cannot make shots while moving)
         if (shootOnTheMove) {
             targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight,
                     ITERATION_MAX);
@@ -127,27 +131,34 @@ public class ShotCalculator extends SubsystemBase {
             targetPosition = goalPosition;
         }
 
+        // The ball's arc will begin from the output of the shooter in the calculations,
+        // so we want to make sure the target position is relative to the shooter rather
+        // than the robot.
+
         // Create shift for shooter offset
         Translation2d shooterOffset = new Translation2d(
                 SHOOTERX_OFFSET.in(Units.Meters),
                 SHOOTERY_OFFSET.in(Units.Meters));
 
-        Translation2d rotatedOffset = shooterOffset.rotateBy(robotPosition.getRotation());
-
-        Translation2d shooterPosition = robotPosition.getTranslation().plus(rotatedOffset);
-        
-        // Find theta of drivetrain first
-        // No idea if this is right
+        // Is there a reason we use an Angle instead of a Rotation2d?
         Angle theta = computeTheta(targetPosition, robotPosition);
+
+        Translation2d rotatedOffset = shooterOffset.rotateBy(robotPosition.getRotation());
+        // The following is what it SHOULD be doing (not what's above it's wrong), idk how to
+        // convert from an Angle to a Rotation2d you can figure it out
+        // Translation2d rotatedOffset = shooterOffset.rotateBy(theta); //TODO
+        Translation2d shooterPosition = robotPosition.getTranslation().plus(rotatedOffset);
 
         targetPosition = targetPosition.minus(rotatedOffset);
 
         goalHeight = goalHeight.minus(SHOOTERZ_OFFSET);
 
+        // Calculates what to give the robot
         Distance targetDistance = distanceTargetPosition(targetPosition, shooterPosition);
 
         Angle newAngle = computeAngle(targetDistance);
 
+        // Time isn't nessacarily needed, but it helps to calculate the velocity needed
         Time time = computeTime(targetDistance, goalHeight, newAngle);
 
         AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle, time);
@@ -168,6 +179,13 @@ public class ShotCalculator extends SubsystemBase {
     public Translation2d calculateTargetPosition(Translation2d goalPosition, Pose2d robotPosition,
             Translation2d robotVelocity, Distance goalHeight, int iterations) // number of loops
     {
+        // It's hard to find the adjusted target position, since the position you need to
+        // aim for and the speed you launch it at both change on eachother.
+
+        // An iteration that repeatedly calculates the time the ball will spend in the air
+        // and then adjusts the target position by the distance the robot will travel in
+        // that time will almost always converge quickly to the correct position to aim for.
+
         // Initialize adjusted goal
         Translation2d adjustedGoal = goalPosition;
 
@@ -186,20 +204,22 @@ public class ShotCalculator extends SubsystemBase {
             Time time = computeTime(dMeters, goalHeight, angle);
             double t = time.in(Units.Seconds);
 
-            // Totally know what this does
+            // Adjusts for how much the robot will move in the time that the ball is in the air
+            // aka the extra distance the ball will travel due to the robot's speed
             Translation2d shift = robotVelocity.times(t);
             adjustedGoal = goalPosition.minus(shift);
 
             // Difference between old and new adjusted goals
             double delta = oldAdjustedGoal.getDistance(adjustedGoal);
 
-            // If difference is less than 0.02 meters, it returns
+            // If difference is less than 0.02 meters, it must have finished converging and can return
             if (delta < 0.02) {
                 return adjustedGoal;
             }
 
         }
         // If the code can't find an adjustedGoal under x interations, it returns
+        // (Though this position will likely be very inaccurate- we should throw it out instead) //TODO
         return adjustedGoal;
     }
 
@@ -215,11 +235,14 @@ public class ShotCalculator extends SubsystemBase {
         LinearAcceleration gravity = Units.MetersPerSecondPerSecond.of(9.80665);
 
         // Height is 60 inches, value in meters
-        double h = goalHeight.in(Units.Meters);// height of goal
+        double h = goalHeight.in(Units.Meters); // height of goal
         double d = goalDistance.in(Units.Meters); // distance from goal
         double a = newAngle.in(Units.Radians); // calculated launch angle
         double g = gravity.in(Units.MetersPerSecondPerSecond); // gravity
 
+        // This equation calculates how long the shot will ideally take-
+        // It's not nessacary for this to be separate from the angular velocity
+        // calculation because this is just part of it.
         double t = Math.sqrt((d * Math.tan(a) - h) / g);
 
         Time time = Units.Seconds.of(t);
@@ -236,6 +259,8 @@ public class ShotCalculator extends SubsystemBase {
     public Angle computeAngle(Distance targetDistance) {
         double d = targetDistance.in(Units.Meters);
 
+        // This is an arbitrary model- models the launch angle linearly to the distance
+        // Can be changed in the future
         double a = Math.PI / 2 - d / 10;
 
         Angle newAngle = Units.Radians.of(a);
@@ -255,6 +280,7 @@ public class ShotCalculator extends SubsystemBase {
         double a = newAngle.in(Units.Radians);
         double t = time.in(Units.Seconds);
 
+        // This equations calculates what ideal velocity we need to shoot at
         double v = (d * (1.0 / Math.cos(a))) / t;
         v = v / WHEEL_RADIUS.in(Units.Meters);
         AngularVelocity newVelocity = Units.RadiansPerSecond.of(v);
@@ -269,7 +295,8 @@ public class ShotCalculator extends SubsystemBase {
      * @return Angle robot should turn
      */
     public Angle computeTheta(Translation2d targetPosition, Pose2d robotPosition) {
-
+        // These aren't differentials, they are the difference in x and y
+        // Calculates the angle on the field from the robot to the target
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
 
@@ -284,6 +311,7 @@ public class ShotCalculator extends SubsystemBase {
      * @return distance from the 2 positions as Distance
      */
     public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d shooterPosition) {
+        // Does the same thing as computeTheta but for the distance from shooter to goal
         double dx = targetPosition.getX() - shooterPosition.getX();
         double dy = targetPosition.getY() - shooterPosition.getY();
 
@@ -292,6 +320,9 @@ public class ShotCalculator extends SubsystemBase {
         return Units.Meters.of(distanceTargetPosition);
     }
 
+
+    //TODO
+    // This isn't used/nessacary and is the same as the one before it plz delete:
     /**
      * 
      * @param goalPosition  Translation 2d of target position
