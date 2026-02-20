@@ -42,6 +42,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -429,6 +430,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
                 .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
+    }
+
+    //jhytytdgyh //TODO
+    private final PIDController thetaOverrideController = new PIDController(PATH_FOLLOWING_ROTATION_kP, 0, 0);
+
+    public Command followPathCommandAuto(PathPlannerPath path, boolean shotCalc, Angle theta) {
+        PPHolonomicDriveController controller = new PPHolonomicDriveController(
+                new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP), new PIDConstants(PATH_FOLLOWING_ROTATION_kP));
+
+        return new FollowPathCommand(
+                path,
+                drivetrain::getPose,
+                drivetrain::getChassisSpeeds,
+                drivetrain::driveClosedLoop,
+                controller,
+                ROBOT_CONFIG,
+                () -> Utils.shouldFlipValueToRed(),
+                this)
+                .andThen(() -> drivetrain.stop())
+                .withName("drivetrain.followPathCommand");
     }
 
     @Override

@@ -17,15 +17,17 @@ public class Constants {
         public static final Distance FIELD_WIDTH = Units.Inches.of(317.69);
     }
 
-    public static class CLIMB_POSITION {
-        public static final Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(0), Units.Meters.of(0));
-        public static final Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(0));
+    public static class CLIMB_LEFT_POSITION {
+        public static final Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(1.12750599999999),
+                Units.Meters.of(4.62518125000001));
+        public static final Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(90));
         public static final Pose2d CLIMB_POS = new Pose2d(CLIMB_XY, CLIMB_THETA);
     }
 
-    public static class AUTOCLIMB_POSITION {
-        public static final Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(0), Units.Meters.of(0));
-        public static final Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(0));
+    public static class CLIMB_RIGHT_POSITION {
+        public static final Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(1.51611484077951),
+                Units.Meters.of(4.07273125000000));
+        public static final Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(90));
         public static final Pose2d CLIMB_POS = new Pose2d(CLIMB_XY, CLIMB_THETA);
     }
 

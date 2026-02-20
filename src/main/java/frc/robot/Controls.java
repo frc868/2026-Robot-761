@@ -46,7 +46,7 @@ public class Controls {
                 // Align to climb position
                 joystick.bottomHatLeft().onTrue(
                                 Commands.runOnce(() -> {
-                                        drivetrain.driveToPoseCommand(() -> Constants.CLIMB_POSITION.CLIMB_POS);
+                                        drivetrain.driveToPoseCommand(() -> Constants.CLIMB_LEFT_POSITION.CLIMB_POS);
                                 }));
                 // Run climb sequence
                 joystick.bottomHatUp().onTrue(
