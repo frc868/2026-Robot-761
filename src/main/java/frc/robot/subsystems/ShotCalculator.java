@@ -122,6 +122,7 @@ public class ShotCalculator extends SubsystemBase {
 
         // Makes targetPosition exist as a variable
         Translation2d targetPosition;
+        goalHeight = goalHeight.minus(SHOOTERZ_OFFSET);
 
         // if sotm is enabled adjusts targetPosition based on the speed of the robot
         // If sotm is disabled, it doesn't adjust its position (cannot make shots while
@@ -142,19 +143,14 @@ public class ShotCalculator extends SubsystemBase {
                 SHOOTERX_OFFSET.in(Units.Meters),
                 SHOOTERY_OFFSET.in(Units.Meters));
 
-        // Is there a reason we use an Angle instead of a Rotation2d?
+        // Ground angle to the target
         Angle theta = computeTheta(targetPosition, robotPosition);
 
-        Translation2d rotatedOffset = shooterOffset.rotateBy(robotPosition.getRotation());
-        // The following is what it SHOULD be doing (not what's above it's wrong), idk
-        // how to
-        // convert from an Angle to a Rotation2d you can figure it out
-        // Translation2d rotatedOffset = shooterOffset.rotateBy(theta); //TODO
+        // Adjust the target by the shooter position, assuming the robot is already aimed at it
+        Translation2d rotatedOffset = shooterOffset.rotateBy(Rotation2d.fromRadians(theta.in(Units.Radians)));
         Translation2d shooterPosition = robotPosition.getTranslation().plus(rotatedOffset);
 
         targetPosition = targetPosition.minus(rotatedOffset);
-
-        goalHeight = goalHeight.minus(SHOOTERZ_OFFSET);
 
         // Calculates what to give the robot
         Distance targetDistance = distanceTargetPosition(targetPosition, shooterPosition);
@@ -199,7 +195,7 @@ public class ShotCalculator extends SubsystemBase {
             Translation2d oldAdjustedGoal = adjustedGoal;
 
             // Distance from robot to the adjusted goal
-            double d = robotPosition.getTranslation().getDistance(adjustedGoal);
+            double d = robotPosition.getTranslation().getDistance(adjustedGoal) - SHOOTERX_OFFSET.in(Units.Meters);
             Distance dMeters = Units.Meters.of(d);
 
             // Angle based on distance
