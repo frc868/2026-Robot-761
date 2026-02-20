@@ -25,11 +25,12 @@ import static frc.robot.subsystems.ShotCalculator.Constants.*;
 public class ShotCalculator extends SubsystemBase {
     public final class Constants {
         // (x,y,z) of the goal on the field
+        // Note: X is length Y is width from a top down view with blue on right
+        // Z is height
         public static final Distance XGOAL = Units.Inches.of(182.11);
-        // We will probably want to adjust the YGOAL position to be slightly above the goal for better results
-        public static final Distance YGOAL = Units.Inches.of(317.69 / 2); //TODO
-        public static final Distance ZGOAL = Units.Inches.of(72);
-        
+        public static final Distance YGOAL = Units.Inches.of(317.69 / 2);
+        public static final Distance ZGOAL = Units.Inches.of(80);
+
         // Prevents the loop that finds the target position from lasting forever
         public static final int ITERATION_MAX = 5;
 
@@ -97,7 +98,7 @@ public class ShotCalculator extends SubsystemBase {
                 currentSpeeds.vyMetersPerSecond);
         Translation2d goalPosition = new Translation2d(xGoal.in(Units.Meters), yGoal.in(Units.Meters));
         Distance goalHeight = zGoal;
-        
+
         // Send everything needed to the calculator and get the requested pose back
         ShotData shotCalculations = calculateShot(robotPosition, robotVelocity, goalPosition, goalHeight, sotm);
 
@@ -123,7 +124,8 @@ public class ShotCalculator extends SubsystemBase {
         Translation2d targetPosition;
 
         // if sotm is enabled adjusts targetPosition based on the speed of the robot
-        // If sotm is disabled, it doesn't adjust its position (cannot make shots while moving)
+        // If sotm is disabled, it doesn't adjust its position (cannot make shots while
+        // moving)
         if (shootOnTheMove) {
             targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight,
                     ITERATION_MAX);
@@ -144,7 +146,8 @@ public class ShotCalculator extends SubsystemBase {
         Angle theta = computeTheta(targetPosition, robotPosition);
 
         Translation2d rotatedOffset = shooterOffset.rotateBy(robotPosition.getRotation());
-        // The following is what it SHOULD be doing (not what's above it's wrong), idk how to
+        // The following is what it SHOULD be doing (not what's above it's wrong), idk
+        // how to
         // convert from an Angle to a Rotation2d you can figure it out
         // Translation2d rotatedOffset = shooterOffset.rotateBy(theta); //TODO
         Translation2d shooterPosition = robotPosition.getTranslation().plus(rotatedOffset);
@@ -179,12 +182,15 @@ public class ShotCalculator extends SubsystemBase {
     public Translation2d calculateTargetPosition(Translation2d goalPosition, Pose2d robotPosition,
             Translation2d robotVelocity, Distance goalHeight, int iterations) // number of loops
     {
-        // It's hard to find the adjusted target position, since the position you need to
+        // It's hard to find the adjusted target position, since the position you need
+        // to
         // aim for and the speed you launch it at both change on eachother.
 
-        // An iteration that repeatedly calculates the time the ball will spend in the air
+        // An iteration that repeatedly calculates the time the ball will spend in the
+        // air
         // and then adjusts the target position by the distance the robot will travel in
-        // that time will almost always converge quickly to the correct position to aim for.
+        // that time will almost always converge quickly to the correct position to aim
+        // for.
 
         // Initialize adjusted goal
         Translation2d adjustedGoal = goalPosition;
@@ -204,7 +210,8 @@ public class ShotCalculator extends SubsystemBase {
             Time time = computeTime(dMeters, goalHeight, angle);
             double t = time.in(Units.Seconds);
 
-            // Adjusts for how much the robot will move in the time that the ball is in the air
+            // Adjusts for how much the robot will move in the time that the ball is in the
+            // air
             // aka the extra distance the ball will travel due to the robot's speed
             Translation2d shift = robotVelocity.times(t);
             adjustedGoal = goalPosition.minus(shift);
@@ -212,14 +219,17 @@ public class ShotCalculator extends SubsystemBase {
             // Difference between old and new adjusted goals
             double delta = oldAdjustedGoal.getDistance(adjustedGoal);
 
-            // If difference is less than 0.02 meters, it must have finished converging and can return
+            // If difference is less than 0.02 meters, it must have finished converging and
+            // can return
             if (delta < 0.02) {
                 return adjustedGoal;
+            } else {
+                return oldAdjustedGoal;
             }
 
         }
-        // If the code can't find an adjustedGoal under x interations, it returns
-        // (Though this position will likely be very inaccurate- we should throw it out instead) //TODO
+        // in theory the code never gets here but it has to be here to compile
+
         return adjustedGoal;
     }
 
@@ -314,24 +324,6 @@ public class ShotCalculator extends SubsystemBase {
         // Does the same thing as computeTheta but for the distance from shooter to goal
         double dx = targetPosition.getX() - shooterPosition.getX();
         double dy = targetPosition.getY() - shooterPosition.getY();
-
-        double distanceTargetPosition = Math.hypot(dx, dy);
-
-        return Units.Meters.of(distanceTargetPosition);
-    }
-
-
-    //TODO
-    // This isn't used/nessacary and is the same as the one before it plz delete:
-    /**
-     * 
-     * @param goalPosition  Translation 2d of target position
-     * @param robotPosition Translation 2d of robot
-     * @return distance from the 2 positions as Distance
-     */
-    public Distance distanceGoalPosition(Translation2d goalPosition, Translation2d robotPosition) {
-        double dx = goalPosition.getX() - robotPosition.getX();
-        double dy = goalPosition.getY() - robotPosition.getY();
 
         double distanceTargetPosition = Math.hypot(dx, dy);
 
