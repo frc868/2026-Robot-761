@@ -60,33 +60,33 @@ public class Vision extends SubsystemBase implements BaseVision {
             CAMERA_CONSTANTS.AVG_LATENCY = 30;
             CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
         }
-
+        //Transformation are relative to the lens of the camera somewhere
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
                 // SHOOTER CAMERA
                 new Transform3d(
                         new Translation3d(
-                                0,
-                                0,
-                                0),
-                        new Rotation3d(0, Units.degreesToRadians(0),
-                                Units.degreesToRadians(0))),
+                                0.29831607378421,
+                                0.25935981674683,
+                                0.38646940685886),
+                        new Rotation3d(0, Units.degreesToRadians(15),
+                                Units.degreesToRadians(65))),
 
                 // CLIMBER CAMERA
                 new Transform3d(
                         new Translation3d(
-                                0,
-                                0,
-                                0),
-                        new Rotation3d(0, Units.degreesToRadians(0),
-                                Units.degreesToRadians(0))),
+                                0.27205981674684,
+                                0.29514107378420,
+                                0.21184440685885),
+                        new Rotation3d(0, Units.degreesToRadians(15),
+                                Units.degreesToRadians(205))),
                 // INTAKE CAMERA
                 new Transform3d(
                         new Translation3d(
+                                0.04331500000000,
                                 0,
-                                0,
-                                0),
+                                0.40005000000000),
                         new Rotation3d(0, Units.degreesToRadians(0),
-                                Units.degreesToRadians(0))),
+                                Units.degreesToRadians(270))),
         };
     }
     /**
