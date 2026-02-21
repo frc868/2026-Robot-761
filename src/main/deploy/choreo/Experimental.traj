@@ -18,11 +18,8 @@
  },
  "params":{
   "waypoints":[
-    {"x":{"exp":"3.5937631130218506 m", "val":3.5937631130218506}, "y":{"exp":"7.206926345825195 m", "val":7.206926345825195}, "heading":{"exp":"270 deg", "val":4.71238898038469}, "intervals":47, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"0.38500696420669556 m", "val":0.3850069642066955}, "y":{"exp":"7.161891460418701 m", "val":7.161891460418701}, "heading":{"exp":"270 deg", "val":4.71238898038469}, "intervals":66, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"1.938720464706421 m", "val":1.938720464706421}, "y":{"exp":"6.114823341369629 m", "val":6.114823341369629}, "heading":{"exp":"180 deg", "val":3.141592653589793}, "intervals":56, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"1.1618636846542358 m", "val":1.1618636846542358}, "y":{"exp":"5.630695343017578 m", "val":5.630695343017578}, "heading":{"exp":"90 deg", "val":1.5707963267948966}, "intervals":47, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"AutoClimbR.x", "val":1.12750599999999}, "y":{"exp":"AutoClimbR.y", "val":4.62518125000001}, "heading":{"exp":"AutoClimbR.heading", "val":0.0}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"3.643218755722046 m", "val":3.643218755722046}, "y":{"exp":"7.349989414215088 m", "val":7.349989414215088}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":21, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"7.066730499267578 m", "val":7.066730499267578}, "y":{"exp":"7.407366752624512 m", "val":7.407366752624512}, "heading":{"exp":"45 deg", "val":0.7853981633974483}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},

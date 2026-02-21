@@ -163,10 +163,51 @@ public class Autos {
                 Commands.sequence(
                         drivetrain.followPathCommand(pathShootToClimb),
 
-                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB)));
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB)) // TOMMY WAS HERE AND CODED SO MUCH
+        );
 
-        return new AutoRoutine("SC", command, List.of(pathStartToShoot, pathShootToClimb),
+        return new AutoRoutine("SCL", command, List.of(pathStartToShoot, pathShootToClimb),
                 startingPose);
     }
 
-}
+public static AutoRoutine SCL(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, ShotCalculator shotCalculator)
+            throws IOException, ParseException {
+                
+        PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("SCL", 0);
+
+        Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+                Pose2d startingPose = pathShootToClimb.getStartingHolonomicPose().get();
+
+
+                Command pathToClimbCommand = Commands.sequence(
+                // Start position to human player, deploy intake
+                        drivetrain.followPathCommand(pathShootToClimb)
+                                .alongWith(drivetrain
+                                        .controlledRotateCommand(() -> shotCalculator.getLatestShotData().theta())),
+                        hopper.flipVoltagesCommand(),
+                        feeder.runRollersCommand(),
+                        shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
+                        pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.UNDERBAR)
+                );
+                // Move drivetrain to autoclimb position then climb
+                Command shootToClimbCommand = Commands.sequence(
+                        drivetrain.followPathCommand(pathShootToClimb),
+
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB));
+                                
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        //TODO set this to smtn that actually works, we got no clue what this supposed to be
+
+                return new AutoRoutine("SCL",shootToClimbCommand, List.of(pathShootToClimb), startingPose);
+                }
+        }
+
+
