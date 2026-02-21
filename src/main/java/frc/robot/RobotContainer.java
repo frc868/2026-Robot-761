@@ -82,7 +82,7 @@ public class RobotContainer {
       AutoManager.getInstance().addRoutine(
           Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
       AutoManager.getInstance().addRoutine(
-          Autos.SCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+          Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
       AutoManager.getInstance().addRoutine(
           Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
