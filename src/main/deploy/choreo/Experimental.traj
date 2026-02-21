@@ -18,7 +18,7 @@
  },
  "params":{
   "waypoints":[
-    {"x":{"exp":"3.643218755722046 m", "val":3.643218755722046}, "y":{"exp":"7.349989414215088 m", "val":7.349989414215088}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":21, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"3.643218755722046 m", "val":3.643218755722046}, "y":{"exp":"7.349989414215088 m", "val":7.349989414215088}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":63, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"7.066730499267578 m", "val":7.066730499267578}, "y":{"exp":"7.407366752624512 m", "val":7.407366752624512}, "heading":{"exp":"45 deg", "val":0.7853981633974483}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},

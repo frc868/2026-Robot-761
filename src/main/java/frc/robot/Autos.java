@@ -163,51 +163,49 @@ public class Autos {
                 Commands.sequence(
                         drivetrain.followPathCommand(pathShootToClimb),
 
-                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB)) // TOMMY WAS HERE AND CODED SO MUCH
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB)) // TOMMY WAS HERE AND CODED
+                                                                                             // SO MUCH
         );
 
-        return new AutoRoutine("SCL", command, List.of(pathStartToShoot, pathShootToClimb),
+        return new AutoRoutine("SCr", command, List.of(pathStartToShoot, pathShootToClimb),
                 startingPose);
     }
 
-public static AutoRoutine SCL(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, ShotCalculator shotCalculator)
+    public static AutoRoutine SCl(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+            ShotCalculator shotCalculator)
             throws IOException, ParseException {
-                
-        PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("SCL", 0);
+        PathPlannerPath pathStartToShoot = PathPlannerPath.fromChoreoTrajectory("SCl", 0);
+        PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("SCr", 1);
+
+        Pose2d startingPose = pathStartToShoot.getStartingHolonomicPose().get();
 
         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
-                Pose2d startingPose = pathShootToClimb.getStartingHolonomicPose().get();
 
-
-                Command pathToClimbCommand = Commands.sequence(
+        Command command = Commands.sequence(
                 // Start position to human player, deploy intake
-                        drivetrain.followPathCommand(pathShootToClimb)
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(pathStartToShoot)
                                 .alongWith(drivetrain
-                                        .controlledRotateCommand(() -> shotCalculator.getLatestShotData().theta())),
+                                        .controlledRotateCommand(
+                                                () -> shotCalculator
+                                                        .getLatestShotData()
+                                                        .theta())),
                         hopper.flipVoltagesCommand(),
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
                         pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
-                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.UNDERBAR)
-                );
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.UNDERBAR)),
                 // Move drivetrain to autoclimb position then climb
-                Command shootToClimbCommand = Commands.sequence(
+                Commands.sequence(
                         drivetrain.followPathCommand(pathShootToClimb),
 
-                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB));
-                                
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        //TODO set this to smtn that actually works, we got no clue what this supposed to be
+                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.HOLDCLIMB)) // TOMMY WAS HERE AND CODED
+                                                                                             // SO MUCH
+        );
 
-                return new AutoRoutine("SCL",shootToClimbCommand, List.of(pathShootToClimb), startingPose);
-                }
-        }
-
-
+        return new AutoRoutine("SCl", command, List.of(pathStartToShoot, pathShootToClimb),
+                startingPose);
+    }
+}
