@@ -1,8 +1,6 @@
 package frc.robot;
 
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -11,8 +9,6 @@ import com.techhounds.houndutil.houndauto.AutoRoutine;
 import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
@@ -25,6 +21,7 @@ public class Autos {
     // D = Depot
     // C = Climb
     // S = Shoot
+    
     public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
             ShotCalculator shotCalculator)
@@ -83,12 +80,7 @@ public class Autos {
                 drivetrain.followPathCommand(pathHumanToAlignShoot),
 
                 Commands.deadline(
-                        drivetrain.followPathCommand(pathAlignShootToEndShoot)
-                                .alongWith(drivetrain
-                                        .controlledRotateCommand(
-                                                () -> shotCalculator
-                                                        .getLatestShotData()
-                                                        .theta())),
+                        drivetrain.followPathCommand(pathAlignShootToEndShoot),
                         hopper.flipVoltagesCommand(),
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
@@ -133,12 +125,7 @@ public class Autos {
                 // shoot on the move during for velocity and angle of shooter
                 // Move autoclimber to top
                 Commands.deadline(
-                        drivetrain.followPathCommand(pathAlignShootToEndShoot)
-                                .alongWith(drivetrain
-                                        .controlledRotateCommand(
-                                                () -> shotCalculator
-                                                        .getLatestShotData()
-                                                        .theta())),
+                        drivetrain.followPathCommand(pathAlignShootToEndShoot),
                         hopper.flipVoltagesCommand(),
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
@@ -170,12 +157,7 @@ public class Autos {
                 // Start position to human player, deploy intake
 
                 Commands.deadline(
-                        drivetrain.followPathCommand(pathStartToShoot)
-                                .alongWith(drivetrain
-                                        .controlledRotateCommand(
-                                                () -> shotCalculator
-                                                        .getLatestShotData()
-                                                        .theta())),
+                        drivetrain.followPathCommand(pathStartToShoot),
                         hopper.flipVoltagesCommand(),
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
@@ -208,12 +190,7 @@ public class Autos {
                 // Start position to human player, deploy intake
 
                 Commands.deadline(
-                        drivetrain.followPathCommand(pathStartToShoot)
-                                .alongWith(drivetrain
-                                        .controlledRotateCommand(
-                                                () -> shotCalculator
-                                                        .getLatestShotData()
-                                                        .theta())),
+                        drivetrain.followPathCommand(pathStartToShoot),
                         hopper.flipVoltagesCommand(),
                         feeder.runRollersCommand(),
                         shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
