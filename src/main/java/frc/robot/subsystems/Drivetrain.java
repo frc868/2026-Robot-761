@@ -432,7 +432,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
     }
 
-    //jhytytdgyh //TODO
+    // jhytytdgyh //TODO
     private final PIDController thetaOverrideController = new PIDController(PATH_FOLLOWING_ROTATION_kP, 0, 0);
 
     public Command followPathCommandAuto(PathPlannerPath path, boolean shotCalc, Angle theta) {
@@ -532,6 +532,68 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         // () -> -controller.getLeftY(),
         // () -> -controller.getLeftX(),
         // () -> -controller.getRightY()));
+    }
+
+    public Command driveToTranslationCommand(Supplier<Translation2d> poseSupplier) {
+        return runOnce(() -> {
+            Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
+            Translation2d targetPosition = poseSupplier.get();
+
+            Translation2d toTarget = targetPosition.minus(currentPosition);
+            Rotation2d directionToTarget = toTarget.getAngle();
+
+            ChassisSpeeds currentSpeeds = drivetrain.getFieldRelativeSpeeds();
+            Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
+                    currentSpeeds.vyMetersPerSecond);
+
+            double velocityTarget = -currentVelocity.getNorm() * Math.cos(
+                    currentVelocity.getAngle().minus(directionToTarget).getRadians());
+
+            driveController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget : 0);
+            rotationController.reset(drivetrain.getPrecisePose().getRotation().getRadians());
+        }).andThen(run(() -> {
+            driveController.reset(
+                    drivetrain.getPrecisePose().getTranslation().getDistance(poseSupplier.get()),
+                    driveController.getSetpoint().velocity);
+            // using one controller (distance from pose) compared to two (x and y distance)
+            // so that we move in a straight line and not a curve
+            driveToPoseDistance = drivetrain.getPrecisePose().getTranslation()
+                    .getDistance(poseSupplier.get());
+
+            // prevents fast swapping of feedforward back and forth around setpoint
+            double ffScaler = MathUtil.clamp(
+                    (driveToPoseDistance - XY_FF_MIN_RANGE) / (XY_FF_MAX_RANGE - XY_FF_MIN_RANGE),
+                    0.0,
+                    1.0);
+
+            driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler + driveController.calculate(
+                    driveToPoseDistance, 0.0);
+            if (Utils.shouldFlipValueToRed()) {
+                driveToPoseScalar *= -1;
+            }
+            if (driveController.atGoal())
+                driveToPoseScalar = 0.0;
+
+            Rotation2d targetRotation = Rotation2d.fromDegrees(43);
+
+            double thetaVelocity = rotationController.getSetpoint().velocity * ffScaler
+                    + rotationController.calculate(
+                            drivetrain.getPrecisePose().getRotation().getRadians(),
+                            targetRotation.getRadians());
+
+            Translation2d driveVelocity = new Pose2d(
+                    new Translation2d(),
+                    drivetrain.getPrecisePose().getTranslation().minus(poseSupplier.get()).getAngle())
+                    .transformBy(new Transform2d(driveToPoseScalar, 0, Rotation2d.kZero))
+                    .getTranslation();
+
+            drivetrain.driveClosedLoop(
+                    new ChassisSpeeds(
+                            driveVelocity.getX(),
+                            driveVelocity.getY(),
+                            thetaVelocity),
+                    DriveMode.FIELD_ORIENTED);
+        })).withName("drivetrain.driveToPose");
     }
 
 }
