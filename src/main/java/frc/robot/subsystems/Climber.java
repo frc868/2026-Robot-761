@@ -65,7 +65,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
          * higher gear ratio means the motors are relatively faster (so the mechanism is
          * relatively slower)
          */
-        public static final double GEAR_RATIO = 23.625;
+        public static final double GEAR_RATIO = 20.6470588235;
         /**
          * diameter of the wheels in inches 1.804 actual
          */
