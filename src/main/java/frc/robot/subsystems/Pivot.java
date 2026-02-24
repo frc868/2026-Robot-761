@@ -36,11 +36,11 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public static final class Constants {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
         public static final double CURRENT_LIMIT = 40;
-        public static final double GOAL_POSITION_RANGE = 0.0;
+        public static final double GOAL_POSITION_RANGE = 15;
         public static final int CAN_ID = 14;
 
-        public static final double GEAR_RATIO = 5.0;
-        public static final double LINKAGE_RATIO = 0.37;
+        public static final double GEAR_RATIO = 20.0;
+        //public static final double LINKAGE_RATIO = 0.37;
 
         /** Enum for pivot positions */
         public static enum Position {
@@ -111,7 +111,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
         // the 360 makes 1 mechanism unit 1 degree
-        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO * LINKAGE_RATIO) * 360;
+        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO) * 360;
 
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
@@ -224,4 +224,14 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             motor.stopMotor();
         }).withName("Pivot.setVoltageCommand");
     }
+
+    // public Angle adjustPosition(Angle angle) {
+    //     double a = angle.in(Units.Degrees);
+    //     a = a * 2.5;
+
+    //     double adjustedAngle = a.in(Units.Degrees);
+
+    //     return adjustedAngle;
+    // }
+
 }

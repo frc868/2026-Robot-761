@@ -291,6 +291,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      * Command that moves the climber up to the level height and back to middle
      * position.
      * Repeats the specified number of times.
+     * @return the command
      */
     public Command repeattoMaxAndBackCommand(int times) { // Repeats toMaxAndBack the specified number of climb levels
         final int[] counter = { 0 };
@@ -300,7 +301,10 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                 .repeatedly().until(() -> counter[0]++ == times)
                 .withName("elevator.toMaxAndBack");
     }
-
+    /**
+     * Commands sequqence to change depoly the hooks before climb after intake is retracted
+     * @return the command
+     */
     public Command deployHooksCommand() {
         return Commands.sequence(
                 moveToPositionCommand(() -> CLIMBER_POSITION.RELEASE_INNER), // Up a little bit inner hook + slide thing
