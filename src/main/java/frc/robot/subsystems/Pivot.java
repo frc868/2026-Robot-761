@@ -28,6 +28,7 @@ import frc.robot.subsystems.Pivot.Constants.Position;
 
 import static frc.robot.subsystems.Pivot.Constants.*;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 
 @LoggedObject
@@ -40,7 +41,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final int CAN_ID = 14;
 
         public static final double GEAR_RATIO = 20.0;
-        //public static final double LINKAGE_RATIO = 0.37;
+        public static final double LINKAGE_OFFSET = 0; //TODO
 
         /** Enum for pivot positions */
         public static enum Position {
@@ -233,5 +234,31 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     //     return adjustedAngle;
     // }
+
+    // Functions to convert between the angle of tha launcher and
+    // the angle of its motor based on the linkage (and vise-versa)
+    public Angle convertLaunchToMotor(Angle angle) {
+        double a = angle.in(Units.Radians);
+        // Magic numbers to fit this sinusoidal function to the linkage
+        double interior = (a - LINKAGE_OFFSET - 1.18445) / 0.442743;
+
+        // Makes sure that the asin doesn't cause an error
+        interior = MathUtil.clamp(interior, -1, 1);
+        Angle motorAngle = Units.Radians.of(Math.asin(interior) / 1.097268);
+
+        return motorAngle;
+    }
+    public Angle convertMotorToLaunch(Angle angle) {
+        double a = angle.in(Units.Radians);
+        // Fits to the domain of the inverse function
+        // (this isn't really nessacary but i'd recommend keeping it)
+        a = MathUtil.clamp(a, -1.431, 1.431);
+        
+        // Again this is a cool magic number sinusoidal function for the linkage
+        double calculatedA = 0.442743 * Math.sin(1.097268*a) + 1.18445 + LINKAGE_OFFSET;
+        Angle pivotAngle = Units.Radians.of(calculatedA);
+        
+        return pivotAngle;
+    }
 
 }
