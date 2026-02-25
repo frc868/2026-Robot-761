@@ -62,8 +62,17 @@ public class ShotCalculator extends SubsystemBase {
             Angle theta) {
     }
 
+    Angle theta = Units.Degrees.of(0);
+    Angle angle = Units.Degrees.of(7);
+    AngularVelocity velocity = Units.RotationsPerSecond.of(20);
+    ShotData placeHolder = new ShotData(angle, velocity, theta);
+
     public ShotData getLatestShotData() {
-        return latestShotData;
+        //return latestShotData;
+        
+        //Placeholder so the robot doesnt crash when we run stuff.
+        return placeHolder;
+        
     }
 
     /**
