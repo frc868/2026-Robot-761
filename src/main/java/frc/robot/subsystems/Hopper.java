@@ -45,7 +45,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** Hopper motor is in Slot 12 on the CAN Bus. */
         public static final int CAN_ID = 12;
         /** Current limit in amps. DON'T SET THIS ABOVE 40. */
-        public static final double CURRENT_LIMIT = 40;
+        public static final double CURRENT_LIMIT = 40.0;
         /**
          * Whether the motor should go clockwise (forward) or counterclockwise (reverse)
          */

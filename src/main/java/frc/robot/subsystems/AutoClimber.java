@@ -49,7 +49,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static final double VELOCITY = 0.5;
         public static final double JERK = 0.2;
 
-        public static final double CURRENT_LIMIT = 0.0;
+        public static final double CURRENT_LIMIT = 40.0;
         public static final double kS = 0.0;
         public static final double kG = 0.0;
         public static final double kV = 0.0;
@@ -57,8 +57,8 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static final double kP = 0.0;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
-        public static final double MAX_VELOCITY = 0.0;
-        public static final double MAX_ACCELERATION = 0.0;
+        public static final double MAX_VELOCITY = 1.0;
+        public static final double MAX_ACCELERATION = 1.0;
 
         /**
          * a higher number means it goes up farther for less spin

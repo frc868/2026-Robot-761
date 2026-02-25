@@ -44,13 +44,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     public static final class Constants {
 
-        public static final double TOLERANCE = 0.0;
+        public static final double TOLERANCE = 0.05;
 
-        public static final double ACCELERATION = 0.0;
-        public static final double VELOCITY = 0.0;
-        public static final double JERK = 0.0;
+        public static final double ACCELERATION = 0.2;
+        public static final double VELOCITY = 0.3;
+        public static final double JERK = 0.1;
 
-        public static final double CURRENT_LIMIT = 0.0;
+        public static final double CURRENT_LIMIT = 40.0;
         public static final double kS = 0.0;
         public static final double kG = 0.0;
         public static final double kV = 0.0;

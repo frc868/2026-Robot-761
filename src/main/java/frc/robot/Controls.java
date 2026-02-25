@@ -13,7 +13,7 @@ public class Controls {
 
     public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator) {
+            ShotCalculator shotCalculator, Music music) {
 
         CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
 
@@ -109,14 +109,16 @@ public class Controls {
 
         // joystick.centerBottomHatUpLeft().onTrue(
 
-        //         );
+        // );
         // joystick.centerBottomHatDownLeft().onTrue(
 
-        //     );
+        // );
 
     }
 
-    public static void configureControlsXbox(int port, Shooter shooter, Pivot pivot, Intake intake, Arm arm) {
+    public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+            ShotCalculator shotCalculator, Music music) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.a().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(3)));
@@ -126,6 +128,9 @@ public class Controls {
 
         arm.setDefaultCommand(arm.setOverridenSpeedCommand(() -> controller.getLeftY() * 7));
 
-        
+        controller.leftBumper().onTrue(music.incrementSongCommand(-1));
+        controller.rightBumper().onTrue(music.incrementSongCommand(1));
+        controller.povDown().onTrue(music.playCommand());
+
     }
 }
