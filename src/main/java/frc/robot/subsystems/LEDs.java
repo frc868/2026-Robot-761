@@ -27,13 +27,11 @@ import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 @LoggedObject
 public class LEDs extends SubsystemBase {
     public static enum LEDSection implements BaseLEDSection {
-        //TODO Not finished will have more LEDS
-        ELEVATOR_RIGHT(0, 53, false),
-        ELEVATOR_L1_RIGHT(0, 13, false),
-        ELEVATOR_CENTER(54, 94, false),
-        ELEVATOR_LEFT(95, 132, true),
-        ELEVATOR_L1_LEFT(124, 132, true),
-        ALL(0, 132, true);
+        // TODO Not finished will have more LEDS
+        //Note values can be intertwined, doesn't have to be a just sections, mix and mash section indexes
+        HOPPER_LEFT(0, 25, false),
+        HOPPER_RIGHT(26, 50, false),
+        ALL(0, 50, true);
 
         private final int startIdx;
         private final int endIdx;
@@ -85,31 +83,33 @@ public class LEDs extends SubsystemBase {
     public enum LEDState {
         // States
         READY_TO_SHOOT(// make it green
-                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_L1_LEFT),
-                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_L1_RIGHT)),
+                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT),
+                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_RIGHT)),
         AUTO_SHOOT_DISABLED(),
 
         
         // STATUSES
         CALIB(
                 // Will have more colors for the different sections
-                solid(Color.kRed, LEDSection.ELEVATOR_L1_RIGHT),
+                solid(Color.kRed, LEDSection.HOPPER_LEFT),
 
-                solid(Color.kYellow, LEDSection.ELEVATOR_CENTER),
-                solid(Color.kRed, LEDSection.ELEVATOR_L1_LEFT)),
+                solid(Color.kYellow, LEDSection.HOPPER_LEFT),
+                solid(Color.kRed, LEDSection.HOPPER_RIGHT)),
 
         MANUAL_DRIVING_OVERRIDE(
-                breathe(Color.kRed, 0.5, 0, 255, LEDSection.ELEVATOR_LEFT),
-                breathe(Color.kRed, 0.5, 0, 255, LEDSection.ELEVATOR_RIGHT)),
+                breathe(Color.kRed, 0.5, 0, 255, LEDSection.HOPPER_LEFT),
+                breathe(Color.kRed, 0.5, 0, 255, LEDSection.HOPPER_RIGHT)),
         LOCK_TO_LINE_OVERRIDE(
-                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.ELEVATOR_LEFT),
-                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.ELEVATOR_RIGHT)),
+                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.HOPPER_LEFT),
+                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.HOPPER_RIGHT)),
 
         HOUNDBRIAN_CLICK(solid(Color.kYellow, LEDSection.ALL)),
 
         // Will have more Uninitialized things bc we haven't finished all the sections
         DRIVETRAIN_UNINITIALIZED(
-                breathe(Color.kRed, 3, 0, 255, LEDSection.ELEVATOR_CENTER)),
+                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT),
+                breathe(Color.kRed,3, 0, 255, LEDSection.HOPPER_RIGHT)),
+
 
         READY_TO_SCORE(solid(Color.kGreen, LEDSection.ALL)),
 
@@ -119,12 +119,12 @@ public class LEDs extends SubsystemBase {
                         List.of(Color.kBlack, Color.kDarkBlue, Color.kBlue, Color.kGreen,
                                 Color.kLightGreen,
                                 Color.kWhite),
-                        LEDSection.ELEVATOR_LEFT),
+                        LEDSection.HOPPER_LEFT),
                 fire2012Palette(0.8, 0.4,
                         List.of(Color.kBlack, Color.kDarkBlue, Color.kBlue, Color.kGreen,
                                 Color.kLightGreen,
                                 Color.kWhite),
-                        LEDSection.ELEVATOR_RIGHT)),
+                        LEDSection.HOPPER_RIGHT)),
 
         GOLD_WAVE(wave(new Color("#FBBF05"), 25, 10, 50, 150, LEDSection.ALL));
 
