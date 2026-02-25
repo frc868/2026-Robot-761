@@ -65,8 +65,8 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
          */
         public static final double GEAR_RATIO = 60.0;
         // Inches is 1.25, inchestometers is being bad
-        public static final double SPOOL_DIAMETER = (0.03175);
-        public static final double SPOOL_CIRCUMFERENCE = SPOOL_DIAMETER * Math.PI;
+        public static final Distance SPOOL_DIAMETER = Units.Inches.of(1.25);
+        public static final Distance SPOOL_CIRCUMFERENCE = Units.Inches.of(SPOOL_DIAMETER.in(Units.Inches) * Math.PI);
 
         public static final class MOTOR {
             public static final int CAN_ID = 17;
@@ -118,7 +118,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         motorConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         motorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        motorConfig.Feedback.SensorToMechanismRatio = SPOOL_CIRCUMFERENCE / GEAR_RATIO;
+        motorConfig.Feedback.SensorToMechanismRatio = SPOOL_CIRCUMFERENCE.in(Units.Inches) / GEAR_RATIO;
 
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         motorConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;

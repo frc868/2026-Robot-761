@@ -66,10 +66,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
          * relatively slower)
          */
         public static final double GEAR_RATIO = 20.6470588235;
-        /**
-         * diameter of the wheels in inches 1.804 actual
-         */
-        public static final double WHEEL_DIAMETER = 0.0458216;
+
+        public static final Distance SPROCKET_DIAMETER = Units.Inches.of(1.804);
+        public static final Distance SPROCKET_CIRCUMFERENCE = Units.Inches.of(SPROCKET_DIAMETER.in(Units.Inches) * Math.PI);
 
         /**
          * the distance between the intersections of the chain and the wheels as shown
@@ -170,7 +169,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         leftConfig.Slot0.kD = kD;
         leftConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         leftConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        leftConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; // TODO
+        leftConfig.Feedback.SensorToMechanismRatio = SPROCKET_CIRCUMFERENCE.in(Units.Inches) / GEAR_RATIO;
 
         rightConfig.Slot0.kS = kS;
         rightConfig.Slot0.kG = kG;
@@ -181,7 +180,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         rightConfig.Slot0.kD = kD;
         rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        rightConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO; // TODO
+        rightConfig.Feedback.SensorToMechanismRatio = SPROCKET_CIRCUMFERENCE.in(Units.Inches) / GEAR_RATIO;
 
         leftConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         leftConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;

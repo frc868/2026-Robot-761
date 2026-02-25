@@ -184,7 +184,7 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
         Units.Degrees.of(leftMotor.getPosition().getValueAsDouble());
         Units.Degrees.of(rightMotor.getPosition().getValueAsDouble());
         return Units.Degrees
-                .of((leftMotor.getPosition().getValueAsDouble() + rightMotor.getPosition().getValueAsDouble()) / 2.0);
+                .of((leftMotor.getPosition().getValueAsDouble() + rightMotor.getPosition().getValueAsDouble()) / 2);
     }
 
     @Override
