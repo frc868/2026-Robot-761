@@ -19,6 +19,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import static com.techhounds.houndutil.houndlib.leds.LEDPatterns.*;
 import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 
+@SuppressWarnings("unused")
+
 /**
  * Simple LED section implementation using WPILib AddressableLED.
  * Defaults to PWM port 0; change as needed in the constructor.
@@ -28,7 +30,8 @@ import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 public class LEDs extends SubsystemBase {
     public static enum LEDSection implements BaseLEDSection {
         // TODO Not finished will have more LEDS
-        //Note values can be intertwined, doesn't have to be a just sections, mix and mash section indexes
+        // Note values can be intertwined, doesn't have to be a just sections, mix and
+        // mash section indexes
         HOPPER_LEFT(0, 25, false),
         HOPPER_RIGHT(26, 50, false),
         ALL(0, 50, true);
@@ -87,10 +90,8 @@ public class LEDs extends SubsystemBase {
                 breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_RIGHT)),
         AUTO_SHOOT_DISABLED(),
 
-        
         // STATUSES
-        CALIB(
-                // Will have more colors for the different sections
+        CALIB(// Will have more colors for the different sections
                 solid(Color.kRed, LEDSection.HOPPER_LEFT),
 
                 solid(Color.kYellow, LEDSection.HOPPER_LEFT),
@@ -108,8 +109,7 @@ public class LEDs extends SubsystemBase {
         // Will have more Uninitialized things bc we haven't finished all the sections
         DRIVETRAIN_UNINITIALIZED(
                 breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT),
-                breathe(Color.kRed,3, 0, 255, LEDSection.HOPPER_RIGHT)),
-
+                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_RIGHT)),
 
         READY_TO_SCORE(solid(Color.kGreen, LEDSection.ALL)),
 

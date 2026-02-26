@@ -184,6 +184,7 @@ public class ShotCalculator extends SubsystemBase {
      * @param iterations    int
      * @return adjustedGoal
      */
+    @SuppressWarnings("unused")
     public Translation2d calculateTargetPosition(Translation2d goalPosition, Pose2d robotPosition,
             Translation2d robotVelocity, Distance goalHeight, int iterations) // number of loops
     {
