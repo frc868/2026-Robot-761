@@ -41,7 +41,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final int CAN_ID = 14;
 
         public static final double GEAR_RATIO = 20.0;
-        public static final double LINKAGE_OFFSET = 0; //TODO
+        public static final double LINKAGE_OFFSET = 0; // TODO
 
         /** Enum for pivot positions */
         public static enum Position {
@@ -199,16 +199,21 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
+
         return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().value)
                 .withName("Pivot.moveToPositionCommand");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
+
+        Supplier<Angle> adjustedGoalPositionSupplier = () -> convertLaunchToMotor(goalPositionSupplier.get());
+
         return Commands.sequence(
-                runOnce(() -> motor
-                        .setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                                .withPosition(goalPositionSupplier.get().in(Units.Degrees)).withEnableFOC(true)))),
+                runOnce(() -> motor.setControl(
+                        outputRequestWithSafeties(motionMagicVoltageRequest.withPosition(
+                                adjustedGoalPositionSupplier.get().in(Units.Degrees))
+                                .withEnableFOC(true)))),
                 moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
     }
 
@@ -227,12 +232,12 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     // public Angle adjustPosition(Angle angle) {
-    //     double a = angle.in(Units.Degrees);
-    //     a = a * 2.5;
+    // double a = angle.in(Units.Degrees);
+    // a = a * 2.5;
 
-    //     double adjustedAngle = a.in(Units.Degrees);
+    // double adjustedAngle = a.in(Units.Degrees);
 
-    //     return adjustedAngle;
+    // return adjustedAngle;
     // }
 
     // Functions to convert between the angle of tha launcher and
@@ -248,16 +253,17 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         return motorAngle;
     }
+
     public Angle convertMotorToLaunch(Angle angle) {
         double a = angle.in(Units.Radians);
         // Fits to the domain of the inverse function
         // (this isn't really nessacary but i'd recommend keeping it)
         a = MathUtil.clamp(a, -1.431, 1.431);
-        
+
         // Again this is a cool magic number sinusoidal function for the linkage
-        double calculatedA = 0.442743 * Math.sin(1.097268*a) + 1.18445 + LINKAGE_OFFSET;
+        double calculatedA = 0.442743 * Math.sin(1.097268 * a) + 1.18445 + LINKAGE_OFFSET;
         Angle pivotAngle = Units.Radians.of(calculatedA);
-        
+
         return pivotAngle;
     }
 
