@@ -16,6 +16,7 @@ import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
@@ -432,13 +433,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
     }
 
-    // jhytytdgyh //TODO
-    private final PIDController thetaOverrideController = new PIDController(PATH_FOLLOWING_ROTATION_kP, 0, 0);
-
-    public Command followPathCommandAuto(PathPlannerPath path, boolean shotCalc, Angle theta) {
+    @SuppressWarnings({ "deprecation", "static-access" })
+    public Command followPathThetaOverrideCommand(PathPlannerPath path, Supplier<Angle> theta) {
         PPHolonomicDriveController controller = new PPHolonomicDriveController(
                 new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP), new PIDConstants(PATH_FOLLOWING_ROTATION_kP));
 
+        controller.setRotationTargetOverride(() -> Optional.of(Rotation2d.fromRadians(theta.get().in(Radians))));
+
+        
         return new FollowPathCommand(
                 path,
                 drivetrain::getPose,
@@ -450,6 +452,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 this)
                 .andThen(() -> drivetrain.stop())
                 .withName("drivetrain.followPathCommand");
+
     }
 
     @Override

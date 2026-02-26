@@ -33,11 +33,11 @@ public class Autos {
     // C = Climb
     // S = Shoot
 
-    //ST = Start
-    //SS = StartShoot
-    //ES = EndShoot
-    //H = HumanPlayer
-    //D = Depot
+    // ST = Start
+    // SS = StartShoot
+    // ES = EndShoot
+    // H = HumanPlayer
+    // D = Depot
 
     public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
@@ -47,25 +47,25 @@ public class Autos {
         PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
 
         Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
-        
+
         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
-        Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(1.51611484077951),
-                Units.Meters.of(4.07273125000000));
-        Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(90));
-        Pose2d CLIMB_POS = new Pose2d(CLIMB_XY, CLIMB_THETA);
+
+        //Gets end pose of path
+        Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() - 1);
 
 
         Command command = Commands.sequence(
                 drivetrain.followPathCommand(ST_SS),
 
-                Commands.deadline(
-                        //drivetrain.driveToPoseCommand(()-> CLIMB_POS),
-                        drivetrain.followPathCommand(SS_ES),
-                        hopper.flipVoltagesCommand(),
-                        feeder.runRollersCommand(),
-                        shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
-                        pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()),
-                        autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.TOP)));
+                Commands.parallel(
+                        Commands.deadline(
+                                drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
+                                //drivetrain.followPathCommand(SS_ES),
+                                hopper.flipVoltagesCommand(),
+                                feeder.runRollersCommand(),
+                                shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),
+                                pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().angle()))),
+                autoClimber.moveToPositionCommand(() -> CLIMBER_POSITION.TOP));
 
         return new AutoRoutine("Test", command,
                 List.of(ST_SS, SS_ES),

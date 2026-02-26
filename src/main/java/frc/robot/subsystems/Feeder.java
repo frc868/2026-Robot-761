@@ -25,7 +25,7 @@ import static frc.robot.subsystems.Feeder.Constants.*;
 public class Feeder extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        private static final int CAN_ID = 9;
+        private static final int CAN_ID = 13;
         private static final double CURRENT_LIMIT = 40.0;
         private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
 
