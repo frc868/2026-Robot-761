@@ -212,7 +212,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return Commands.sequence(
                 runOnce(() -> motor.setControl(
                         outputRequestWithSafeties(motionMagicVoltageRequest.withPosition(
-                                adjustedGoalPositionSupplier.get().in(Units.Degrees))
+                                adjustedGoalPositionSupplier.get().in(Units.Rotations))
                                 .withEnableFOC(true)))),
                 moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
     }

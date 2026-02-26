@@ -264,9 +264,9 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return Commands.parallel(
                 runOnce(() -> leftMotor.setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                        .withPosition(goalPositionSupplier.get().in(Units.Degrees)).withEnableFOC(true)))),
+                        .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
                 runOnce(() -> rightMotor.setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                        .withPosition(goalPositionSupplier.get().in(Units.Degrees)).withEnableFOC(true)))),
+                        .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
                 moveToCurrentGoalCommand()).withName("Arm.moveToArbitraryPositionCommand");
     }
 
