@@ -53,7 +53,7 @@ public class RobotContainer {
 
   public RobotContainer() {
     configureBindings();
-    configureAuto();
+    //configureAuto();
 
     LoggingManager.getInstance().registerObject(this);
     DataLogManager.logNetworkTables(true);
@@ -63,11 +63,11 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-    autoClimber, intake, hopper, feeder,
-    shotCalculator, music);
+//     Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+//     autoClimber, intake, hopper, feeder,
+// );
 
-    // Controls.configureControlsXbox(0, shooter, pivot, intake, arm);
+    Controls.configureControlsXbox(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder);
 
   }
 

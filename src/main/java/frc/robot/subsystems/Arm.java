@@ -112,6 +112,7 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
      * been reset).
      */
     private boolean initialized = false;
+    private Angle goalPosition = POSITION.STOW.value;
 
     public Arm() {
         // TODO the bus
@@ -262,12 +263,9 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return Commands.parallel(
-                runOnce(() -> leftMotor.setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                        .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
-                runOnce(() -> rightMotor.setControl(outputRequestWithSafeties(motionMagicVoltageRequest
-                        .withPosition(goalPositionSupplier.get().in(Units.Rotations)).withEnableFOC(true)))),
-                moveToCurrentGoalCommand()).withName("Arm.moveToArbitraryPositionCommand");
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get();
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
     }
 
     @Override

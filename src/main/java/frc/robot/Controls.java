@@ -117,8 +117,7 @@ public class Controls {
     }
 
     public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
-            Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator, Music music) {
+            Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.a().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(3)));
@@ -128,9 +127,6 @@ public class Controls {
 
         arm.setDefaultCommand(arm.setOverridenSpeedCommand(() -> controller.getLeftY() * 7));
 
-        controller.leftBumper().onTrue(music.incrementSongCommand(-1));
-        controller.rightBumper().onTrue(music.incrementSongCommand(1));
-        controller.povDown().onTrue(music.playCommand());
 
     }
 }

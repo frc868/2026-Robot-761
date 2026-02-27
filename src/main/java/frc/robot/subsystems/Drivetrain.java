@@ -125,28 +125,28 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class FrontLeft {
             public static final int DRIVE_ID = 1;
             public static final int STEER_ID = 2;
-            public static final int ENCODER_ID = 9;
+            public static final int ENCODER_ID = 31;
             public static final Angle ENCODER_OFFSET = Rotations.of(-0.123046875);
         }
 
         public static final class FrontRight {
             public static final int DRIVE_ID = 3;
             public static final int STEER_ID = 4;
-            public static final int ENCODER_ID = 10;
+            public static final int ENCODER_ID = 32;
             public static final Angle ENCODER_OFFSET = Rotations.of(0.32470703125);
         }
 
         public static final class BackLeft {
             public static final int DRIVE_ID = 5;
             public static final int STEER_ID = 6;
-            public static final int ENCODER_ID = 11;
+            public static final int ENCODER_ID = 33;
             public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
         }
 
         public static final class BackRight {
             public static final int DRIVE_ID = 7;
             public static final int STEER_ID = 8;
-            public static final int ENCODER_ID = 12;
+            public static final int ENCODER_ID = 34;
             public static final Angle ENCODER_OFFSET = Rotations.of(0.197021484375);
         }
 
@@ -198,7 +198,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 BACK_RIGHT_LOCATION);
 
         public static final String CAN_BUS = ("canivore");
-        public static final int PIGEON_ID = 32;
+        public static final int PIGEON_ID = 35;
 
         public static final class Controls {
             public static final double SLEW_RATE = 0.5; // TODO
