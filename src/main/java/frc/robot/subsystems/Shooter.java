@@ -88,9 +88,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
     @Log
-    private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+    private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
     @Log
-    private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
+    private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
     private TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     private TalonFXConfiguration rightConfig = new TalonFXConfiguration();

@@ -1,6 +1,5 @@
 package frc.robot.subsystems;
 
-
 import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Volts;
@@ -12,6 +11,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 
 import edu.wpi.first.wpilibj2.command.Command;
@@ -32,21 +32,28 @@ public class Intake extends SubsystemBase implements BaseIntake {
             }
         }
 
-
         public static final class INTAKE_MOTOR {
             private static final int CAN_ID = 9;
             private static final double CURRENT_LIMIT = 40;
-            private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+            private static final InvertedValue INVERTED = InvertedValue.CounterClockwise_Positive;
         }
     }
 
     @Log
-    private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID);
+    private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID, "rio");
 
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Intake() {
-        motor.setNeutralMode(NeutralModeValue.Brake);
+        motor.getClosedLoopReference().setUpdateFrequency(50);
+        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+        motor.getClosedLoopReference().setUpdateFrequency(50);
+        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+
+        SignalManager.register("rio", motor.getPosition(), motor.getVelocity(),
+                motor.getAcceleration(), motor.getMotorVoltage());
+                
+        motor.setNeutralMode(NeutralModeValue.Coast);
 
         motorConfig.MotorOutput.Inverted = INTAKE_MOTOR.INVERTED;
         motorConfig.CurrentLimits.StatorCurrentLimit = INTAKE_MOTOR.CURRENT_LIMIT;
@@ -57,17 +64,17 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     /**
      * Runs intake at voltage -12 to 12
+     * 
      * @param voltageSupplier
      * @return
      */
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
-        return startEnd (() ->{
+        return startEnd(() -> {
             motor.setVoltage(voltageSupplier.get().in(Volts));
         }, () -> {
-            stop();     
+            stop();
         }).withName("Intake.setVoltageCommand");
-        }
-
+    }
 
     public Command runRollersCommand() {
         return startEnd(() -> {

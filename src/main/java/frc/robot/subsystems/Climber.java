@@ -136,9 +136,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
 
     @Log
-    private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+    private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
     @Log
-    private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
+    private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
     private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     private final TalonFXConfiguration rightConfig = new TalonFXConfiguration();

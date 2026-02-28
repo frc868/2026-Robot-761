@@ -53,7 +53,7 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         public static final class RIGHT_MOTOR {
-            public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
+            public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
             public static final int CAN_ID = 11;
             public static final double CURRENT_LIMIT = 40;
         }
@@ -91,9 +91,9 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     @Log
-    private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID);
+    private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
     @Log
-    private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID);
+    private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
     private final TalonFXConfiguration leftMotorConfigs = new TalonFXConfiguration();
     private final TalonFXConfiguration rightMotorConfigs = new TalonFXConfiguration();
@@ -234,7 +234,7 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     @Override
-    public Command setOverridenSpeedCommand(final Supplier<Double> speed) {
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0)))
                 .withName("Arm.setOverriddenSpeedCommand");
     }

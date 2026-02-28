@@ -93,7 +93,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
 
     private final StatusSignal<Angle> positionSignal;
     @Log
-    private final TalonFX motor = new TalonFX(Constants.MOTOR.CAN_ID);
+    private final TalonFX motor = new TalonFX(Constants.MOTOR.CAN_ID, "canivore");
 
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 

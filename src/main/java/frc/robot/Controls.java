@@ -121,21 +121,33 @@ public class Controls {
                         Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder) {
                 CommandXboxController controller = new CommandXboxController(port);
 
-                controller.povCenter().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(3)));
+                controller.a().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
+                controller.b().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
 
-                controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> 0.3));
-                controller.b().whileTrue(pivot.setOverridenSpeedCommand(() -> -0.3));
-
-                controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
-                controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
+                controller.x().whileTrue(pivot.setOverridenSpeedCommand(() -> 0.3));
+                controller.y().whileTrue(pivot.setOverridenSpeedCommand(() -> -0.3));
 
                 controller.leftTrigger().whileTrue(autoClimber.setOverridenSpeedCommand(() -> 0.3));
                 controller.rightTrigger().whileTrue(autoClimber.setOverridenSpeedCommand(() -> -0.3));
 
-                controller.leftBumper().whileTrue(climber.setOverridenSpeedCommand(() -> 0.3));
-                controller.leftBumper().whileTrue(climber.setOverridenSpeedCommand(() -> -0.3));
 
-                arm.setDefaultCommand(arm.setOverridenSpeedCommand(() -> controller.getLeftY() * 7));
+                controller.leftBumper().whileTrue(climber.setOverridenSpeedCommand(() -> 0.7));
+                controller.rightBumper().whileTrue(climber.setOverridenSpeedCommand(() -> -0.7));
+
+                
+                controller.povLeft().whileTrue(shooter.setOverridenSpeedCommand(() -> 0.7));
+                controller.povRight().whileTrue(shooter.setOverridenSpeedCommand(() -> -0.7));
+
+                // controller.a().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(6)));
+                // controller.b().whileTrue(hopper.setVoltageCommand(() -> Units.Volts.of(6)));
+                // controller.x().whileTrue(feeder.setVoltageCommand(() -> Units.Volts.of(12)));
+                // controller.y().whileTrue(shooter.setOverridenSpeedCommand(() -> (0.7)));
+
+                // // controller.a().whileTrue(pivot.setOverridenSpeedCommand(() -> 0.3));
+                // // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() -> -0.3));
+
+                // controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
+                // controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
 
         }
 }

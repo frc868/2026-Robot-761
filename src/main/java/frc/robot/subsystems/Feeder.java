@@ -44,7 +44,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     @Log
-    private TalonFX motor = new TalonFX(Constants.CAN_ID);
+    private TalonFX motor = new TalonFX(Constants.CAN_ID, "canivore");
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Feeder() {

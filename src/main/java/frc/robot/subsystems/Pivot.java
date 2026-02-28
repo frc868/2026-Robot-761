@@ -76,7 +76,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Log
-    private final TalonFX motor = new TalonFX(CAN_ID);
+    private final TalonFX motor = new TalonFX(CAN_ID, "canivore");
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 
     /**
