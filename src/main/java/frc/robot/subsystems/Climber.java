@@ -143,15 +143,17 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     private final TalonFXConfiguration rightConfig = new TalonFXConfiguration();
 
+
+    
     public Climber() {
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
         leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
         rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("left motor climber.java can bus", leftMotor.getPosition(), leftMotor.getVelocity(),
+        SignalManager.register("canivore", leftMotor.getPosition(), leftMotor.getVelocity(),
                 leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
-        SignalManager.register("right motor climber.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(),
+        SignalManager.register("canivore", rightMotor.getPosition(), rightMotor.getVelocity(),
                 rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
         leftConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);

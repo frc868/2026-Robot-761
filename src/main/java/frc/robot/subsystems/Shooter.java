@@ -101,9 +101,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
         rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("left motor shooter.java can bus", leftMotor.getPosition(), leftMotor.getVelocity(),
+        SignalManager.register("canivore", leftMotor.getPosition(), leftMotor.getVelocity(),
                 leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
-        SignalManager.register("right motor shooter.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(),
+        SignalManager.register("canivore", rightMotor.getPosition(), rightMotor.getVelocity(),
                 rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
         leftConfig.MotorOutput

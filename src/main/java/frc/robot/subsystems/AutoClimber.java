@@ -101,7 +101,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("left motor autoclimber.java can bus", motor.getPosition(), motor.getVelocity(),
+        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
 
         motorConfig.MotorOutput.withInverted(MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);

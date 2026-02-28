@@ -121,9 +121,9 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
         rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("left motor arm.java can bus", leftMotor.getPosition(), leftMotor.getVelocity(),
+        SignalManager.register("canivore", leftMotor.getPosition(), leftMotor.getVelocity(),
                 leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
-        SignalManager.register("right motor arm.java can bus", rightMotor.getPosition(), rightMotor.getVelocity(),
+        SignalManager.register("canivore", rightMotor.getPosition(), rightMotor.getVelocity(),
                 rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
         leftMotorConfigs.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;

@@ -51,7 +51,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("motor feeder.java can bus", motor.getPosition(), motor.getVelocity(),
+        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
         motor.setNeutralMode(NeutralModeValue.Brake);
 

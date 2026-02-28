@@ -67,7 +67,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("motor hopper.java can bus", motor.getPosition(), motor.getVelocity(),
+        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
         // Configuring everything using all of the defined constants
         motorConfig.MotorOutput

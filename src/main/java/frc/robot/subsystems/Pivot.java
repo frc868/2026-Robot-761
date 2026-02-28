@@ -99,7 +99,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("motor pivot.java can bus", motor.getPosition(), motor.getVelocity(),
+        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
@@ -220,15 +220,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public void setVoltage(Voltage voltage) {
         motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
-    }
-
-    public Command setVoltageCommand(Voltage voltage) {
-        return startEnd(() -> {
-            System.out.println("Running rollers");
-            motor.setControl(voltageRequest.withOutput(voltage));
-        }, () -> {
-            motor.stopMotor();
-        }).withName("Pivot.setVoltageCommand");
     }
 
     // public Angle adjustPosition(Angle angle) {
