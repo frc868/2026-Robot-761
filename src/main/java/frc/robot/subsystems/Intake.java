@@ -40,7 +40,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     }
 
     @Log
-    private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID, "rio");
+    private TalonFX motor = new TalonFX(INTAKE_MOTOR.CAN_ID);
 
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 

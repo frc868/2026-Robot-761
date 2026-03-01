@@ -18,7 +18,7 @@
  "params":{
   "waypoints":[
     {"x":{"exp":"3.5386228561401367 m", "val":3.5386228561401367}, "y":{"exp":"Field_W / 2", "val":4.0346}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":27, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"3.10183048248291 m", "val":3.10183048248291}, "y":{"exp":"3.025038719177246 m", "val":3.025038719177246}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":59, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":{"exp":"3.10183048248291 m", "val":3.10183048248291}, "y":{"exp":"3.025038719177246 m", "val":3.025038719177246}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":59, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
     {"x":{"exp":"0.8256439566612244 m", "val":0.8256439566612244}, "y":{"exp":"1.668761968612671 m", "val":1.668761968612671}, "heading":{"exp":"45 deg", "val":0.7853981633974483}, "intervals":40, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},

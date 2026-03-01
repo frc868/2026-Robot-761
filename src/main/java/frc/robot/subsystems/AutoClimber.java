@@ -29,6 +29,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
 
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.AutoClimber.Constants.*;
 
 @LoggedObject
@@ -128,7 +129,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         positionSignal = motor.getPosition();
     }
 
-
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
@@ -205,6 +205,14 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
                     goalPosition = getPosition();
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
                 .withName("elevator.coastMotorsCommand");
+    }
+
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd(() -> {
+            motor.setVoltage(voltageSupplier.get().in(Volts));
+        }, () -> {
+            motor.stopMotor();
+        }).withName("Intake.setVoltageCommand");
     }
 
     /**

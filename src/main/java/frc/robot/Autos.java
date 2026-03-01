@@ -51,7 +51,7 @@ public class Autos {
         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
         //Gets end pose of path
-        Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() - 1);
+        //Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() - 1);
 
 
         Command command = Commands.sequence(
@@ -59,8 +59,8 @@ public class Autos {
 
                 Commands.parallel(
                         Commands.deadline(
-                                drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
-                                //drivetrain.followPathCommand(SS_ES),
+                                //drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
+                                drivetrain.followPathCommand(SS_ES),
                                 hopper.flipVoltagesCommand(),
                                 feeder.runRollersCommand(),
                                 shooter.spinAtVelocityCommand(() -> shotSupplier.get().velocity()),

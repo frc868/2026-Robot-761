@@ -29,7 +29,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-
+import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
+import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
+import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
@@ -52,9 +54,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final class MOTION_MAGIC {
             private static final double kS = 0.235;
-            //6.57309 rps for 1 voltage
-            //.1521
-            private static final double kV = 0.1541; //voltage for 1 rps
+            // 6.57309 rps for 1 voltage
+            // .1521
+            private static final double kV = 0.1541; // voltage for 1 rps
             private static final double kG = 0.0;
             private static final double kA = 0.0;
 
@@ -126,7 +128,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         leftConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
 
         rightConfig.MotorOutput
-                .withInverted(LEFT_MOTOR.INVERTED)
+                .withInverted(RIGHT_MOTOR.INVERTED)
                 .withNeutralMode(NeutralModeValue.Coast);
         rightConfig.CurrentLimits
                 .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
@@ -177,10 +179,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
-        return run(() -> {
+        return runEnd(() -> {
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
             rightMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
-        }).withName("shooter.spinAtVelocity");
+                      },
+                () -> stop())
+                .withName("Shooter.spinAtVelocityCommand");
     }
 
     @Override
@@ -188,9 +192,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return runEnd(
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    setVoltage(Volts.of(12.0 * value));
+                    leftMotor.setControl(voltageRequest.withOutput(value));
+                    rightMotor.setControl(voltageRequest.withOutput(value));
+
                 },
-                () -> setVoltage(Volts.of(0.0))).withName("shooter.setOverriddenSpeed");
+                () -> stop())
+                .withName("Shooter.setOverridenSpeedCommand");
     }
 
     @Override

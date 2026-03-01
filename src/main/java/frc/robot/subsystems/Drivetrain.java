@@ -107,8 +107,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(0.1);
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(0.1);
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(1);
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(0.4);
             SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(100);
             SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(100);
 
@@ -157,7 +157,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double PATH_FOLLOWING_TRANSLATION_kP = 8.5;
         public static final double PATH_FOLLOWING_ROTATION_kP = 8.0;
 
-        public static final boolean DRIVE_INVERTED = false;
+        public static final boolean DRIVE_INVERTED = true;
         public static final boolean STEER_INVERTED = false;
         public static final boolean ENCODER_INVERTED = false;
 
@@ -424,35 +424,33 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command followPathCommand(PathPlannerPath path) {
-        return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds,
-                drivetrain::driveClosedLoop,
+        return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds, drivetrain::driveClosedLoop,
                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                         new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
                 .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
     }
 
-    @SuppressWarnings({ "deprecation", "static-access" })
-    public Command followPathThetaOverrideCommand(PathPlannerPath path, Supplier<Angle> theta) {
-        PPHolonomicDriveController controller = new PPHolonomicDriveController(
-                new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP), new PIDConstants(PATH_FOLLOWING_ROTATION_kP));
+// =    public Command followPathThetaOverrideCommand(PathPlannerPath path, Supplier<Angle> theta) {
+//         PPHolonomicDriveController controller = new PPHolonomicDriveController(
+//                 new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP), new PIDConstants(PATH_FOLLOWING_ROTATION_kP));
 
-        controller.setRotationTargetOverride(() -> Optional.of(Rotation2d.fromRadians(theta.get().in(Radians))));
+//         controller.setRotationTargetOverride(() -> Optional.of(Rotation2d.fromRadians(theta.get().in(Radians))));
 
         
-        return new FollowPathCommand(
-                path,
-                drivetrain::getPose,
-                drivetrain::getChassisSpeeds,
-                drivetrain::driveClosedLoop,
-                controller,
-                ROBOT_CONFIG,
-                () -> Utils.shouldFlipValueToRed(),
-                this)
-                .andThen(() -> drivetrain.stop())
-                .withName("drivetrain.followPathCommand");
+//         return new FollowPathCommand(
+//                 path,
+//                 drivetrain::getPose,
+//                 drivetrain::getChassisSpeeds,
+//                 drivetrain::driveClosedLoop,
+//                 controller,
+//                 ROBOT_CONFIG,
+//                 () -> Utils.shouldFlipValueToRed(),
+//                 this)
+//                 .andThen(() -> drivetrain.stop())
+//                 .withName("drivetrain.followPathCommand");
 
-    }
+//     }
 
     @Override
     public Command driveDeltaCommand(Transform2d delta, PathConstraints constraints) {

@@ -32,6 +32,7 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Arm.Constants.*;
 
 @LoggedObject
@@ -162,8 +163,8 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
         leftMotor.getConfigurator().apply(leftMotorConfigs);
         rightMotor.getConfigurator().apply(rightMotorConfigs);
 
-        leftMotor.setNeutralMode(NeutralModeValue.Coast);
-        rightMotor.setNeutralMode(NeutralModeValue.Coast);
+        leftMotor.setNeutralMode(NeutralModeValue.Brake);
+        rightMotor.setNeutralMode(NeutralModeValue.Brake);
     }
 
     /** Safety check for running commands */
@@ -233,9 +234,20 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
         }).withName("Arm.resetPositionCommand");
     }
 
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd(() -> {
+            leftMotor.setVoltage(voltageSupplier.get().in(Volts));
+                        rightMotor.setVoltage(voltageSupplier.get().in(Volts));
+
+        }, () -> {
+            leftMotor.stopMotor();
+            rightMotor.stopMotor();
+        }).withName("Intake.setVoltageCommand");
+    }
+
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(speed.get())), () -> setVoltage(Units.Volts.of(0.0)))
+        return runEnd(() -> setVoltage(Units.Volts.of(speed.get() * 12)), () -> setVoltage(Units.Volts.of(0.0)))
                 .withName("Arm.setOverriddenSpeedCommand");
     }
 
