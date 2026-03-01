@@ -51,10 +51,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final double JERK = 0.1;
 
         public static final double CURRENT_LIMIT = 40.0;
+        //All gains are currently from re calc
         public static final double kS = 0.0;
-        public static final double kG = 0.0;
-        public static final double kV = 0.0;
-        public static final double kA = 0.0;
+        public static final double kG = 0.33;
+        public static final double kV = 17.71;
+        public static final double kA = 0.05;
         public static final double kP = 0.0;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
@@ -69,6 +70,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
         public static final Distance SPROCKET_DIAMETER = Units.Inches.of(1.804);
         public static final Distance SPROCKET_CIRCUMFERENCE = Units.Inches.of(SPROCKET_DIAMETER.in(Units.Inches) * Math.PI);
+        
+        public static final Distance GOAL_RANGE = Units.Inches.of(0);
 
         /**
          * the distance between the intersections of the chain and the wheels as shown
