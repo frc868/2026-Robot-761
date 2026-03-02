@@ -44,9 +44,8 @@ public class RobotContainer {
   LEDs leds = new LEDs(drivetrain);
   @Log(groups = "subsystems")
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
-
-  @Log
-  ShotCalculator shotCalculator = new ShotCalculator(drivetrain);
+  @Log(groups = "subsystems")
+  ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
 
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();

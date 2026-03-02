@@ -27,7 +27,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.wpilibj2.command.Commands;
-
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 
 import static frc.robot.subsystems.Climber.Constants.*;
@@ -51,7 +51,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final double JERK = 0.1;
 
         public static final double CURRENT_LIMIT = 40.0;
-        //All gains are currently from re calc
+        // All gains are currently from re calc
         public static final double kS = 0.0;
         public static final double kG = 0.33;
         public static final double kV = 17.71;
@@ -59,8 +59,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final double kP = 0.0;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
-        public static final double MAX_VELOCITY = 0.0;
-        public static final double MAX_ACCELERATION = 0.0;
+        public static final double MAX_VELOCITY = 0.2;
+        public static final double MAX_ACCELERATION = 0.1;
 
         /**
          * higher gear ratio means the motors are relatively faster (so the mechanism is
@@ -69,9 +69,10 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final double GEAR_RATIO = 20.6470588235;
 
         public static final Distance SPROCKET_DIAMETER = Units.Inches.of(1.804);
-        public static final Distance SPROCKET_CIRCUMFERENCE = Units.Inches.of(SPROCKET_DIAMETER.in(Units.Inches) * Math.PI);
-        
-        public static final Distance GOAL_RANGE = Units.Inches.of(0);
+        public static final Distance SPROCKET_CIRCUMFERENCE = Units.Inches
+                .of(SPROCKET_DIAMETER.in(Units.Inches) * Math.PI);
+
+        public static final Distance GOAL_RANGE = Units.Meters.of(0.21);
 
         /**
          * the distance between the intersections of the chain and the wheels as shown
@@ -112,7 +113,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             RELEASE_INNER(Units.Meters.of(0.0)),
             TOP(Units.Meters.of(0.0));
 
-
             public final Distance meters;
 
             private CLIMBER_POSITION(Distance position) {
@@ -121,22 +121,15 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         }
 
         public static final class LEFT_MOTOR {
-
             public static final int CAN_ID = 18;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-            public static StatusSignal<Distance> positionSignal;
-
         }
 
         public static final class RIGHT_MOTOR {
-
             public static final int CAN_ID = 19;
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-            public static StatusSignal<Distance> positionSignal;
-
         }
     }
-
 
     @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
@@ -146,9 +139,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     private final TalonFXConfiguration rightConfig = new TalonFXConfiguration();
 
-
-    
     public Climber() {
+
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
         leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
@@ -174,7 +166,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         leftConfig.Slot0.kD = kD;
         leftConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         leftConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        leftConfig.Feedback.SensorToMechanismRatio = SPROCKET_CIRCUMFERENCE.in(Units.Inches) / GEAR_RATIO;
+        leftConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO / SPROCKET_CIRCUMFERENCE.in(Units.Meters);
 
         rightConfig.Slot0.kS = kS;
         rightConfig.Slot0.kG = kG;
@@ -185,7 +177,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         rightConfig.Slot0.kD = kD;
         rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        rightConfig.Feedback.SensorToMechanismRatio = SPROCKET_CIRCUMFERENCE.in(Units.Inches) / GEAR_RATIO;
+        rightConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO / SPROCKET_CIRCUMFERENCE.in(Units.Meters);
 
         leftConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         leftConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
@@ -198,12 +190,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     }
 
-
-
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
-        return Units.Meters.of((leftMotor.getPosition().getValueAsDouble() + (rightMotor.getPosition().getValueAsDouble())) / 2);
+        return Units.Meters
+                .of((leftMotor.getPosition().getValueAsDouble() + (rightMotor.getPosition().getValueAsDouble())) / 2);
     }
 
     @Override
@@ -250,10 +241,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> goalPosition = Units.Meters.of(
-                Constants.LEFT_MOTOR.positionSignal.getValueAsDouble() / 2 +
-                        0.5 * Constants.RIGHT_MOTOR.positionSignal.getValueAsDouble()))
-                .andThen(moveToCurrentGoalCommand()).withName("elevator.holdCurrentPositon");
+        return runOnce(() -> {
+            goalPosition = getPosition();
+        }).andThen(moveToCurrentGoalCommand()).withName("climber.holdCurrentPosition");
     }
 
     @Override
@@ -295,6 +285,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      * Command that moves the climber up to the level height and back to middle
      * position.
      * Repeats the specified number of times.
+     * 
      * @return the command
      */
     public Command repeattoMaxAndBackCommand(int times) { // Repeats toMaxAndBack the specified number of climb levels
@@ -305,8 +296,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                 .repeatedly().until(() -> counter[0]++ == times)
                 .withName("elevator.toMaxAndBack");
     }
+
     /**
-     * Commands sequqence to change depoly the hooks before climb after intake is retracted
+     * Commands sequqence to change depoly the hooks before climb after intake is
+     * retracted
+     * 
      * @return the command
      */
     public Command deployHooksCommand() {

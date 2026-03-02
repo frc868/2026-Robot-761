@@ -182,7 +182,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return runEnd(() -> {
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
             rightMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
-                      },
+        },
                 () -> stop())
                 .withName("Shooter.spinAtVelocityCommand");
     }
@@ -213,43 +213,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                     // it to
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
                 .withName("elevator.coastMotors");
-    }
-
-    // ADDED JONNY SYSID FOR SHOOTER
-
-    /**
-     * This is the SysID routine for the intake
-     * It uses the SysIdRoutine class from WPILib to run the SysID routines
-     **/
-    private SysIdRoutine sysIdRoutine = new SysIdRoutine(
-            new SysIdRoutine.Config(
-                    null,
-                    Volts.of(4),
-                    Second.of(5),
-                    (state) -> SignalLogger.writeString("state", state.toString())),
-            new SysIdRoutine.Mechanism(
-                    voltage -> setVoltage(voltage),
-                    null,
-                    this));
-
-    /**
-     * This Command runs the quasistatic SysID routine
-     * 
-     * @param direction: The direction to run the routine in (forward or reverse)
-     * @return Command to run the quasistatic SysID routine
-     **/
-    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.quasistatic(direction);
-    }
-
-    /**
-     * This Command runs the dynamic SysID routine
-     * 
-     * @param direction: The direction to run the routine in (forward or reverse)
-     * @return Command to run the dynamic SysID routine
-     */
-    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.dynamic(direction);
     }
 
     public Command setVoltageCommand(Voltage voltage) {

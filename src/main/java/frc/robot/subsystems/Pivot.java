@@ -212,7 +212,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return Commands.sequence(
                 runOnce(() -> motor.setControl(
                         outputRequestWithSafeties(motionMagicVoltageRequest.withPosition(
-                                adjustedGoalPositionSupplier.get().in(Units.Rotations))
+                                adjustedGoalPositionSupplier.get().in(Units.Degrees))
                                 .withEnableFOC(true)))),
                 moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
     }
@@ -222,14 +222,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
     }
 
-    // public Angle adjustPosition(Angle angle) {
-    // double a = angle.in(Units.Degrees);
-    // a = a * 2.5;
 
-    // double adjustedAngle = a.in(Units.Degrees);
-
-    // return adjustedAngle;
-    // }
 
     // Functions to convert between the angle of tha launcher and
     // the angle of its motor based on the linkage (and vise-versa)

@@ -42,9 +42,10 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     private final Drivetrain drivetrain;
-
-    public ShotCalculator(Drivetrain drivetrain) {
+    private final Pivot pivot;
+    public ShotCalculator(Drivetrain drivetrain, Pivot pivot) {
         this.drivetrain = drivetrain;
+        this.pivot = pivot;
     }
 
     @Log
@@ -67,6 +68,7 @@ public class ShotCalculator extends SubsystemBase {
     AngularVelocity velocity = Units.RotationsPerSecond.of(20);
     ShotData placeHolder = new ShotData(angle, velocity, theta);
 
+    @Log
     public ShotData getLatestShotData() {
         //return latestShotData;
         
@@ -170,10 +172,13 @@ public class ShotCalculator extends SubsystemBase {
         Time time = computeTime(targetDistance, goalHeight, newAngle);
 
         AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle, time);
+        
+        //convert actual shoot angle to motor angle to account for linkage
+        newAngle = pivot.convertLaunchToMotor(newAngle);
 
         return new ShotData(newAngle, newVelocity, theta);
     }
-
+ 
     /**
      * Finds targetPosition if sotm is enabled
      * 
@@ -336,4 +341,5 @@ public class ShotCalculator extends SubsystemBase {
         return Units.Meters.of(distanceTargetPosition);
     }
 
+    
 }

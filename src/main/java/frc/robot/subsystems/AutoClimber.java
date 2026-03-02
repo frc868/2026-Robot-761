@@ -2,8 +2,6 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.AutoClimber.Constants.CLIMBER_POSITION;
-import frc.robot.subsystems.AutoClimber.Constants.MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Voltage;
@@ -44,15 +42,13 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
 
     public static final class Constants {
 
+            public static final int CAN_ID = 17;
+            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+        
         public static final double TOLERANCE = 0.01;
-
-        public static final double ACCELERATION = 0.2;
-        public static final double VELOCITY = 0.5;
-        public static final double JERK = 0.2;
 
         public static final double CURRENT_LIMIT = 40.0;
 
-        //https://www.reca.lc/linear?angle=%7B%22s%22%3A90%2C%22u%22%3A%22deg%22%7D&currentLimit=%7B%22s%22%3A40%2C%22u%22%3A%22A%22%7D&efficiency=80&limitAcceleration=0&limitDeceleration=0&limitVelocity=0&limitedAcceleration=%7B%22s%22%3A400%2C%22u%22%3A%22in%2Fs2%22%7D&limitedDeceleration=%7B%22s%22%3A50%2C%22u%22%3A%22in%2Fs2%22%7D&limitedVelocity=%7B%22s%22%3A10%2C%22u%22%3A%22in%2Fs%22%7D&load=%7B%22s%22%3A130%2C%22u%22%3A%22lbs%22%7D&motor=%7B%22quantity%22%3A1%2C%22name%22%3A%22Kraken%20X60%20%28FOC%29%22%7D&ratio=%7B%22magnitude%22%3A60%2C%22ratioType%22%3A%22Reduction%22%7D&spoolDiameter=%7B%22s%22%3A1.25%2C%22u%22%3A%22in%22%7D&travelDistance=%7B%22s%22%3A48%2C%22u%22%3A%22in%22%7D
         public static final double kS = 0.0;
         public static final double kG = 74.88;
         public static final double kV = 0.0;
@@ -63,6 +59,10 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static final double MAX_VELOCITY = 1.0;
         public static final double MAX_ACCELERATION = 1.0;
 
+        public static final double ACCELERATION = 0.2;
+        public static final double VELOCITY = 0.5;
+        public static final double JERK = 0.2;
+
         /**
          * a higher number means it goes up farther for less spin
          */
@@ -71,16 +71,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static final Distance SPOOL_DIAMETER = Units.Inches.of(1.25);
         public static final Distance SPOOL_CIRCUMFERENCE = Units.Inches.of(SPOOL_DIAMETER.in(Units.Inches) * Math.PI);
 
-        public static final class MOTOR {
-            public static final int CAN_ID = 17;
-            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        }
 
-        /**
-         * climber position in rotations
-         */
+
         public static enum CLIMBER_POSITION { // TODO
-            // in meters
             BOTTOM(Units.Meters.of(0.0)),
             UNDERBAR(Units.Meters.of(0.0)),
             HOLDCLIMB(Units.Meters.of(0.15)),
@@ -93,10 +86,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
             }
         }
     }
-
     private final StatusSignal<Angle> positionSignal;
     @Log
-    private final TalonFX motor = new TalonFX(Constants.MOTOR.CAN_ID, "canivore");
+    private final TalonFX motor = new TalonFX(CAN_ID, "canivore");
 
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
@@ -107,7 +99,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
 
-        motorConfig.MotorOutput.withInverted(MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
+        motorConfig.MotorOutput.withInverted(INVERTED).withNeutralMode(NeutralModeValue.Brake);
         motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT)
                 .withStatorCurrentLimitEnable(true);
 
