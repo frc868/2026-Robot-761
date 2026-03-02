@@ -41,11 +41,17 @@ public class Controls {
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder) {
+                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, Music music) {
                 CommandXboxController controller = new CommandXboxController(port);
 
                 controller.a().whileTrue(climber.setOverridenSpeedCommand(() -> -0.7));
                 controller.b().whileTrue(climber.setOverridenSpeedCommand(() -> 0.7));
+
+                controller.leftBumper().onTrue(music.incrementSongCommand(-1));
+                controller.rightBumper().onTrue(music.incrementSongCommand(1));
+                
+                controller.x().onTrue(music.playCommand());
+
 
         }
 

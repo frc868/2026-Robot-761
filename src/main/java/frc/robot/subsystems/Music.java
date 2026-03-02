@@ -25,9 +25,6 @@ public class Music extends SubsystemBase {
         songList.add("music/star_wars_2.chrp");
         songList.add("music/star_wars_1.chrp");
         songList.add("music/rickroll.chrp");
-        songList.add("music/rickroll2.chrp");
-        songList.add("music/rickroll3.chrp");
-        songList.add("music/rickroll4.chrp");
 
     }
 
