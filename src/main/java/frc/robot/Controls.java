@@ -8,6 +8,7 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.ShotCalculator.ShotData;
 import frc.robot.subsystems.*;
 
@@ -36,12 +37,17 @@ public class Controls {
                                 .whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(15)));
 
                 // Top
-                joystick.bottomHatUp().whileTrue(feeder.setVoltageCommand(() -> Units.Volts.of(12)));
+                joystick.bottomHatUp().whileTrue(feeder.setOverridenSpeedCommand(() -> 1.0));
+
+                joystick.bottomHatLeft().whileTrue(autoClimber.setOverridenSpeedCommand(() -> 1.0));
+
+                joystick.bottomHatRight().whileTrue(autoClimber.setOverridenSpeedCommand(() -> -1.0));
 
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder, Music music) {
+                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        Music music) {
                 CommandXboxController controller = new CommandXboxController(port);
 
                 controller.a().whileTrue(climber.setOverridenSpeedCommand(() -> -0.7));
@@ -49,9 +55,13 @@ public class Controls {
 
                 controller.leftBumper().onTrue(music.incrementSongCommand(-1));
                 controller.rightBumper().onTrue(music.incrementSongCommand(1));
-                
+
                 controller.x().onTrue(music.playCommand());
 
+                
+                //Add both forward and reverse for directions when actually testing
+                //controller.povLeft().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
+                //controller.povRight().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
 
         }
 

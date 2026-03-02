@@ -188,6 +188,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
 
+        
+
     }
 
     @Override

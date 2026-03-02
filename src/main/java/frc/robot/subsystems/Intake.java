@@ -4,9 +4,11 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Volts;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Voltage;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -44,6 +46,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+
     public Intake() {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
@@ -52,7 +56,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
         SignalManager.register("rio", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
-                
+
         motor.setNeutralMode(NeutralModeValue.Coast);
 
         motorConfig.MotorOutput.Inverted = INTAKE_MOTOR.INVERTED;
@@ -109,5 +113,20 @@ public class Intake extends SubsystemBase implements BaseIntake {
         return run(() -> {
             stop();
         }).withName("Intake.stopRollersCommand");
+    }
+
+    /**
+     * 
+     * @param speed [-1,1] input as speed
+     * @return
+     */
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+                () -> {
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05) * 12;
+                    motor.setControl(voltageRequest.withOutput(value));
+                },
+                () -> stop())
+                .withName("Feeder.setOverridenSpeedCommand");
     }
 }

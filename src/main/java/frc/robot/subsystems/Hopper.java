@@ -4,10 +4,12 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Volts;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -40,6 +42,8 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         }
     }
 
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+
     @Log
     private TalonFX motor = new TalonFX(MOTOR.CAN_ID, "canivore");
 
@@ -51,7 +55,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
 
         SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
                 motor.getAcceleration(), motor.getMotorVoltage());
-                
+
         motor.setNeutralMode(NeutralModeValue.Coast);
 
         motorConfig.MotorOutput.Inverted = MOTOR.INVERTED;
@@ -78,7 +82,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(6);
+                    motor.setControl(voltageRequest.withOutput(6));
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
@@ -88,7 +92,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setVoltage(-5);
+                    motor.setControl(voltageRequest.withOutput(-5));
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");
@@ -120,6 +124,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         return startEnd(() -> {
             double time = Timer.getFPGATimestamp();
             time = Math.round(time);
+            System.out.println(time);
             if (time % 2 == 1) {
                 motor.setVoltage(6);
             } else {
@@ -128,5 +133,20 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         }, () -> {
             motor.stopMotor();
         }).withName("Hopper.setVoltageCommand");
+    }
+
+    /**
+     * 
+     * @param speed [-1,1] input as speed
+     * @return
+     */
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+                () -> {
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05) * 12;
+                    motor.setControl(voltageRequest.withOutput(value));
+                },
+                () -> stop())
+                .withName("Feeder.setOverridenSpeedCommand");
     }
 }

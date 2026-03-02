@@ -104,7 +104,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
                 () -> {
-                    double value = MathUtil.applyDeadband(speed.get(), 0.05);
+                    double value = MathUtil.applyDeadband(speed.get(), 0.05) * 12;
                     motor.setControl(voltageRequest.withOutput(value));
                 },
                 () -> stop())
