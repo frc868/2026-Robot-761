@@ -4,7 +4,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -15,10 +18,13 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -27,25 +33,21 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
 
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.AutoClimber.Constants.*;
 
 @LoggedObject
-public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION> {
-
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
-    /**
-     * the goal position in Meters (as a double)
-     */
-    private Distance goalPosition = Units.Meters.of(0.0);
+public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Position> {
 
     public static final class Constants {
 
-            public static final int CAN_ID = 17;
-            public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        
-        public static final double TOLERANCE = 0.01;
+        public static final int CAN_ID = 17;
+        public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+
+        public static final Distance TOLERANCE = Units.Meters.of(0.01);
 
         public static final double CURRENT_LIMIT = 40.0;
 
@@ -71,26 +73,40 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         public static final Distance SPOOL_DIAMETER = Units.Inches.of(1.25);
         public static final Distance SPOOL_CIRCUMFERENCE = Units.Inches.of(SPOOL_DIAMETER.in(Units.Inches) * Math.PI);
 
-
-
-        public static enum CLIMBER_POSITION { // TODO
+        public static enum Position { // TODO
+            STOW(Units.Meters.of(0.0)),
             BOTTOM(Units.Meters.of(0.0)),
             UNDERBAR(Units.Meters.of(0.0)),
             HOLDCLIMB(Units.Meters.of(0.15)),
-            TOP(Units.Meters.of(0.22225));
+            MIN(Units.Meters.of(0.0)),
+            MAX(Units.Meters.of(0.22225));
+
 
             public final Distance meters;
 
-            private CLIMBER_POSITION(Distance position) {
+            private Position(Distance position) {
                 this.meters = position;
             }
         }
     }
+
     private final StatusSignal<Angle> positionSignal;
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    private final StatusSignal<Voltage> voltageSignal;
+
     @Log
     private final TalonFX motor = new TalonFX(CAN_ID, "canivore");
 
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
+    private final NeutralOut stopRequest = new NeutralOut();
+
+    private boolean initialized = false;
+    @Log
+    private Distance goalPosition = Position.STOW.meters;
 
     public AutoClimber() {
         motor.getClosedLoopReference().setUpdateFrequency(50);
@@ -121,103 +137,104 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
         motor.getConfigurator().apply(motorConfig);
 
         positionSignal = motor.getPosition();
+        velocitySignal = motor.getVelocity();
+        accelerationSignal = motor.getAcceleration();
+        voltageSignal = motor.getMotorVoltage();
+
     }
 
-    @Override
+    /** Safety check for running commands */
+    public ControlRequest outputRequestWithSafeties(ControlRequest controlRequest) {
+        if (!initialized) {
+            return stopRequest;
+        }
+        return controlRequest;
+    }
+
+    @Override // TODO FIX
     public Distance getPosition() {
-        // turns average angle of motors into distance from center of mechanism
-        return Units.Meters.of((motor.getPosition().getValueAsDouble()));
+        return Meters.of(positionSignal.getValue().in(Rotations) * SPOOL_CIRCUMFERENCE.in(Meters));
     }
 
     @Override
     public void resetPosition() {
-        motor.setPosition(0);
+        motor.setPosition((0));
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
-        motor.setControl(voltageRequest.withOutput(voltage));
+        motor.setControl(
+                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
+                        getPosition(), Position.STOW.meters, Position.MAX.meters)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
-        }).withName("elevator.moveToCurrentGoal");
-
+            motor.setControl(positionRequest
+                    .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.meters, Position.MAX.meters)));
+        }).withName("shooterHood.moveToCurrentGoal");
     }
 
     @Override
-    public Command moveToPositionCommand(
-            Supplier<CLIMBER_POSITION> goalPositionSupplier) {
-        return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().meters));
+    public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get().meters;
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
-        return Commands.sequence(
-                runOnce(
-                        () -> goalPosition = goalPositionSupplier.get()),
-                moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get();
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
-        return moveToArbitraryPositionCommand(
-                () -> goalPosition = Units.Meters.of(goalPosition.magnitude() + delta.get().magnitude()))
-                .withName("elevator.movePositionDelta");
+        return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
+                .withName("shooterHood.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> goalPosition = Units.Meters.of(
-                positionSignal.getValueAsDouble())).andThen(moveToCurrentGoalCommand())
-                .withName("elevator.holdCurrentPositon");
+        return runOnce(() -> {
+            goalPosition = getPosition();
+        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
     }
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(this::resetPosition).withName("elevator.resetPosition");
+        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(12.0 * speed.get())),
-                () -> setVoltage(Units.Volts.of(0)))
-                .withName("elevator.setOverriddenSpeed");
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
+    }
+
+    /**
+     * A method to return whether the hood is at its target position
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
     }
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(() -> setVoltage(Units.Volts.of(0)))
-                .andThen(() -> {
-                    motor.setNeutralMode(NeutralModeValue.Coast);
-                })
-                .finallyDo((d) -> {
-                    motor.setNeutralMode(NeutralModeValue.Brake);
-
-                    goalPosition = getPosition();
-                }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-                .withName("elevator.coastMotorsCommand");
-    }
-
-    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
-        return startEnd(() -> {
-            motor.setVoltage(voltageSupplier.get().in(Volts));
-        }, () -> {
+        return runEnd(() -> {
             motor.stopMotor();
-        }).withName("Intake.setVoltageCommand");
-    }
+            motor.setNeutralMode(NeutralModeValue.Coast);
+        }, () -> {
+            motor.setNeutralMode(NeutralModeValue.Brake);
 
-    /**
-     * checks if it is at goal, with tolerance of TOLERANCE (error margin cuz its
-     * not perfect). Goal and current pos are both angles as mechanism rotations
-     * 
-     * @return the command
-     */
-    public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(),
-                TOLERANCE);
+            goalPosition = getPosition();
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
     }
 
     /**
@@ -230,9 +247,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
     public Command repeattoMaxAndBackCommand(int times) { // Repeats toMaxAndBack the specified number of climb levels
         final int[] counter = { 0 };
         return Commands.sequence(
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Moving to top
+                moveToPositionCommand(() -> Position.MAX), // Moving to top
                                                                    // position
-                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM) // return to bottom
+                moveToPositionCommand(() -> Position.MIN) // return to bottom
                                                                      // (starting)
                                                                      // position
         ).repeatedly().until(() -> counter[0]++ == times)
@@ -241,8 +258,8 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<CL
 
     public Command declimbCommad() {
         return Commands.sequence(
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP),
-                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM))
+                moveToPositionCommand(() -> Position.MAX),
+                moveToPositionCommand(() -> Position.MIN))
                 .withName("AutoClimber.declimbCommand");
     }
 }

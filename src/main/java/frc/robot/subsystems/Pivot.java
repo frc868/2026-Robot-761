@@ -51,7 +51,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         public static final Angle TOLERANCE = Units.Degrees.of(0.1);
 
-
         /** Enum for pivot positions */
         public static enum Position {
             STOW(0.0),
@@ -85,9 +84,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Log
-    private Angle goalPosition = Position.STOW.value;
-
-    @Log
     private final TalonFX motor = new TalonFX(CAN_ID, "canivore");
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 
@@ -104,7 +100,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
      * Tracks whether the pivot has been initialized (for example, if position has
      * been reset).
      */
+
     private boolean initialized = false;
+    @Log
+    private Angle goalPosition = Position.STOW.value;
 
     private final StatusSignal<Angle> positionSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;

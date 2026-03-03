@@ -35,16 +35,10 @@ import static frc.robot.subsystems.Climber.Constants.*;
 @LoggedObject
 public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION> {
 
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
-    /**
-     * the goal position in Meters (as a double)
-     */
-    private Distance goalPosition = Units.Meters.of(0.0);
 
     public static final class Constants {
 
-        public static final double TOLERANCE = 0.05;
+        public static final Distance TOLERANCE = Units.Meters.of(0.001);
 
         public static final double ACCELERATION = 0.2;
         public static final double VELOCITY = 0.3;
@@ -130,6 +124,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
             public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         }
     }
+
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
+    /**
+     * the goal position in Meters (as a double)
+     */
+    private Distance goalPosition = Units.Meters.of(0.0);
 
     @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
@@ -280,7 +281,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      * 
      */
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(), TOLERANCE);
+        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(), TOLERANCE.in(Units.Meters));
     }
 
     /**

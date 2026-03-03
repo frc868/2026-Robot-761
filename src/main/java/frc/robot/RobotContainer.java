@@ -70,19 +70,19 @@ public class RobotContainer {
 
   }
 
-  public void configureAuto() {
-    try {
-      AutoManager.getInstance().addRoutine(
-          Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-      AutoManager.getInstance().addRoutine(
-          Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-      AutoManager.getInstance().addRoutine(
-          Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-      AutoManager.getInstance().addRoutine(
-          Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+  // public void configureAuto() {
+  //   try {
+  //     // AutoManager.getInstance().addRoutine(
+  //     //     Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+  //     // AutoManager.getInstance().addRoutine(
+  //     //     Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+  //     // AutoManager.getInstance().addRoutine(
+  //     //     Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+  //     // AutoManager.getInstance().addRoutine(
+  //     //     Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
-    } catch (IOException | ParseException e) {
-      throw new RuntimeException("Could not create trajectories.");
-    }
-  }
+  //   } catch (IOException | ParseException e) {
+  //     throw new RuntimeException("Could not create trajectories.");
+  //   }
+  // }
 }

@@ -44,7 +44,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
 
-        public static final double GOAL_POSITION_RANGE = 0.0; // TODO
         public static final double LINKAGE_RATIO = 0.0; // TODO
         public static final double GEAR_RATIO = 23.0;
         public static final Angle TOLERANCE = Degrees.of(3);
