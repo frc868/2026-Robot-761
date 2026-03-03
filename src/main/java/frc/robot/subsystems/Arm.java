@@ -54,7 +54,7 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         public static final class RIGHT_MOTOR {
-            public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+            public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
             public static final int CAN_ID = 11;
             public static final double CURRENT_LIMIT = 40;
         }
@@ -237,7 +237,7 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
         return startEnd(() -> {
             leftMotor.setVoltage(voltageSupplier.get().in(Volts));
-                        rightMotor.setVoltage(voltageSupplier.get().in(Volts));
+            rightMotor.setVoltage(voltageSupplier.get().in(Volts));
 
         }, () -> {
             leftMotor.stopMotor();
@@ -247,7 +247,8 @@ public class Arm extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Units.Volts.of(speed.get() * 12)), () -> setVoltage(Units.Volts.of(0.0)))
+        return runEnd(() -> setVoltage(Units.Volts.of(speed.get() * 12)),
+                () -> setVoltage(Units.Volts.of(0.0)))
                 .withName("Arm.setOverriddenSpeedCommand");
     }
 

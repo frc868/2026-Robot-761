@@ -1,5 +1,7 @@
 package frc.robot;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+
 import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
@@ -27,7 +29,11 @@ public class Controls {
                                                 () -> -joystick.getTwist()));
 
                 // Bottom thingy
-                joystick.centerTopHatUp().toggleOnTrue(hopper.setVoltageCommand(() -> Units.Volts.of(3)));
+                joystick.centerTopHatUp().toggleOnTrue(
+                                Commands.sequence(
+                                                hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(0.5),
+                                                hopper.setOverridenSpeedCommand(() -> 0.3).withTimeout(0.125))
+                                                .repeatedly());
 
                 joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(6)));
 
@@ -50,18 +56,36 @@ public class Controls {
                         Music music) {
                 CommandXboxController controller = new CommandXboxController(port);
 
-                controller.a().whileTrue(climber.setOverridenSpeedCommand(() -> -0.7));
-                controller.b().whileTrue(climber.setOverridenSpeedCommand(() -> 0.7));
+                // controller.a().whileTrue(climber.setOverridenSpeedCommand(() -> -0.7));
+                // controller.b().whileTrue(climber.setOverridenSpeedCommand(() -> 0.7));
 
-                controller.leftBumper().onTrue(music.incrementSongCommand(-1));
-                controller.rightBumper().onTrue(music.incrementSongCommand(1));
+                controller.leftBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.2)));
+                controller.rightBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.2)));
 
-                controller.x().onTrue(music.playCommand());
+                shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
 
-                
-                //Add both forward and reverse for directions when actually testing
-                //controller.povLeft().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
-                //controller.povRight().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
+                controller.a().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)));
+
+                controller.b().whileTrue(feeder.setOverridenSpeedCommand(() -> 1.0));
+                controller.x().whileTrue(feeder.setOverridenSpeedCommand(() -> -0.8));
+
+                controller.y().toggleOnTrue(
+                                Commands.sequence(
+                                                hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(0.5),
+                                                hopper.setOverridenSpeedCommand(() -> 0.3).withTimeout(0.125))
+                                                .repeatedly());
+
+                // controller.povLeft().whileTrue(autoClimber.setOverridenSpeedCommand(() ->
+                // 1.0));
+                // controller.povRight().whileTrue(autoClimber.setOverridenSpeedCommand(() ->
+                // -1.0));
+
+                // controller.y().whileTrue(autoClimber.setVoltageCommand(()->Units.Volts.of(2)));
+                // If this works that would be nice
+
+                // Add both forward and reverse for directions when actually testing
+                // controller.povLeft().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
+                // controller.povRight().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
 
         }
 

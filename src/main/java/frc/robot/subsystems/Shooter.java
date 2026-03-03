@@ -22,7 +22,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
-
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -85,28 +85,28 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
     }
 
-    private final StatusSignal<AngularVelocity> leftVelocitySignal;
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
+
     @Log
     private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
+
     @Log
     private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
     private TalonFXConfiguration leftConfig = new TalonFXConfiguration();
     private TalonFXConfiguration rightConfig = new TalonFXConfiguration();
 
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    private final StatusSignal<Voltage> voltageSignal;
+
     public Shooter(Music music) {
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
         leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
         rightMotor.getClosedLoopReference().setUpdateFrequency(50);
         rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
-
-        SignalManager.register("canivore", leftMotor.getPosition(), leftMotor.getVelocity(),
-                leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
-        SignalManager.register("canivore", rightMotor.getPosition(), rightMotor.getVelocity(),
-                rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
         leftConfig.MotorOutput
                 .withInverted(LEFT_MOTOR.INVERTED)
@@ -153,10 +153,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
 
-        leftVelocitySignal = leftMotor.getVelocity();
+        velocitySignal = leftMotor.getVelocity();
+        accelerationSignal = leftMotor.getAcceleration();
+        voltageSignal = leftMotor.getMotorVoltage();
+
+        SignalManager.register("canivore", voltageSignal, accelerationSignal,
+                velocitySignal);
 
         music.addInstrument(leftMotor);
         music.addInstrument(rightMotor);
+
     }
 
     public void stop() {
@@ -174,7 +180,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public AngularVelocity getVelocity() {
-        return RadiansPerSecond.of(leftVelocitySignal.getValue().in(RadiansPerSecond));
+        return RadiansPerSecond.of(velocitySignal.getValue().in(RadiansPerSecond));
     }
 
     @Override
@@ -194,7 +200,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
                     leftMotor.setControl(voltageRequest.withOutput(value));
                     rightMotor.setControl(voltageRequest.withOutput(value));
-
                 },
                 () -> stop())
                 .withName("Shooter.setOverridenSpeedCommand");

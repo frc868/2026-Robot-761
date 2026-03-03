@@ -217,7 +217,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         return run(() -> {
             leftMotor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
             rightMotor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
-        }).withName("elevator.moveToCurrentGoal");
+        }).withName("climber.moveToCurrentGoal");
 
     }
 
@@ -231,14 +231,14 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         return Commands.sequence(
                 runOnce(
                         () -> goalPosition = goalPositionSupplier.get()),
-                moveToCurrentGoalCommand().until(this::atGoal)).withName("elevator.moveToArbitraryPosition");
+                moveToCurrentGoalCommand().until(this::atGoal)).withName("climber.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
         return moveToArbitraryPositionCommand(
                 () -> goalPosition = Units.Meters.of(goalPosition.magnitude() + delta.get().magnitude()))
-                .withName("elevator.movePositionDelta");
+                .withName("climber.movePositionDelta");
     }
 
     @Override
@@ -250,13 +250,13 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(this::resetPosition).withName("elevator.resetPosition");
+        return runOnce(this::resetPosition).withName("climber.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Units.Volt.of(12.0 * speed.get())), () -> setVoltage(Units.Volt.of(0)))
-                .withName("elevator.setOverriddenSpeed");
+                .withName("climber.setOverriddenSpeed");
     }
 
     @Override
@@ -271,7 +271,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                     rightMotor.setNeutralMode(NeutralModeValue.Brake);
                     goalPosition = getPosition();
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-                .withName("elevator.coastMotorsCommand");
+                .withName("climber.coastMotorsCommand");
     }
 
     /**
@@ -296,7 +296,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
                 moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Moving to level position
                 moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM)) // return to middle (starting) position
                 .repeatedly().until(() -> counter[0]++ == times)
-                .withName("elevator.toMaxAndBack");
+                .withName("climber.toMaxAndBack");
     }
 
     /**

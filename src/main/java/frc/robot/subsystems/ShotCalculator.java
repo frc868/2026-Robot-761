@@ -43,6 +43,7 @@ public class ShotCalculator extends SubsystemBase {
 
     private final Drivetrain drivetrain;
     private final Pivot pivot;
+
     public ShotCalculator(Drivetrain drivetrain, Pivot pivot) {
         this.drivetrain = drivetrain;
         this.pivot = pivot;
@@ -70,11 +71,11 @@ public class ShotCalculator extends SubsystemBase {
 
     @Log
     public ShotData getLatestShotData() {
-        //return latestShotData;
-        
-        //Placeholder so the robot doesnt crash when we run stuff.
+        // return latestShotData;
+
+        // Placeholder so the robot doesnt crash when we run stuff.
         return placeHolder;
-        
+
     }
 
     /**
@@ -157,7 +158,8 @@ public class ShotCalculator extends SubsystemBase {
         // Ground angle to the target
         Angle theta = computeTheta(targetPosition, robotPosition);
 
-        // Adjust the target by the shooter position, assuming the robot is already aimed at it
+        // Adjust the target by the shooter position, assuming the robot is already
+        // aimed at it
         Translation2d rotatedOffset = shooterOffset.rotateBy(Rotation2d.fromRadians(theta.in(Units.Radians)));
         Translation2d shooterPosition = robotPosition.getTranslation().plus(rotatedOffset);
 
@@ -172,13 +174,13 @@ public class ShotCalculator extends SubsystemBase {
         Time time = computeTime(targetDistance, goalHeight, newAngle);
 
         AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle, time);
-        
-        //convert actual shoot angle to motor angle to account for linkage
+
+        // convert actual shoot angle to motor angle to account for linkage
         newAngle = pivot.convertLaunchToMotor(newAngle);
 
         return new ShotData(newAngle, newVelocity, theta);
     }
- 
+
     /**
      * Finds targetPosition if sotm is enabled
      * 
@@ -341,5 +343,4 @@ public class ShotCalculator extends SubsystemBase {
         return Units.Meters.of(distanceTargetPosition);
     }
 
-    
 }

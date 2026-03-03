@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
@@ -10,12 +11,16 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -26,6 +31,7 @@ import frc.robot.subsystems.Pivot.Constants.MM;
 import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
 import frc.robot.subsystems.Pivot.Constants.Position;
 
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Pivot.Constants.*;
 
 import edu.wpi.first.math.MathUtil;
@@ -43,9 +49,12 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double GEAR_RATIO = 20.0;
         public static final double LINKAGE_OFFSET = 0; // TODO
 
+        public static final Angle TOLERANCE = Units.Degrees.of(0.1);
+
+
         /** Enum for pivot positions */
         public static enum Position {
-            HARD_STOP(0.0),
+            STOW(0.0),
             MAX(15);
 
             public final Angle value;
@@ -76,13 +85,16 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Log
+    private Angle goalPosition = Position.STOW.value;
+
+    @Log
     private final TalonFX motor = new TalonFX(CAN_ID, "canivore");
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 
     /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.HARD_STOP.value);
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.value);
     /** Request object for setting elevator motors' voltage directly. */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); // TODO find good value
     /** Request object for stopping the motor. */
@@ -93,6 +105,11 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
      * been reset).
      */
     private boolean initialized = false;
+
+    private final StatusSignal<Angle> positionSignal;
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    private final StatusSignal<Voltage> voltageSignal;
 
     /** Method for applying configs to pivot motor */
     public Pivot() {
@@ -121,6 +138,11 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motor.getConfigurator().apply(motorConfigs);
 
         motor.setNeutralMode(NeutralModeValue.Brake);
+
+        positionSignal = motor.getPosition();
+        velocitySignal = motor.getVelocity();
+        accelerationSignal = motor.getAcceleration();
+        voltageSignal = motor.getMotorVoltage();
     }
 
     /** Safety check for running commands */
@@ -131,98 +153,91 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return controlRequest;
     }
 
-    /** Calculates if the pivot is at its goal position. */
-    public boolean atGoal() {
-        return Math.abs(getPosition().in(Units.Degrees) - motionMagicVoltageRequest.Position) < GOAL_POSITION_RANGE;
-    }
-
     @Override
     public Angle getPosition() {
-        return Units.Degrees.of(motor.getPosition().getValueAsDouble());
+        return positionSignal.getValue();
     }
 
     @Override
     public void resetPosition() {
-        motor.setPosition(Position.HARD_STOP.value);
+        motor.setPosition((Position.STOW.value));
+    }
+
+    @Override
+    public void setVoltage(Voltage voltage) {
+        motor.setControl(
+                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
+                        getPosition(), Position.STOW.value, Position.MAX.value)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return run(() -> motor.setControl(outputRequestWithSafeties(
-                motionMagicVoltageRequest.withPosition(motionMagicVoltageRequest.Position).withEnableFOC(true))))
-                .until(this::atGoal).withName("Pivot.moveToCurrentGoalCommand");
+        return run(() -> {
+            motor.setControl(motionMagicVoltageRequest
+                    .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.value, Position.MAX.value)));
+        }).withName("shooterHood.moveToCurrentGoal");
+    }
+
+    @Override
+    public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get().value;
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToPosition");
+    }
+
+    @Override
+    public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get();
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return moveToArbitraryPositionCommand(
-                () -> Units.Degrees.of(getPosition().in(Units.Degrees) + delta.get().in(Units.Degrees)))
-                .withName("Pivot.movePositionDeltaCommand");
+        return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
+                .withName("shooterHood.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> {
-            Angle currentPosition = getPosition();
-
-            if (currentPosition.in(Units.Degrees) >= (Position.HARD_STOP.value).in(Units.Degrees)) {
-                motor.setControl(stopRequest);
-            } else {
-                motor.setControl(outputRequestWithSafeties(
-                        motionMagicVoltageRequest.withPosition(currentPosition).withEnableFOC(true)));
-            }
-        }).withName("pivot.holdCurrentPositionCommand");
+            goalPosition = getPosition();
+        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
     }
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(() -> {
-            resetPosition();
-            initialized = true;
-        }).withName("Pivot.resetPositionCommand");
+        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> motor.setVoltage(2.0 * speed.get()), () -> motor.setVoltage(0))
-                .withName("shooterHood.setOverriddenSpeed");
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
+    }
+
+    /**
+     * A method to return whether the hood is at its target position
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
     }
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(motor::stopMotor).andThen(() -> {
+        return runEnd(() -> {
+            motor.stopMotor();
             motor.setNeutralMode(NeutralModeValue.Coast);
-        }).finallyDo(() -> {
+        }, () -> {
             motor.setNeutralMode(NeutralModeValue.Brake);
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("Pivot.coastMotorsCommand");
+
+            goalPosition = getPosition();
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
     }
-
-    @Override
-    public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
-
-        return moveToArbitraryPositionCommand(() -> goalPositionSupplier.get().value)
-                .withName("Pivot.moveToPositionCommand");
-    }
-
-    @Override
-    public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-
-        Supplier<Angle> adjustedGoalPositionSupplier = () -> convertLaunchToMotor(goalPositionSupplier.get());
-
-        return Commands.sequence(
-                runOnce(() -> motor.setControl(
-                        outputRequestWithSafeties(motionMagicVoltageRequest.withPosition(
-                                adjustedGoalPositionSupplier.get().in(Units.Degrees))
-                                .withEnableFOC(true)))),
-                moveToCurrentGoalCommand()).withName("Pivot.moveToArbitraryPositionCommand");
-    }
-
-    @Override
-    public void setVoltage(Voltage voltage) {
-        motor.setControl(outputRequestWithSafeties(voltageRequest.withOutput(voltage.in(Units.Volts))));
-    }
-
-
 
     // Functions to convert between the angle of tha launcher and
     // the angle of its motor based on the linkage (and vise-versa)
