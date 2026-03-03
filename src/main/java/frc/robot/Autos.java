@@ -20,7 +20,7 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
-import frc.robot.subsystems.Arm.Constants.POSITION;
+import frc.robot.subsystems.Arm.Constants.Position;
 import frc.robot.subsystems.AutoClimber.Constants.CLIMBER_POSITION;
 
 import static frc.robot.subsystems.AutoClimber.Constants.*;
@@ -89,7 +89,7 @@ public class Autos {
                 // Start position to human player, deploy intake
                 Commands.parallel(
                         drivetrain.followPathCommand(pathStartToHuman),
-                        arm.moveToPositionCommand(() -> POSITION.DEPLOY)),
+                        arm.moveToPositionCommand(() -> Position.DEPLOY)),
                 // Let human player deloy balls
                 Commands.waitSeconds(1.5),
                 // drive to hub with preset 2d translation, shotcalculator for theta
@@ -134,7 +134,7 @@ public class Autos {
                 // Start position to human player, deploy intake
                 Commands.parallel(
                         drivetrain.followPathCommand(pathStartToDepot),
-                        arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY)),
+                        arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY)),
                 // Let human player deloy balls
                 Commands.waitSeconds(1.5),
 

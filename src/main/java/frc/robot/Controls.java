@@ -59,8 +59,8 @@ public class Controls {
                 // controller.a().whileTrue(climber.setOverridenSpeedCommand(() -> -0.7));
                 // controller.b().whileTrue(climber.setOverridenSpeedCommand(() -> 0.7));
 
-                controller.leftBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.2)));
-                controller.rightBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.2)));
+                controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -1.3/12.0));
+                controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -1.3/12.0));
 
                 shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(() -> controller.getLeftY()));
 
@@ -165,10 +165,10 @@ public class Controls {
                                 drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)));
 
                 joystick.centerTopHatUp().onTrue(
-                                arm.moveToPositionCommand(() -> Arm.Constants.POSITION.DEPLOY));
+                                arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
 
                 joystick.centerTopHatDown().onTrue(
-                                arm.moveToPositionCommand(() -> Arm.Constants.POSITION.STOW));
+                                arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
 
                 joystick.centerBottomHatUp().whileTrue(
                                 intake.runRollersCommand());
