@@ -61,16 +61,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         public static final double kD = 0.0;
         public static final double MAX_VELOCITY = 1.0;
         public static final double MAX_ACCELERATION = 1.0;
+        public static final double MAX_JERK = 1;
 
-        public static final double ACCELERATION = 0.2;
-        public static final double VELOCITY = 0.5;
-        public static final double JERK = 0.2;
-
-        /**
-         * a higher number means it goes up farther for less spin
-         */
         public static final double GEAR_RATIO = 60.0;
-        // Inches is 1.25, inchestometers is being bad
         public static final Distance SPOOL_DIAMETER = Units.Inches.of(1.25);
         public static final Distance SPOOL_CIRCUMFERENCE = Units.Inches.of(SPOOL_DIAMETER.in(Units.Inches) * Math.PI);
 
@@ -123,10 +116,11 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         motorConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
         motorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        motorConfig.Feedback.SensorToMechanismRatio = SPOOL_CIRCUMFERENCE.in(Units.Inches) / GEAR_RATIO;
+        motorConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO / SPOOL_CIRCUMFERENCE.in(Units.Inches);
 
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
         motorConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
+        motorConfig.MotionMagic.MotionMagicAcceleration = MAX_JERK;
 
         motor.getConfigurator().apply(motorConfig);
 
@@ -150,7 +144,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
 
     @Override // TODO FIX
     public Distance getPosition() {
-        return Meters.of(positionSignal.getValue().in(Rotations) * SPOOL_CIRCUMFERENCE.in(Meters));
+        return Units.Meters.of(positionSignal.getValue().in(Rotations) / GEAR_RATIO);
     }
 
     @Override
@@ -213,7 +207,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     }
 
     /**
-     * A method to return whether the  is at its target position
+     * A method to return whether the is at its target position
      * 
      * @return true if yes, false otherwise
      */
@@ -261,6 +255,6 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     }
 
     public Command setVoltageCommand(Supplier<Double> voltage) {
-        return run (()->motor.setVoltage(voltage.get()));
+        return run(() -> motor.setVoltage(voltage.get()));
     }
 }

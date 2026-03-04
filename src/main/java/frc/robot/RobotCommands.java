@@ -16,6 +16,14 @@ public class RobotCommands {
  
     }
 
+    public static Command resetAllSubsystemsCommand(Climber climber, AutoClimber autoClimber, Arm arm, Pivot pivot){
+        return Commands.sequence(
+            climber.resetPositionCommand(),
+            autoClimber.resetPositionCommand(),
+            arm.resetPositionCommand(),
+            pivot.resetPositionCommand());
+    }
+
 
     }
 

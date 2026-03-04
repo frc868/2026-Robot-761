@@ -70,6 +70,8 @@ public class Controls {
                 controller.a().toggleOnTrue(climber.coastMotorsCommand());
                 controller.b().onTrue(drivetrain.wheelLockCommand());
                 controller.x().onTrue(drivetrain.resetGyroCommand());
+                controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
+                
                 // climber.setDefaultCommand(climber.setVoltageCommand(()->controller.getRightY()
                 // * 3));
 
