@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.AutoClimber.Constants.Position;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -74,13 +75,10 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         public static final Distance SPOOL_CIRCUMFERENCE = Units.Inches.of(SPOOL_DIAMETER.in(Units.Inches) * Math.PI);
 
         public static enum Position { // TODO
-            STOW(Units.Meters.of(0.0)),
-            BOTTOM(Units.Meters.of(0.0)),
             UNDERBAR(Units.Meters.of(0.0)),
             HOLDCLIMB(Units.Meters.of(0.15)),
             MIN(Units.Meters.of(0.0)),
             MAX(Units.Meters.of(0.22225));
-
 
             public final Distance meters;
 
@@ -105,15 +103,11 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     private final NeutralOut stopRequest = new NeutralOut();
 
     private boolean initialized = false;
+
     @Log
-    private Distance goalPosition = Position.STOW.meters;
+    private Distance goalPosition = Position.MIN.meters;
 
     public AutoClimber() {
-        motor.getClosedLoopReference().setUpdateFrequency(50);
-        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
-
-        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
-                motor.getAcceleration(), motor.getMotorVoltage());
 
         motorConfig.MotorOutput.withInverted(INVERTED).withNeutralMode(NeutralModeValue.Brake);
         motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT)
@@ -141,6 +135,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         accelerationSignal = motor.getAcceleration();
         voltageSignal = motor.getMotorVoltage();
 
+        SignalManager.register("canivore", positionSignal, velocitySignal,
+                accelerationSignal, voltageSignal);
+
     }
 
     /** Safety check for running commands */
@@ -165,15 +162,15 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     public void setVoltage(Voltage voltage) {
         motor.setControl(
                 voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
-                        getPosition(), Position.STOW.meters, Position.MAX.meters)));
+                        getPosition(), Position.MIN.meters, Position.MAX.meters)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(positionRequest
-                    .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.meters, Position.MAX.meters)));
-        }).withName("shooterHood.moveToCurrentGoal");
+            motor.setControl(positionRequest.withPosition(
+                    Utils.applySoftStops(goalPosition, Position.MIN.meters, Position.MAX.meters).in(Meters)));
+        });
     }
 
     @Override
@@ -187,25 +184,25 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
         return runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("AutoClimber.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
         return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
-                .withName("shooterHood.moveToPositionDelta");
+                .withName("AutoClimber.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> {
             goalPosition = getPosition();
-        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
+        }).andThen(moveToCurrentGoalCommand()).withName("AutoClimber.holdCurrentPosition");
     }
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
+        return runOnce(this::resetPosition).withName("AutoClimber.resetPosition");
     }
 
     @Override
@@ -216,7 +213,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     }
 
     /**
-     * A method to return whether the hood is at its target position
+     * A method to return whether the  is at its target position
      * 
      * @return true if yes, false otherwise
      */
@@ -234,7 +231,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
             motor.setNeutralMode(NeutralModeValue.Brake);
 
             goalPosition = getPosition();
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("AutoClimber.coastMotors");
     }
 
     /**
@@ -248,10 +245,10 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         final int[] counter = { 0 };
         return Commands.sequence(
                 moveToPositionCommand(() -> Position.MAX), // Moving to top
-                                                                   // position
+                                                           // position
                 moveToPositionCommand(() -> Position.MIN) // return to bottom
-                                                                     // (starting)
-                                                                     // position
+                                                          // (starting)
+                                                          // position
         ).repeatedly().until(() -> counter[0]++ == times)
                 .withName("elevator.toMaxAndBack");
     }
@@ -261,5 +258,9 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
                 moveToPositionCommand(() -> Position.MAX),
                 moveToPositionCommand(() -> Position.MIN))
                 .withName("AutoClimber.declimbCommand");
+    }
+
+    public Command setVoltageCommand(Supplier<Double> voltage) {
+        return run (()->motor.setVoltage(voltage.get()));
     }
 }

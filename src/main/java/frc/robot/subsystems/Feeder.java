@@ -26,7 +26,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         private static final int CAN_ID = 13;
-        private static final double CURRENT_LIMIT = 40.0;
+        private static final double CURRENT_LIMIT = 60.0;
         private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
 
         public static enum VOLTAGE {

@@ -1,8 +1,5 @@
 package frc.robot;
 
-import java.util.Queue;
-
-import com.techhounds.houndutil.houndlog.loggers.MetadataLogger.MetadataRecord;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;

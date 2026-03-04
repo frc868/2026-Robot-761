@@ -2,7 +2,7 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Climber.Constants.CLIMBER_POSITION;
+import frc.robot.subsystems.Climber.Constants.Position;
 import frc.robot.subsystems.Climber.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Climber.Constants.RIGHT_MOTOR;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -18,23 +18,26 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 
 import static frc.robot.subsystems.Climber.Constants.*;
 
 @LoggedObject
-public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBER_POSITION> {
-
+public class Climber extends SubsystemBase implements BaseLinearMechanism<Position> {
 
     public static final class Constants {
 
@@ -69,36 +72,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         public static final Distance GOAL_RANGE = Units.Meters.of(0.21);
 
         /**
-         * the distance between the intersections of the chain and the wheels as shown
-         * (distance between A and B)
-         * 
-         * <pre>
-         * {@code
-         * 
-         * MECHANISM DIAGRAM BELOW
-         *      .---.
-         *     /     \
-         *    |   0   A <--        ---
-         *    |\     /|             |
-         *    |  ---  |             |
-         *    |       |             |
-         *    |       |             |
-         *    |       |    CHAIN_LINEAR_SECTION_LENGTH
-         *    |       |             |
-         *    |       |             |
-         *    | .---. |             |
-         *    |/     \|             |
-         *    |   0   B <--        ---
-         *     \     /
-         *       --- 
-         *}
-         * </pre>
-         */
-
-        /**
          * climber position in rotations
          */
-        public static enum CLIMBER_POSITION { // TODO
+        public static enum Position { // TODO
             // BASES OFF OF INNER CARRIAGE
             // in meters
             BOTTOM(Units.Meters.of(0.0)),
@@ -109,7 +85,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
             public final Distance meters;
 
-            private CLIMBER_POSITION(Distance position) {
+            private Position(Distance position) {
                 this.meters = position;
             }
         }
@@ -125,6 +101,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         }
     }
 
+    private final StatusSignal<Angle> positionSignal;
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    private final StatusSignal<Voltage> voltageSignal;
+
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
     /**
@@ -137,59 +118,36 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     @Log
     private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
-    private final TalonFXConfiguration leftConfig = new TalonFXConfiguration();
-    private final TalonFXConfiguration rightConfig = new TalonFXConfiguration();
+    private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Climber() {
 
-        leftMotor.getClosedLoopReference().setUpdateFrequency(50);
-        leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
-        rightMotor.getClosedLoopReference().setUpdateFrequency(50);
-        rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
+        motorConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
+        motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
+
+        motorConfig.Slot0.kS = kS;
+        motorConfig.Slot0.kG = kG;
+        motorConfig.Slot0.kV = kV;
+        motorConfig.Slot0.kA = kA;
+        motorConfig.Slot0.kP = kP;
+        motorConfig.Slot0.kI = kI;
+        motorConfig.Slot0.kD = kD;
+        motorConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
+        motorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
+        motorConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO / SPROCKET_CIRCUMFERENCE.in(Units.Meters);
+
+        leftMotor.getConfigurator().apply(motorConfig);
+        rightMotor.getConfigurator().apply(motorConfig);
+
+        positionSignal = leftMotor.getPosition();
+        velocitySignal = leftMotor.getVelocity();
+        accelerationSignal = leftMotor.getAcceleration();
+        voltageSignal = leftMotor.getMotorVoltage();
+
+        rightMotor.setControl(new Follower(LEFT_MOTOR.CAN_ID, MotorAlignmentValue.Aligned));
 
         SignalManager.register("canivore", leftMotor.getPosition(), leftMotor.getVelocity(),
                 leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
-        SignalManager.register("canivore", rightMotor.getPosition(), rightMotor.getVelocity(),
-                rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
-
-        leftConfig.MotorOutput.withInverted(LEFT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
-        leftConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
-
-        rightConfig.MotorOutput.withInverted(RIGHT_MOTOR.INVERTED).withNeutralMode(NeutralModeValue.Brake);
-        rightConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
-
-        leftConfig.Slot0.kS = kS;
-        leftConfig.Slot0.kG = kG;
-        leftConfig.Slot0.kV = kV;
-        leftConfig.Slot0.kA = kA;
-        leftConfig.Slot0.kP = kP;
-        leftConfig.Slot0.kI = kI;
-        leftConfig.Slot0.kD = kD;
-        leftConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
-        leftConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        leftConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO / SPROCKET_CIRCUMFERENCE.in(Units.Meters);
-
-        rightConfig.Slot0.kS = kS;
-        rightConfig.Slot0.kG = kG;
-        rightConfig.Slot0.kV = kV;
-        rightConfig.Slot0.kA = kA;
-        rightConfig.Slot0.kP = kP;
-        rightConfig.Slot0.kI = kI;
-        rightConfig.Slot0.kD = kD;
-        rightConfig.Slot0.GravityType = GravityTypeValue.Elevator_Static;
-        rightConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        rightConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO / SPROCKET_CIRCUMFERENCE.in(Units.Meters);
-
-        leftConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
-        leftConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
-
-        rightConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
-        rightConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
-
-        leftMotor.getConfigurator().apply(leftConfig);
-        rightMotor.getConfigurator().apply(rightConfig);
-
-        
 
     }
 
@@ -203,13 +161,11 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     @Override
     public void resetPosition() {
         leftMotor.setPosition(0);
-        rightMotor.setPosition(0);
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
         leftMotor.setControl(voltageRequest.withOutput(voltage));
-        rightMotor.setControl(voltageRequest.withOutput(voltage));
     }
 
     @Override
@@ -217,13 +173,12 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
 
         return run(() -> {
             leftMotor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
-            rightMotor.setControl(positionRequest.withPosition(goalPosition.magnitude()));
         }).withName("climber.moveToCurrentGoal");
 
     }
 
     @Override
-    public Command moveToPositionCommand(Supplier<CLIMBER_POSITION> goalPositionSupplier) {
+    public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
         return moveToArbitraryPositionCommand(() -> (goalPositionSupplier.get().meters));
     }// line 178
 
@@ -265,11 +220,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         return runOnce(() -> setVoltage(Units.Volt.of(0)))
                 .andThen(() -> {
                     leftMotor.setNeutralMode(NeutralModeValue.Coast);
-                    rightMotor.setNeutralMode(NeutralModeValue.Coast);
                 })
                 .finallyDo((d) -> {
                     leftMotor.setNeutralMode(NeutralModeValue.Brake);
-                    rightMotor.setNeutralMode(NeutralModeValue.Brake);
                     goalPosition = getPosition();
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
                 .withName("climber.coastMotorsCommand");
@@ -281,7 +234,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      * 
      */
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(), TOLERANCE.in(Units.Meters));
+        return EqualsUtil.epsilonEquals(getPosition().in(Units.Meters), goalPosition.magnitude(),
+                TOLERANCE.in(Units.Meters));
     }
 
     /**
@@ -294,8 +248,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
     public Command repeattoMaxAndBackCommand(int times) { // Repeats toMaxAndBack the specified number of climb levels
         final int[] counter = { 0 };
         return Commands.sequence(
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Moving to level position
-                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM)) // return to middle (starting) position
+                moveToPositionCommand(() -> Position.TOP), // Moving to level position
+                moveToPositionCommand(() -> Position.BOTTOM)) // return to middle (starting) position
                 .repeatedly().until(() -> counter[0]++ == times)
                 .withName("climber.toMaxAndBack");
     }
@@ -308,9 +262,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
      */
     public Command deployHooksCommand() {
         return Commands.sequence(
-                moveToPositionCommand(() -> CLIMBER_POSITION.RELEASE_INNER), // Up a little bit inner hook + slide thing
-                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // Down all the way to release outer hooks
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP)) // Arms above L1
+                moveToPositionCommand(() -> Position.RELEASE_INNER), // Up a little bit inner hook + slide thing
+                moveToPositionCommand(() -> Position.BOTTOM), // Down all the way to release outer hooks
+                moveToPositionCommand(() -> Position.TOP)) // Arms above L1
                 .withName("Climber.prepareClimbCommand");
 
     }
@@ -324,12 +278,39 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<CLIMBE
         return Commands.sequence(
                 // Climber default command should be hold position at origin
 
-                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // On L1, climbing to L2
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Climbing other arm to L2
-                moveToPositionCommand(() -> CLIMBER_POSITION.BOTTOM), // On L2, climbing to L3
-                moveToPositionCommand(() -> CLIMBER_POSITION.TOP), // Climbing other arm to L3
-                moveToPositionCommand(() -> CLIMBER_POSITION.FINALPOSITION)) // Going slightly down to get bumpers over
+                moveToPositionCommand(() -> Position.BOTTOM), // On L1, climbing to L2
+                moveToPositionCommand(() -> Position.TOP), // Climbing other arm to L2
+                moveToPositionCommand(() -> Position.BOTTOM), // On L2, climbing to L3
+                moveToPositionCommand(() -> Position.TOP), // Climbing other arm to L3
+                moveToPositionCommand(() -> Position.FINALPOSITION)) // Going slightly down to get bumpers over
                 .withName("Climber.ClimbToL3Command");
     }
+
+    /**
+     * the distance between the intersections of the chain and the wheels as shown
+     * (distance between A and B)
+     * 
+     * <pre>
+     * {@code
+     * 
+     * MECHANISM DIAGRAM BELOW
+     *      .---.
+     *     /     \
+     *    |   0   A <--        ---
+     *    |\     /|             |
+     *    |  ---  |             |
+     *    |       |             |
+     *    |       |             |
+     *    |       |    CHAIN_LINEAR_SECTION_LENGTH
+     *    |       |             |
+     *    |       |             |
+     *    | .---. |             |
+     *    |/     \|             |
+     *    |   0   B <--        ---
+     *     \     /
+     *       --- 
+     *}
+     * </pre>
+     */
 
 }

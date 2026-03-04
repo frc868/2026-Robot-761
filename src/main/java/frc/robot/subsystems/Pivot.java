@@ -1,5 +1,13 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Volts;
+import static frc.robot.subsystems.Pivot.Constants.CAN_ID;
+import static frc.robot.subsystems.Pivot.Constants.CURRENT_LIMIT;
+import static frc.robot.subsystems.Pivot.Constants.GEAR_RATIO;
+import static frc.robot.subsystems.Pivot.Constants.INVERTED_VALUE;
+import static frc.robot.subsystems.Pivot.Constants.LINKAGE_OFFSET;
+import static frc.robot.subsystems.Pivot.Constants.TOLERANCE;
+
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
@@ -18,24 +26,19 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Pivot.Constants.FEEDFORWARD;
 import frc.robot.subsystems.Pivot.Constants.MM;
 import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
 import frc.robot.subsystems.Pivot.Constants.Position;
-
-import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.Pivot.Constants.*;
-
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.Units;
 
 @LoggedObject
 public class Pivot extends SubsystemBase implements BasePivot<Position> {
@@ -113,10 +116,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     /** Method for applying configs to pivot motor */
     public Pivot() {
         motor.getClosedLoopReference().setUpdateFrequency(50);
-        motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
-                motor.getAcceleration(), motor.getMotorVoltage());
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
 
@@ -142,6 +142,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         velocitySignal = motor.getVelocity();
         accelerationSignal = motor.getAcceleration();
         voltageSignal = motor.getMotorVoltage();
+
+        SignalManager.register("canivore", positionSignal, velocitySignal,
+                accelerationSignal, voltageSignal);
     }
 
     /** Safety check for running commands */

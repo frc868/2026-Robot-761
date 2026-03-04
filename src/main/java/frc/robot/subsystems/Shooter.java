@@ -60,7 +60,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             private static final double kG = 0.0;
             private static final double kA = 0.0;
 
-            private static final double kP = 0.3;
+            private static final double kP = 0.33;
             private static final double kI = 0.0;
             private static final double kD = 0.0;
 

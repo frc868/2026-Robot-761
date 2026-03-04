@@ -77,7 +77,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static enum Position {
             STOW(0.0),
             MIDDLE(7.5),
-            DEPLOY(15);
+            DEPLOY(60);
 
             public final Angle value;
 
@@ -172,8 +172,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     @Override
     public void resetPosition() {
         leftMotor.setPosition((Position.STOW.value));
-        rightMotor.setPosition((Position.STOW.value));
-
     }
 
     @Override

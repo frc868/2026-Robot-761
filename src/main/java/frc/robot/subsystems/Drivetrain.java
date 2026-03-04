@@ -12,6 +12,7 @@ import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Pounds;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
@@ -107,10 +108,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(1);
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(0.4);
-            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(100);
-            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(100);
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(6);
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(1.0);
+            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(10);
+            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(15);
 
             SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -142,6 +143,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             public static final int ENCODER_ID = 33;
             public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
         }
+
 
         public static final class BackRight {
             public static final int DRIVE_ID = 7;
@@ -201,8 +203,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final int PIGEON_ID = 35;
 
         public static final class Controls {
-            public static final double SLEW_RATE = 0.5; // TODO
-            public static final double DEADBAND = 0.2; // TODO
+            public static final double SLEW_RATE = 3.0; // TODO
+            public static final double DEADBAND = 0.1 ; // TODO
             public static final double CURVE = 2; // TODO
 
         }
