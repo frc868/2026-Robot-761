@@ -36,7 +36,7 @@ public class Controls {
                                                 .repeatedly());
 
                 joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(9)));
-                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(6)));
+                joystick.centerTopHatDown().toggleOnTrue(feeder.setOverridenSpeedCommand(() -> 0.75));
                 joystick.centerTopHatRight()
                                 .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)));
 
@@ -71,7 +71,7 @@ public class Controls {
                 controller.b().onTrue(drivetrain.wheelLockCommand());
                 controller.x().onTrue(drivetrain.resetGyroCommand());
                 controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
-                
+
                 // climber.setDefaultCommand(climber.setVoltageCommand(()->controller.getRightY()
                 // * 3));
 
@@ -132,7 +132,7 @@ public class Controls {
                                                                 () -> shotCalculator.getLatestShotData().angle()),
                                                 drivetrain.controlledRotateCommand(
                                                                 () -> shotCalculator.getLatestShotData().theta()),
-                                                feeder.runRollersCommand()));
+                                                feeder.spinAtVelocityCommand(()->Feeder.Constants.NORMAL)));
 
                 // Deploy hooks for climb
                 joystick.bottomHatRight().onTrue(

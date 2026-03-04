@@ -72,9 +72,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         private static final double GEAR_RATIO = 9.0 / 7.0;
 
         public static enum Velocity {
-            LOW(50),
-            MEDIUM(60),
-            HIGH(70),
+            NORMAL(50),
             REVERSE(-5.0);
 
             public final AngularVelocity value;
@@ -85,9 +83,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
     }
 
+    private final VoltageOut voltageRequest = new VoltageOut(0)
+    .withEnableFOC(true)
+    .withUseTimesync(true);
+    private final VelocityVoltage velocityRequest = new VelocityVoltage(0)
+    .withEnableFOC(true);
 
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-    private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
 
     @Log
     private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
