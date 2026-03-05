@@ -7,9 +7,7 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.subsystems.ShotCalculator.ShotData;
+
 import frc.robot.subsystems.*;
 
 public class Controls {
@@ -36,7 +34,7 @@ public class Controls {
                                 drivetrain.sotmCommand(
                                                 () -> joystick.getY(),
                                                 () -> joystick.getX(),
-                                                () -> shotSupplier.get().theta()));
+                                                () -> shotSupplier.get().getTheta()));
 
                 // Bottom thingy
                 joystick.centerTopHatUp().toggleOnTrue(

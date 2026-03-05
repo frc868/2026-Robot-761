@@ -50,7 +50,8 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     @Log
-    public ShotData latestShotData;
+    public ShotData latestShotData = new ShotData(Units.Degrees.of(0), Units.RadiansPerSecond.of(0),
+            Units.Degrees.of(0));
 
     @Override
     public void periodic() {
@@ -58,10 +59,41 @@ public class ShotCalculator extends SubsystemBase {
         latestShotData = shootOnTheMove(true, drivetrain);
     }
 
-    public static record ShotData(
-            Angle angle,
-            AngularVelocity velocity,
-            Angle theta) {
+    public static class ShotData {
+
+        private Angle angle;
+        private AngularVelocity velocity;
+        private Angle theta;
+
+        public ShotData(Angle angle, AngularVelocity velocity, Angle theta) {
+            this.angle = angle;
+            this.velocity = velocity;
+            this.theta = theta;
+        }
+
+        public Angle getAngle() {
+            return angle;
+        }
+
+        public AngularVelocity getVelocity() {
+            return velocity;
+        }
+
+        public Angle getTheta() {
+            return theta;
+        }
+
+        public void setAngle(Angle angle) {
+            this.angle = angle;
+        }
+
+        public void setVelocity(AngularVelocity velocity) {
+            this.velocity = velocity;
+        }
+
+        public void setTheta(Angle theta) {
+            this.theta = theta;
+        }
     }
 
     Angle theta = Units.Degrees.of(0);
