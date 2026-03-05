@@ -7,7 +7,7 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 
 public class Controls {
@@ -65,32 +65,12 @@ public class Controls {
                 controller.x().onTrue(drivetrain.resetGyroCommand());
                 controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
 
-                // shooter.setDefaultCommand(shooter
-                // .spinAtVelocityCommand(() ->
-                // Units.RotationsPerSecond.of(controller.getLeftY() * 50)));
+                
+                controller.a().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kForward));
+                controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
+                controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
+                controller.y().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
 
-                // controller.a().toggleOnTrue(climber.coastMotorsCommand());
-                // controller.b().onTrue(drivetrain.wheelLockCommand());
-                // controller.a().whileTrue(climber.setVoltageCommand(() -> Units.Volts.of(6)));
-                // controller.b().whileTrue(climber.setVoltageCommand(() ->
-                // Units.Volts.of(-6)));
-
-                // controller.leftTrigger().whileTrue(autoClimber.setVoltageCommand(() ->
-                // Units.Volts.of(9.0)));
-                // controller.rightTrigger().whileTrue(autoClimber.setVoltageCommand(() ->
-                // Units.Volts.of(-9.0)));
-
-                // climber.setDefaultCommand(climber.setOverridenSpeedCommand(() ->
-                // controller.getRightY()
-                // * 3));
-
-                // joystick.redButton().toggleOnTrue(Commands.parallel(
-                // Commands.sequence(
-                // intake.setVoltageCommand(() -> Units.Volts.of(9)),
-                // shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35))),
-                // hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
-                // hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
-                // .repeatedly());
         }
 
 }

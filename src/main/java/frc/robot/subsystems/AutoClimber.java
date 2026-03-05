@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.AutoClimber.Constants.Position;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.units.measure.Angle;
@@ -14,9 +15,11 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
@@ -33,10 +36,15 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.MutDistance;
+import edu.wpi.first.units.measure.MutLinearVelocity;
+import edu.wpi.first.units.measure.MutVoltage;
 
 import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.AutoClimber.Constants.*;
 
@@ -95,6 +103,14 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
     private final NeutralOut stopRequest = new NeutralOut();
 
+    private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutDistance sysIdPositionMeasure = Meters.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutLinearVelocity sysIdVelocityMeasure = MetersPerSecond.mutable(0);
+
     private boolean initialized = false;
 
     @Log
@@ -132,6 +148,23 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         SignalManager.register("canivore", positionSignal, velocitySignal,
                 accelerationSignal, voltageSignal);
 
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("intake_linearMotors")
+                                    .voltage(sysIdAppliedVoltageMeasure
+                                            .mut_replace(voltageSignal.getValueAsDouble(), Volts))
+                                    .linearPosition(sysIdPositionMeasure.mut_replace(getPosition().in(Meters),
+                                            Meters))
+                                    .linearVelocity(
+                                            sysIdVelocityMeasure.mut_replace(
+                                                    velocitySignal.getValueAsDouble(),
+                                                    MetersPerSecond));
+                        },
+                        this));
     }
 
     /** Safety check for running commands */
@@ -262,4 +295,25 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
         }).withName("Autoclimber.setVoltageCommand");
     }
 
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("intake.sysIdQuasistatic");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("intake.sysIdDynamic");
+    }
 }

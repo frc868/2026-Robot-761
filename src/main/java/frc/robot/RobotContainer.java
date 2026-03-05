@@ -4,7 +4,12 @@
 
 package frc.robot;
 
+import java.io.IOException;
+
+import org.json.simple.parser.ParseException;
+
 import com.ctre.phoenix6.SignalLogger;
+import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
@@ -15,8 +20,8 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.*;
 
 public class RobotContainer {
+  
   Music music = new Music();
-
   @Log(groups = "subsystems")
   Drivetrain drivetrain = new Drivetrain();
   @Log(groups = "subsystems")
@@ -42,43 +47,53 @@ public class RobotContainer {
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
   @Log(groups = "subsystems")
   ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
+  @Log(groups = "subsystems")
+  Vision vision = new Vision();
 
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();
 
   public RobotContainer() {
     configureBindings();
-    // configureAuto();
+    configureAuto();
 
     LoggingManager.getInstance().registerObject(this);
     DataLogManager.logNetworkTables(true);
     DriverStation.startDataLog(DataLogManager.getLog());
     DataLogManager.start();
-    SignalLogger.enableAutoLogging(false);
+    SignalLogger.enableAutoLogging(true); // TURN BACK WHEN DONE WITH SYSID TESTING
+
+    vision.setSimPoseSupplier(drivetrain.drivetrain::getSimPose);
+    vision.setPoseEstimator(drivetrain.drivetrain.getPoseEstimator());
+    vision.setChassisSpeedsSupplier(drivetrain.drivetrain::getChassisSpeeds);
+    vision.setHeadingSupplier(drivetrain.drivetrain::getRotation);
+    vision.setVisionMeasurementConsumer(drivetrain.drivetrain::addVisionMeasurement);
+    vision.setPreciseVisionMeasurementConsumer(drivetrain.drivetrain::addPreciseVisionMeasurement);
+
   }
 
   private void configureBindings() {
     Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-    autoClimber, intake, hopper, feeder, shotCalculator, music);
+        autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, music);
 
   }
 
-  // public void configureAuto() {
-  //   try {
-  //     // AutoManager.getInstance().addRoutine(
-  //     //     Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-  //     // AutoManager.getInstance().addRoutine(
-  //     //     Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-  //     // AutoManager.getInstance().addRoutine(
-  //     //     Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-  //     // AutoManager.getInstance().addRoutine(
-  //     //     Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+  public void configureAuto() {
+    try {
+      AutoManager.getInstance().addRoutine(
+          Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
-  //   } catch (IOException | ParseException e) {
-  //     throw new RuntimeException("Could not create trajectories.");
-  //   }
-  // }
+    } catch (IOException | ParseException e) {
+      throw new RuntimeException("Could not create trajectories.");
+    }
+  }
 }

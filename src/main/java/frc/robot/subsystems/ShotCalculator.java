@@ -172,7 +172,7 @@ public class ShotCalculator extends SubsystemBase {
         // If sotm is disabled, it doesn't adjust its position (cannot make shots while
         // moving)
         if (shootOnTheMove) {
-            targetPosition = calculateTargetPosition(goalPosition, robotPosition, robotVelocity, goalHeight,
+            targetPosition = calculateTargetPosition(robotPosition, goalPosition, robotVelocity, goalHeight,
                     ITERATION_MAX);
         } else {
             targetPosition = goalPosition;
@@ -224,7 +224,7 @@ public class ShotCalculator extends SubsystemBase {
      * @return adjustedGoal
      */
     @SuppressWarnings("unused")
-    public Translation2d calculateTargetPosition(Translation2d goalPosition, Pose2d robotPosition,
+    public Translation2d calculateTargetPosition(Pose2d robotPosition, Translation2d goalPosition,
             Translation2d robotVelocity, Distance goalHeight, int iterations) // number of loops
     {
         // It's hard to find the adjusted target position, since the position you need
