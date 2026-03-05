@@ -72,7 +72,7 @@ public class LEDs extends SubsystemBase {
     }
 
     public static final int PORT = 6;
-    public static final int LENGTH = 133;
+    public static final int LENGTH = 50;
     public static final List<LEDState> DEFAULT_STATES = List.of(LEDState.FIRE);
 
     private AddressableLED leds = new AddressableLED(6);

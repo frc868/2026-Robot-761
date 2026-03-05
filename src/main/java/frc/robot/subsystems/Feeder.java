@@ -1,8 +1,5 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-import static edu.wpi.first.units.Units.Second;
 
 import java.util.function.Supplier;
 
@@ -74,10 +71,11 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
     public static Object Velocity;
 
     private final VoltageOut voltageRequest = new VoltageOut(0)
-    .withEnableFOC(true)
-    .withUseTimesync(true);
+            .withEnableFOC(true)
+            .withUseTimesync(true);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0)
             .withEnableFOC(true);
+
     @Log
     private TalonFX motor = new TalonFX(CAN_ID, "canivore");
 
@@ -129,13 +127,13 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
     @Override
     public void setVoltage(Voltage voltage) {
         // Creates variable from parameter making it a double
-        double volts = MathUtil.clamp(voltage.in(Volts), -12.0, 12.0);
+        double volts = MathUtil.clamp(voltage.in(Units.Volts), -12.0, 12.0);
         motor.setControl(voltageRequest.withOutput(volts));
     }
 
     @Override
     public AngularVelocity getVelocity() {
-        return RadiansPerSecond.of(velocitySignal.getValue().in(RadiansPerSecond));
+        return Units.RadiansPerSecond.of(velocitySignal.getValue().in(Units.RadiansPerSecond));
     }
 
     @Override
@@ -171,10 +169,10 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                 .withName("elevator.coastMotors");
     }
 
-    public Command setVoltageCommand(Voltage voltage) {
+    public Command setVoltageCommand(Supplier<Voltage> voltage) {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            motor.setControl(voltageRequest.withOutput(voltage));
+            motor.setControl(voltageRequest.withOutput(voltage.get()));
 
         }, () -> {
             stop();

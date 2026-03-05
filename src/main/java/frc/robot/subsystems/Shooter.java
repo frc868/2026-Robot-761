@@ -22,6 +22,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
@@ -84,12 +85,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     }
 
     private final VoltageOut voltageRequest = new VoltageOut(0)
-    .withEnableFOC(true)
-    .withUseTimesync(true);
+            .withEnableFOC(true)
+            .withUseTimesync(true);
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0)
-    .withEnableFOC(true);
-
-
+            .withEnableFOC(true);
     @Log
     private TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
 
@@ -102,6 +101,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<AngularAcceleration> accelerationSignal;
     private final StatusSignal<Voltage> voltageSignal;
+    private final StatusSignal<Angle> positionSignal;
 
     public Shooter(Music music) {
         leftMotor.getClosedLoopReference().setUpdateFrequency(50);
@@ -157,9 +157,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();
         voltageSignal = leftMotor.getMotorVoltage();
+        positionSignal = leftMotor.getPosition();
 
         SignalManager.register("canivore", voltageSignal, accelerationSignal,
-                velocitySignal);
+                velocitySignal, positionSignal);
 
         music.addInstrument(leftMotor);
         music.addInstrument(rightMotor);

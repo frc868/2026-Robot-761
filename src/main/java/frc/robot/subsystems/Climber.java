@@ -78,7 +78,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Positi
             // BASES OFF OF INNER CARRIAGE
             // in meters
             BOTTOM(Units.Meters.of(0.0)),
-            ORIGIN(Units.Meters.of(0.0)),
+            STOW(Units.Meters.of(0.0)),
             FINALPOSITION(Units.Meters.of(0.0)),
             RELEASE_INNER(Units.Meters.of(0.0)),
             TOP(Units.Meters.of(0.0));
@@ -146,16 +146,14 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Positi
 
         rightMotor.setControl(new Follower(LEFT_MOTOR.CAN_ID, MotorAlignmentValue.Aligned));
 
-        SignalManager.register("canivore", leftMotor.getPosition(), leftMotor.getVelocity(),
-                leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
+        SignalManager.register("canivore", positionSignal, velocitySignal, accelerationSignal, voltageSignal);
 
     }
 
     @Override
     public Distance getPosition() {
         // turns average angle of motors into distance from center of mechanism
-        return Units.Meters
-                .of((leftMotor.getPosition().getValueAsDouble() + (rightMotor.getPosition().getValueAsDouble())) / 2);
+        return Units.Meters.of(positionSignal.getValueAsDouble() * SPROCKET_CIRCUMFERENCE.in(Units.Meters));
     }
 
     @Override
@@ -286,6 +284,18 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<Positi
                 .withName("Climber.ClimbToL3Command");
     }
 
+    public Command setVoltageCommand(Supplier<Voltage> voltage) {
+        return startEnd(() -> {
+            System.out.println("Running rollers");
+            leftMotor.setControl(voltageRequest.withOutput(voltage.get()));
+            rightMotor.setControl(voltageRequest.withOutput(voltage.get()));
+
+        }, () -> {
+            leftMotor.stopMotor();
+            rightMotor.stopMotor();
+
+        }).withName("Feeder.runRollersCommand");
+    }
     /**
      * the distance between the intersections of the chain and the wheels as shown
      * (distance between A and B)

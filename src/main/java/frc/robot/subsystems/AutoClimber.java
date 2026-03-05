@@ -254,7 +254,12 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
                 .withName("AutoClimber.declimbCommand");
     }
 
-    public Command setVoltageCommand(Supplier<Double> voltage) {
-        return run(() -> motor.setVoltage(voltage.get()));
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd(() -> {
+            motor.setVoltage(voltageSupplier.get().in(Volts));
+        }, () -> {
+            motor.stopMotor();
+        }).withName("Autoclimber.setVoltageCommand");
     }
+
 }

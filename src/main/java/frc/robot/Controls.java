@@ -21,6 +21,8 @@ public class Controls {
                         ShotCalculator shotCalculator, Music music) {
 
                 CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
+                // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() -> 1.0));
+                // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() -> -1.0));
 
                 drivetrain.setDefaultCommand(
                                 drivetrain.teleopDriveCommand(
@@ -35,26 +37,16 @@ public class Controls {
                                                 hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
                                                 .repeatedly());
 
-                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(9)));
-                joystick.centerTopHatDown().toggleOnTrue(feeder.setOverridenSpeedCommand(() -> 0.75));
+                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(12)));
+
                 joystick.centerTopHatRight()
                                 .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)));
 
-                // joystick.redButton().toggleOnTrue(Commands.parallel(
-                //                                         Commands.sequence(
-      
-                //                                 intake.setVoltageCommand(()->Units.Volts.of(9)),
-                //                                 shooter.spinAtVelocityCommand(()->Units.RotationsPerSecond.of(35))),
-                //                                 hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
-                //                                 hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1)
-                //                                 .repeatedly())
-                //                                 );
-                // Top
+                joystick.redButton().onTrue(drivetrain.resetGyroCommand());
+                
+                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(9)));
 
-                joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() -> 1.0));
-                joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() -> -1.0));
-
-       
+                
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
@@ -63,18 +55,36 @@ public class Controls {
                 CommandXboxController controller = new CommandXboxController(port);
 
                 controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -1.3 / 12.0));
-                controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -1.3 / 12.0));
+                controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -1.3 / 12.0));
 
-
-
-                controller.a().toggleOnTrue(climber.coastMotorsCommand());
-                controller.b().onTrue(drivetrain.wheelLockCommand());
                 controller.x().onTrue(drivetrain.resetGyroCommand());
                 controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
 
-                // climber.setDefaultCommand(climber.setVoltageCommand(()->controller.getRightY()
+                // shooter.setDefaultCommand(shooter
+                //                 .spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(controller.getLeftY() * 50)));
+
+                // controller.a().toggleOnTrue(climber.coastMotorsCommand());
+                // controller.b().onTrue(drivetrain.wheelLockCommand());
+                // controller.a().whileTrue(climber.setVoltageCommand(() -> Units.Volts.of(6)));
+                // controller.b().whileTrue(climber.setVoltageCommand(() ->
+                // Units.Volts.of(-6)));
+
+                // controller.leftTrigger().whileTrue(autoClimber.setVoltageCommand(() ->
+                // Units.Volts.of(9.0)));
+                // controller.rightTrigger().whileTrue(autoClimber.setVoltageCommand(() ->
+                // Units.Volts.of(-9.0)));
+
+                // climber.setDefaultCommand(climber.setOverridenSpeedCommand(() ->
+                // controller.getRightY()
                 // * 3));
 
+                // joystick.redButton().toggleOnTrue(Commands.parallel(
+                // Commands.sequence(
+                // intake.setVoltageCommand(() -> Units.Volts.of(9)),
+                // shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35))),
+                // hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
+                // hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
+                // .repeatedly());
         }
 
         public static void configureControlsBackup(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
@@ -86,34 +96,6 @@ public class Controls {
 
                 // Supplier<ShotData> shotSupplier = () -> shootOnTheMove(true, drivetrain);
                 // ShotData shotData = shotSupplier.get();
-
-                drivetrain.teleopDriveCommand(
-                                () -> -joystick.getY(),
-                                () -> -joystick.getX(),
-                                () -> {
-                                        new Trigger(() -> (Math.abs(joystick.getTwist()) > 0.05))
-                                                        .whileTrue(drivetrain.disableControlledRotateCommand());
-
-                                        // If red button for sotm is on, run shot calculations and return theta
-                                        // If joystick is being used use that for theta instead of twist
-                                        if (joystick.triggerSoftPress().getAsBoolean()
-                                                        || joystick.triggerHardPress().getAsBoolean()) {
-                                                ShotData shotData = shotCalculator.getLatestShotData();
-                                                double theta = shotData.theta().in(Units.Rotations);
-                                                return theta;
-                                        }
-                                        // Control for theta based on the smaller joystick over twist of main
-
-                                        if ((joystick.getStickX() > 0.05 || joystick.getStickY() > 0.05)) {
-                                                // double x = joystick.getStickX();
-                                                // double y = joystick.getStickY();
-                                                // double theta = Math.atan2(y, x); // result in radians
-                                                return -joystick.getTwist();
-                                        } else {
-                                                return -joystick.getTwist();
-                                        }
-
-                                });
 
                 joystick.triggerSoftPress().whileTrue(
                                 Commands.parallel(
@@ -132,54 +114,6 @@ public class Controls {
                                                                 () -> shotCalculator.getLatestShotData().angle()),
                                                 drivetrain.controlledRotateCommand(
                                                                 () -> shotCalculator.getLatestShotData().theta()),
-                                                feeder.spinAtVelocityCommand(()->Feeder.Constants.NORMAL)));
-
-                // Deploy hooks for climb
-                joystick.bottomHatRight().onTrue(
-                                climber.deployHooksCommand());
-                // Align to climb position
-                joystick.bottomHatLeft().onTrue(
-                                drivetrain.driveToPoseCommand(() -> Constants.CLIMB_LEFT_POSITION.CLIMB_POS));
-                // Run climb sequence
-                joystick.bottomHatUp().onTrue(
-                                Commands.parallel(
-                                                drivetrain.wheelLockCommand(),
-                                                climber.ClimbToL3Command()));
-
-                joystick.bottomHatButton().onTrue(
-                                drivetrain.resetGyroCommand());
-
-                joystick.centerTopHatRight().onTrue(
-                                drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)));
-
-                joystick.centerTopHatUp().onTrue(
-                                arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
-
-                joystick.centerTopHatDown().onTrue(
-                                arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
-
-                joystick.centerBottomHatUp().whileTrue(
-                                intake.runRollersCommand());
-
-                joystick.centerBottomHatDown().whileTrue(
-                                intake.reverseRollersCommand());
-
-                // This only work if the intake is linked to the hopper, if not then I'll fix
-                // it.
-                joystick.centerBottomHatUp().whileTrue(
-                                hopper.runRollersCommand());
-
-                joystick.centerBottomHatDown().whileTrue(
-                                hopper.flipVoltagesCommand());
-
-                joystick.centerTopHatLeft().whileTrue(
-                                autoClimber.declimbCommad());
-
-                // joystick.centerBottomHatUpLeft().onTrue(
-
-                // );
-                // joystick.centerBottomHatDownLeft().onTrue(
-
-                // );
+                                                feeder.spinAtVelocityCommand(() -> Feeder.Constants.NORMAL)));
         }
 }

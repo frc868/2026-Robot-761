@@ -8,6 +8,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Timer;
 
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -49,12 +50,12 @@ public class Hopper extends SubsystemBase implements BaseIntake {
 
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
+    private final StatusSignal<Voltage> voltageSignal;
+
     public Hopper() {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        SignalManager.register("canivore", motor.getPosition(), motor.getVelocity(),
-                motor.getAcceleration(), motor.getMotorVoltage());
 
         motor.setNeutralMode(NeutralModeValue.Coast);
 
@@ -63,6 +64,11 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
+
+        voltageSignal = motor.getMotorVoltage();
+
+        SignalManager.register("canivore", voltageSignal);
+
     }
 
     /**
@@ -82,7 +88,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-                    motor.setControl(voltageRequest.withOutput(6));
+            motor.setControl(voltageRequest.withOutput(6));
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
@@ -92,7 +98,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-                    motor.setControl(voltageRequest.withOutput(-5));
+            motor.setControl(voltageRequest.withOutput(-5));
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");
@@ -112,27 +118,6 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         return run(() -> {
             stop();
         }).withName("Intake.stopRollersCommand");
-    }
-
-    /**
-     * If button is being pressed flips between low and high voltage for running
-     * hopper automatically
-     * 
-     * @return the command
-     */
-    public Command flipVoltagesCommand() {
-        return startEnd(() -> {
-            double time = Timer.getFPGATimestamp();
-            time = Math.round(time);
-            System.out.println(time);
-            if (time % 2 == 1) {
-                motor.setVoltage(6);
-            } else {
-                motor.setVoltage(3);
-            }
-        }, () -> {
-            motor.stopMotor();
-        }).withName("Hopper.setVoltageCommand");
     }
 
     /**

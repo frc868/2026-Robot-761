@@ -14,7 +14,6 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 
@@ -24,7 +23,6 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import edu.wpi.first.math.MathUtil;
@@ -88,15 +86,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     }
 
-    /**
-     * Request object for motor voltage according to Motion Magic motion profile.
-     */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.value);
-    /** Request object for setting elevator motors' voltage directly. */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
-    /** Request object for stopping the motor. */
-    private final NeutralOut stopRequest = new NeutralOut();
-
     /** A signal containing the angle of the hood */
     private final StatusSignal<Angle> positionSignal;
     /** A signal containing the velocity of the hood */
@@ -119,6 +108,15 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+    /**
+     * Request object for motor voltage according to Motion Magic motion profile.
+     */
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.value);
+    /** Request object for setting elevator motors' voltage directly. */
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+    /** Request object for stopping the motor. */
+    private final NeutralOut stopRequest = new NeutralOut();
 
     public Arm() {
 
