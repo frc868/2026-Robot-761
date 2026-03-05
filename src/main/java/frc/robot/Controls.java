@@ -4,7 +4,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import java.util.function.Supplier;
 
-import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
+import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -20,7 +20,7 @@ public class Controls {
                         Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator, Music music) {
 
-                CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
+                CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
                 // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() -> 1.0));
                 // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() -> -1.0));
 
@@ -87,33 +87,4 @@ public class Controls {
                 // .repeatedly());
         }
 
-        public static void configureControlsBackup(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
-                        Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Music music) {
-
-                CommandVirpilJoystick joystick = new CommandVirpilJoystick(port);
-
-                // Supplier<ShotData> shotSupplier = () -> shootOnTheMove(true, drivetrain);
-                // ShotData shotData = shotSupplier.get();
-
-                joystick.triggerSoftPress().whileTrue(
-                                Commands.parallel(
-                                                shooter.spinAtVelocityCommand(
-                                                                () -> shotCalculator.getLatestShotData().velocity()),
-                                                pivot.moveToArbitraryPositionCommand(
-                                                                () -> shotCalculator.getLatestShotData().angle()),
-                                                drivetrain.controlledRotateCommand(
-                                                                () -> shotCalculator.getLatestShotData().theta())));
-
-                joystick.triggerHardPress().whileTrue(
-                                Commands.parallel(
-                                                shooter.spinAtVelocityCommand(
-                                                                () -> shotCalculator.getLatestShotData().velocity()),
-                                                pivot.moveToArbitraryPositionCommand(
-                                                                () -> shotCalculator.getLatestShotData().angle()),
-                                                drivetrain.controlledRotateCommand(
-                                                                () -> shotCalculator.getLatestShotData().theta()),
-                                                feeder.spinAtVelocityCommand(() -> Feeder.Constants.NORMAL)));
-        }
 }
