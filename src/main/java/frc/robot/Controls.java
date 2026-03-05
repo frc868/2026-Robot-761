@@ -1,7 +1,5 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-
 import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
@@ -21,14 +19,24 @@ public class Controls {
                         ShotCalculator shotCalculator, Music music) {
 
                 CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
-                // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() -> 1.0));
-                // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() -> -1.0));
+                // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() ->
+                // 1.0));
+                // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() ->
+                // -1.0));
+
+                Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
                 drivetrain.setDefaultCommand(
                                 drivetrain.teleopDriveCommand(
                                                 () -> joystick.getY(),
                                                 () -> joystick.getX(),
                                                 () -> joystick.getTwist()));
+
+                joystick.triggerSoftPress().whileTrue(
+                                drivetrain.sotmCommand(
+                                                () -> joystick.getY(),
+                                                () -> joystick.getX(),
+                                                () -> shotSupplier.get().theta()));
 
                 // Bottom thingy
                 joystick.centerTopHatUp().toggleOnTrue(
@@ -43,10 +51,9 @@ public class Controls {
                                 .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)));
 
                 joystick.redButton().onTrue(drivetrain.resetGyroCommand());
-                
+
                 joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(9)));
 
-                
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
@@ -61,7 +68,8 @@ public class Controls {
                 controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
 
                 // shooter.setDefaultCommand(shooter
-                //                 .spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(controller.getLeftY() * 50)));
+                // .spinAtVelocityCommand(() ->
+                // Units.RotationsPerSecond.of(controller.getLeftY() * 50)));
 
                 // controller.a().toggleOnTrue(climber.coastMotorsCommand());
                 // controller.b().onTrue(drivetrain.wheelLockCommand());
