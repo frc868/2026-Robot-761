@@ -156,8 +156,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         SignalManager.register("canivore", voltageSignal, accelerationSignal,
                 velocitySignal, positionSignal);
 
-        music.addInstrument(leftMotor);
-        music.addInstrument(rightMotor);
+        music.addInstrument(leftMotor, 1);
+        music.addInstrument(rightMotor, 2);
 
     }
 

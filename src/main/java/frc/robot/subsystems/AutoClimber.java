@@ -15,7 +15,6 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import java.util.function.Supplier;
 

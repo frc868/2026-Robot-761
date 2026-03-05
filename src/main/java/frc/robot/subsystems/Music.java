@@ -8,15 +8,22 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Music extends SubsystemBase {
 
     private ArrayList<String> songList = new ArrayList<>();
     private int number = 0;
 
-    private final Orchestra orchestra = new Orchestra();
+    private final List<Orchestra> orchestras = new ArrayList<>();
 
     public Music() {
+        // Initialize orchestras
+        for (int i = 0; i < 6; i++) {
+            orchestras.add(new Orchestra());
+        }
+
+        // Add songs
         songList.add("music/pirate.chrp");
         songList.add("music/mario_theme.chrp");
         songList.add("music/megalovania.chrp");
@@ -25,11 +32,13 @@ public class Music extends SubsystemBase {
         songList.add("music/star_wars_2.chrp");
         songList.add("music/star_wars_1.chrp");
         songList.add("music/rickroll.chrp");
-
     }
 
-    public void addInstrument(TalonFX motor) {
-        orchestra.addInstrument(motor);
+    public void addInstrument(TalonFX motor, int orchestraIndex) {
+        if (orchestraIndex < 0 || orchestraIndex >= orchestras.size()) {
+            throw new IllegalArgumentException("Invalid orchestra index: " + orchestraIndex);
+        }
+        orchestras.get(orchestraIndex).addInstrument(motor);
     }
 
     /**
@@ -42,28 +51,44 @@ public class Music extends SubsystemBase {
         return runOnce(() -> {
             number += increment;
             number = Math.max(0, Math.min(number, songList.size() - 1));
-            orchestra.loadMusic(songList.get(number));
+
+            String song = songList.get(number);
+
+            // Load the song in all orchestras
+            for (Orchestra o : orchestras) {
+                o.loadMusic(song);
+            }
+
             System.out.println("Song " + number);
-            System.out.println("Selected song is " + songList.get(number));
+            System.out.println("Selected song is " + song);
         });
     }
 
     public Command playCommand() {
         return runOnce(() -> {
             System.out.println("Playing " + songList.get(number));
-            orchestra.play();
+            for (Orchestra o : orchestras) {
+                o.play();
+            }
         });
     }
 
-    // Below command are redundant but nice to have
     public Command stopCommand() {
-        System.out.println("stopping");
-        return runOnce(() -> orchestra.stop());
+        return runOnce(() -> {
+            System.out.println("Stopping all orchestras");
+            for (Orchestra o : orchestras) {
+                o.stop();
+            }
+        });
     }
 
     public Command pauseCommand() {
-        System.out.println("paused");
-        return runOnce(() -> orchestra.pause());
+        return runOnce(() -> {
+            System.out.println("Pausing all orchestras");
+            for (Orchestra o : orchestras) {
+                o.pause();
+            }
+        });
     }
 
 }
