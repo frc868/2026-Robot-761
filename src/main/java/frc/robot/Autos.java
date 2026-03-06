@@ -1,80 +1,80 @@
-// package frc.robot;
+package frc.robot;
 
-// import java.io.IOException;
-// import java.util.List;
-// import java.util.function.Supplier;
+import java.io.IOException;
+import java.util.List;
+import java.util.function.Supplier;
 
-// import com.pathplanner.lib.path.PathPlannerPath;
-// import com.pathplanner.lib.util.GeometryUtil;
-// import com.techhounds.houndutil.houndauto.AutoRoutine;
-// import com.techhounds.houndutil.houndauto.Reflector;
-// import com.techhounds.houndutil.houndlib.Utils;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.util.GeometryUtil;
+import com.techhounds.houndutil.houndauto.AutoRoutine;
+import com.techhounds.houndutil.houndauto.Reflector;
+import com.techhounds.houndutil.houndlib.Utils;
 
-// import org.json.simple.parser.ParseException;
+import org.json.simple.parser.ParseException;
 
-// import edu.wpi.first.math.geometry.Pose2d;
-// import edu.wpi.first.math.geometry.Rotation2d;
-// import edu.wpi.first.math.geometry.Translation2d;
-// import edu.wpi.first.math.kinematics.ChassisSpeeds;
-// import edu.wpi.first.units.Units;
-// import edu.wpi.first.wpilibj2.command.Command;
-// import edu.wpi.first.wpilibj2.command.Commands;
-// import frc.robot.subsystems.*;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.subsystems.*;
 
-// import frc.robot.subsystems.Arm.Constants.Position;
+import frc.robot.subsystems.Arm.Constants.Position;
 
-// import frc.robot.subsystems.AutoClimber.Constants.*;
+import frc.robot.subsystems.AutoClimber.Constants.*;
 
-// import static frc.robot.subsystems.AutoClimber.Constants.*;
-// import static frc.robot.subsystems.Arm.Constants.*;
+import static frc.robot.subsystems.AutoClimber.Constants.*;
+import static frc.robot.subsystems.Arm.Constants.*;
 
-// public class Autos {
+public class Autos {
 
-//     // H = Human
-//     // D = Depot
-//     // C = Climb
-//     // S = Shoot
+    // H = Human
+    // D = Depot
+    // C = Climb
+    // S = Shoot
 
-//     // ST = Start
-//     // SS = StartShoot
-//     // ES = EndShoot
-//     // H = HumanPlayer
-//     // D = Depot
+    // ST = Start
+    // SS = StartShoot
+    // ES = EndShoot
+    // H = HumanPlayer
+    // D = Depot
 
-//     public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-//             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-//             ShotCalculator shotCalculator)
-//             throws IOException, ParseException {
-//         PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("Test", 0);
-//         PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
+    public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+            ShotCalculator shotCalculator)
+            throws IOException, ParseException {
+        PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("Test", 0);
+        PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
 
-//         Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
+        Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
 
-//         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+        Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
-//         // Gets end pose of path
-//         // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
-//         // 1);
+        // Gets end pose of path
+        // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+        // 1);
 
-//         Command command = Commands.sequence(
-//                 drivetrain.followPathCommand(ST_SS),
+        Command command = Commands.sequence(
+                drivetrain.followPathCommand(ST_SS),
 
-//                 Commands.parallel(
-//                         Commands.deadline(
-//                                 // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
-//                                 drivetrain.followPathCommand(SS_ES),
-//                                 Commands.sequence(
-//                                         hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
-//                                         hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
-//                                         .repeatedly(),
-//                                 feeder.spinAtVelocityCommand(() -> Feeder.Constants.Velocity.NORMAL.value),
-//                                 shooter.spinAtVelocityCommand(() -> shotSupplier.get().getVelocity()),
-//                                 pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().getAngle()))));
-//         return new AutoRoutine("Test", command,
-//                 List.of(ST_SS, SS_ES),
-//                 STPose);
-//     }
-
+                Commands.parallel(
+                        Commands.deadline(
+                                // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
+                                drivetrain.followPathCommand(SS_ES),
+                                Commands.sequence(
+                                        hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
+                                        hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
+                                        .repeatedly(),
+                                feeder.spinAtVelocityCommand(() -> Feeder.Constants.Velocity.NORMAL.value),
+                                shooter.spinAtVelocityCommand(() -> shotSupplier.get().getVelocity()),
+                                pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().getAngle()))));
+        return new AutoRoutine("Test", command,
+                List.of(ST_SS, SS_ES),
+                STPose);
+    }
+}
 //     public static AutoRoutine HSCl(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
 //             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
 //             ShotCalculator shotCalculator)

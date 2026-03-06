@@ -82,12 +82,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        SWERVE_CONSTANTS.DRIVE_kP = 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
                         SWERVE_CONSTANTS.DRIVE_kI = 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
-                        SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
-                        SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
+                        SWERVE_CONSTANTS.DRIVE_kS = 0.14609;
+                        SWERVE_CONSTANTS.DRIVE_kV = 0.14609;
+                        SWERVE_CONSTANTS.DRIVE_kA = 0.096345;
+
+                        // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
+                        // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
+                        // SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
+                        // SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
 
                         SWERVE_CONSTANTS.STEER_kP = 100.0;
                         SWERVE_CONSTANTS.STEER_kI = 0.0;
@@ -285,6 +292,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
         }
 
+         /**
+          * Command to allow driver to control everything but robot rotation used for shoot on the move
+          * @param xSpeedSupplier x supplier
+          * @param ySpeedSupplier y supplier
+          * @param calculatedTheta calculated theta from shot calculator
+          * @return the command
+          */
         public Command sotmCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
                         Supplier<Angle> calculatedTheta) {
                 SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);

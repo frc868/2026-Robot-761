@@ -60,7 +60,7 @@ public class Vision extends SubsystemBase implements BaseVision {
             CAMERA_CONSTANTS.AVG_LATENCY = 30;
             CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
         }
-        //Transformation are relative to the lens of the camera somewhere
+        // Transformation are relative to the lens of the camera somewhere
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
                 // SHOOTER CAMERA
                 new Transform3d(
@@ -89,6 +89,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Units.degreesToRadians(270))),
         };
     }
+
     /**
      * The pose estimator to receive the latest robot position from (used for
      * logging and the "closest to last pose" strategy).
@@ -137,7 +138,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                     + "2026-rebuilt-welded-blue.json");
         } catch (IOException e) {
             e.printStackTrace();
-            //TODO this is welded but possibly change before match at andymark field
+            // TODO this is welded but possibly change before match at andymark field
             tagLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
         }
 
@@ -158,7 +159,6 @@ public class Vision extends SubsystemBase implements BaseVision {
         }
     }
 
-
     @Override
     public Pose3d[] getCameraPoses() {
         if (poseEstimator == null) {
@@ -172,7 +172,6 @@ public class Vision extends SubsystemBase implements BaseVision {
         Pose3d[] poseArray = new Pose3d[poses.size()];
         return poses.toArray(poseArray);
     }
-    
 
     @Override
     public Pose3d[] getAprilTagPoses() {
@@ -194,17 +193,17 @@ public class Vision extends SubsystemBase implements BaseVision {
         this.simPoseSupplier = simPoseSupplier;
     }
 
-     /**
+    /**
      * Updates vision estimates periodically.
      */
-    // @Override
-    // public void periodic() {
-    //     updateVisionEstimates();
-    // }
+    @Override
+    public void periodic() {
+        updateVisionEstimates();
+    }
 
     @Override
     public void updateVisionEstimates() {
-        if(poseEstimator == null){
+        if (poseEstimator == null) {
             return;
         }
 
@@ -277,47 +276,47 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     @Override
     public Pose3d[] getEstimatedRobotPoses() {
-        return new Pose3d[]{
+        return new Pose3d[] {
                 houndeye01.getLoggedEstimatedRobotPose(),
                 houndeye02.getLoggedEstimatedRobotPose(),
-                houndeye03.getLoggedEstimatedRobotPose()};
+                houndeye03.getLoggedEstimatedRobotPose() };
     }
 
     @Override
     public Pose3d[] getEstimatedPreciseRobotPoses() {
-       return new Pose3d[]{
-            houndeye01.getLoggedEstimatedTrigRobotPose(),
-            houndeye02.getLoggedEstimatedTrigRobotPose(),
-            houndeye03.getLoggedEstimatedTrigRobotPose()};
+        return new Pose3d[] {
+                houndeye01.getLoggedEstimatedTrigRobotPose(),
+                houndeye02.getLoggedEstimatedTrigRobotPose(),
+                houndeye03.getLoggedEstimatedTrigRobotPose() };
     }
 
     @Override
     public Pose3d[] getLastUsedRobotPoses() {
-        return new Pose3d[]{
-            latestUsedPoses[0],
-            latestUsedPoses[1],
-            latestUsedPoses[2]};
+        return new Pose3d[] {
+                latestUsedPoses[0],
+                latestUsedPoses[1],
+                latestUsedPoses[2] };
     }
 
     @Override
     public Pose3d[] getLastUsedPreciseRobotPoses() {
-        return new Pose3d[]{
-            latestUsedTrigPoses[0],
-            latestUsedTrigPoses[1],
-            latestUsedTrigPoses[2]};
+        return new Pose3d[] {
+                latestUsedTrigPoses[0],
+                latestUsedTrigPoses[1],
+                latestUsedTrigPoses[2] };
     }
 
     @Override
     public Pose3d[] getDetectedAprilTags() {
         Pose3d[][] detectedTags = {
-            houndeye01.getLoggedDetectedAprilTags(),
-            houndeye02.getLoggedDetectedAprilTags(),
-            houndeye03.getLoggedDetectedAprilTags()};
+                houndeye01.getLoggedDetectedAprilTags(),
+                houndeye02.getLoggedDetectedAprilTags(),
+                houndeye03.getLoggedDetectedAprilTags() };
         int totalSize = 0;
-        for(Pose3d[] tags : detectedTags){
+        for (Pose3d[] tags : detectedTags) {
             totalSize += tags.length;
         }
-         Pose3d[] result = new Pose3d[totalSize];
+        Pose3d[] result = new Pose3d[totalSize];
         for (int i = 0; i < totalSize; i++) {
             result[i] = Pose3d.kZero;
         }

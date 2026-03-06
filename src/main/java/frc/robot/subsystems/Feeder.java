@@ -72,6 +72,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
     private final VoltageOut voltageRequest = new VoltageOut(0)
             .withEnableFOC(true)
             .withUseTimesync(true);
+            
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0)
             .withEnableFOC(true);
 

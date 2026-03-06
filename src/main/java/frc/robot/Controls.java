@@ -23,7 +23,7 @@ public class Controls {
                 // 1.0));
                 // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() ->
                 // -1.0));
-
+                                
                 Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
                 drivetrain.setDefaultCommand(
@@ -36,7 +36,7 @@ public class Controls {
                                 drivetrain.sotmCommand(
                                                 () -> joystick.getY(),
                                                 () -> joystick.getX(),
-                                                () -> Units.Degrees.of(22.5)));
+                                                () -> Units.Radians.of(1)));
 
                 // Bottom thingy
                 joystick.centerTopHatUp().toggleOnTrue(
@@ -45,7 +45,7 @@ public class Controls {
                                                 hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
                                                 .repeatedly());
 
-                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(12)));
+                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(6)));
 
                 joystick.centerTopHatRight()
                                 .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)));
@@ -54,6 +54,9 @@ public class Controls {
 
                 joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(9)));
 
+                joystick.redButton().toggleOnTrue(feeder.setOverridenSpeedCommand(() -> .75)
+                                .alongWith(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)))
+                                .alongWith(intake.setVoltageCommand(() -> Units.Volts.of(6))));
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
@@ -67,13 +70,12 @@ public class Controls {
                 controller.x().onTrue(drivetrain.resetGyroCommand());
                 controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
 
-                
                 // controller.a().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kForward));
                 // controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
 
-        controller.a().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
+                controller.a().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
         }
 
