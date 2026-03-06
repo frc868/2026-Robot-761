@@ -66,16 +66,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         private static final double GEAR_RATIO = 9.0 / 7.0;
 
-        public static enum Velocity {
-            NORMAL(50),
-            REVERSE(-5.0);
+        public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
 
-            public final AngularVelocity value;
-
-            private Velocity(double rotationsPerSecond) {
-                this.value = Units.RotationsPerSecond.of(rotationsPerSecond);
-            }
-        }
     }
 
     private final VoltageOut voltageRequest = new VoltageOut(0)

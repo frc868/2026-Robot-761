@@ -27,11 +27,14 @@ public class Music extends SubsystemBase {
         songList.add("music/pirate.chrp");
         songList.add("music/mario_theme.chrp");
         songList.add("music/megalovania.chrp");
-        songList.add("music/mario_theme.chrp");
         songList.add("music/chill_music.chrp");
         songList.add("music/star_wars_2.chrp");
         songList.add("music/star_wars_1.chrp");
         songList.add("music/rickroll.chrp");
+        songList.add("music/imperial_march.chrp");
+        songList.add("music/megalovania2.chrp");
+        songList.add("music/national_anthem.chrp");
+
     }
 
     public void addInstrument(TalonFX motor, int orchestraIndex) {

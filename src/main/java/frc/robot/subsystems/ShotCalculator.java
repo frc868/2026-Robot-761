@@ -40,15 +40,16 @@ public class ShotCalculator extends SubsystemBase {
         public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
         public static final Distance WHEEL_RADIUS = Units.Inches.of(1.5);
     }
-
+    //Add all subsystems needed for shot calculating
     private final Drivetrain drivetrain;
+    //Typically only drivetrain would be here, but need angleadjust cuz of linkage
     private final Pivot pivot;
 
     public ShotCalculator(Drivetrain drivetrain, Pivot pivot) {
         this.drivetrain = drivetrain;
         this.pivot = pivot;
     }
-
+    //initialize latestshotdata variable
     @Log
     public ShotData latestShotData = new ShotData(Units.Degrees.of(0), Units.RadiansPerSecond.of(0),
             Units.Degrees.of(0));
@@ -58,7 +59,8 @@ public class ShotCalculator extends SubsystemBase {
         // Every 20ms, calculate a new shot for the robot to aim for
         latestShotData = shootOnTheMove(true, drivetrain);
     }
-
+    
+    //Class for shotdata
     public static class ShotData {
 
         private Angle angle;
