@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
@@ -20,11 +21,17 @@ import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.MutAngle;
+import edu.wpi.first.units.measure.MutAngularVelocity;
+import edu.wpi.first.units.measure.MutVoltage;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Arm.Constants.LEFT_MOTOR;
+import frc.robot.subsystems.Arm.Constants.Position;
+import frc.robot.subsystems.Arm.Constants.RIGHT_MOTOR;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 
@@ -33,6 +40,10 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
 import static frc.robot.subsystems.Arm.Constants.*;
@@ -117,6 +128,14 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
     /** Request object for stopping the motor. */
     private final NeutralOut stopRequest = new NeutralOut();
+    /** The System Identification (SysId) routine of the hood */
+    private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
     public Arm() {
 
@@ -152,6 +171,21 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
         SignalManager.register("canivore", positionSignal, velocitySignal, accelerationSignal, voltageSignal);
 
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("shooterHood_motor")
+                                    .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
+                                            Volts))
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(positionSignal.getValueAsDouble(),
+                                            Rotations))
+                                    .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
+                                            RotationsPerSecond));
+                        },
+                        this));
     }
 
     /** Safety check for running commands */
@@ -274,5 +308,26 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
         return pivotAngle;
     }
+    
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("shooterHood.sysIdQuasistatic");
+    }
 
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("shooterHood.sysIdDynamic");
+    }
 }

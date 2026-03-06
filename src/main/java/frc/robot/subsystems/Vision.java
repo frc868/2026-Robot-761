@@ -197,10 +197,10 @@ public class Vision extends SubsystemBase implements BaseVision {
      /**
      * Updates vision estimates periodically.
      */
-    @Override
-    public void periodic() {
-        updateVisionEstimates();
-    }
+    // @Override
+    // public void periodic() {
+    //     updateVisionEstimates();
+    // }
 
     @Override
     public void updateVisionEstimates() {

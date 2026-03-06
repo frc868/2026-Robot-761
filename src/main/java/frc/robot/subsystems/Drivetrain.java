@@ -82,7 +82,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
+                        SWERVE_CONSTANTS.DRIVE_kP = 0.0;
                         SWERVE_CONSTANTS.DRIVE_kI = 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = 0.0;
                         SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
@@ -308,10 +308,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
 
                         if (Utils.shouldFlipValueToRed())
-                                rotationController.setGoal(calculatedTheta.get().in(Degrees) + Math.PI);
+                                rotationController.setGoal(calculatedTheta.get().in(Radians) + Math.PI);
                         else
-                                rotationController.setGoal(calculatedTheta.get().in(Degrees));
-
+                                rotationController.setGoal(calculatedTheta.get().in(Radians));
+                        
                         double theta = rotationController.calculate(
                                         drivetrain.getRotation().getRadians());
 

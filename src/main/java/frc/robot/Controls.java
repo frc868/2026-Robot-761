@@ -1,5 +1,7 @@
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Degrees;
+
 import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
@@ -34,7 +36,7 @@ public class Controls {
                                 drivetrain.sotmCommand(
                                                 () -> joystick.getY(),
                                                 () -> joystick.getX(),
-                                                () -> shotSupplier.get().getTheta()));
+                                                () -> Units.Degrees.of(22.5)));
 
                 // Bottom thingy
                 joystick.centerTopHatUp().toggleOnTrue(
@@ -66,10 +68,12 @@ public class Controls {
                 controller.y().onTrue(RobotCommands.resetAllSubsystemsCommand(climber, autoClimber, arm, pivot));
 
                 
-                controller.a().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kForward));
-                controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
-                controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
-                controller.y().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
+                // controller.a().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kForward));
+                // controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
+                // controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
+                // controller.y().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
+
+        controller.a().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
         }
 
