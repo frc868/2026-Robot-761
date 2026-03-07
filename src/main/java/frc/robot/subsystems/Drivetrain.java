@@ -82,19 +82,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
-                        SWERVE_CONSTANTS.DRIVE_kI = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = 0.14609;
-                        SWERVE_CONSTANTS.DRIVE_kV = 0.14609;
-                        SWERVE_CONSTANTS.DRIVE_kA = 0.096345;
-
                         // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
                         // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
                         // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
-                        // SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
-                        // SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
+                        // SWERVE_CONSTANTS.DRIVE_kS = 0.14609;
+                        // SWERVE_CONSTANTS.DRIVE_kV = 0.14609;
+                        // SWERVE_CONSTANTS.DRIVE_kA = 0.096345;
+
+                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
+                        SWERVE_CONSTANTS.DRIVE_kI = 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kD = 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
+                        SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
+                        SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
 
                         SWERVE_CONSTANTS.STEER_kP = 100.0;
                         SWERVE_CONSTANTS.STEER_kI = 0.0;
@@ -117,7 +117,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                         SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(6);
                         SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(1.0);
-                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(10);
+                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(20);
                         SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(15);
 
                         SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
@@ -134,28 +134,30 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 1;
                         public static final int STEER_ID = 2;
                         public static final int ENCODER_ID = 31;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.123046875);
-                }
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.370605);
+                }       
 
                 public static final class FrontRight {
                         public static final int DRIVE_ID = 3;
                         public static final int STEER_ID = 4;
                         public static final int ENCODER_ID = 32;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.32470703125);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.179199 );
                 }
 
                 public static final class BackLeft {
                         public static final int DRIVE_ID = 5;
                         public static final int STEER_ID = 6;
                         public static final int ENCODER_ID = 33;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.218262 );
+                        //                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
+
                 }
 
                 public static final class BackRight {
                         public static final int DRIVE_ID = 7;
                         public static final int STEER_ID = 8;
                         public static final int ENCODER_ID = 34;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.197021484375);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.308594 );
                 }
 
                 public static final double XY_kP = 8;
@@ -247,7 +249,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         private final ProfiledPIDController rotationController = new ProfiledPIDController(
                         SWERVE_CONSTANTS.STEER_kP, SWERVE_CONSTANTS.STEER_kI, SWERVE_CONSTANTS.STEER_kD,
-                        THETA_CONSTRAINTS);
+                        THETA_CONSTRAINTS);     
 
         private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD,
                         new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond),
@@ -280,7 +282,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         BackRight.DRIVE_ID, BackRight.STEER_ID, BackRight.ENCODER_ID,
                         CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
                         BackRight.ENCODER_OFFSET, SWERVE_CONSTANTS);
-
+        @Log
         public final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
                         frontLeft, frontRight, backLeft, backRight,
                         pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,

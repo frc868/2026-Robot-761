@@ -308,7 +308,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
         return pivotAngle;
     }
-    
+
     /**
      * A command to run the WPILib System Identification routine quasistatically in
      * the desired direction
@@ -329,5 +329,15 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      */
     public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
         return sysIdRoutine.dynamic(direction).withName("shooterHood.sysIdDynamic");
+    }
+
+    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
+        return startEnd(() -> {
+            leftMotor.setVoltage(voltageSupplier.get().in(Volts));
+            rightMotor.setVoltage(voltageSupplier.get().in(Volts));
+        }, () -> {
+            leftMotor.stopMotor();
+            rightMotor.stopMotor();
+        }).withName("Intake.setVoltageCommand");
     }
 }
