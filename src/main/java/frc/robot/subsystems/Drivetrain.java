@@ -32,6 +32,7 @@ import com.pathplanner.lib.path.GoalEndState;
 import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
+import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
@@ -51,6 +52,7 @@ import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
@@ -61,6 +63,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -83,13 +86,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
-                        SWERVE_CONSTANTS.DRIVE_kI = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = 0.14609;
-                        SWERVE_CONSTANTS.DRIVE_kV = 0.14609;
-                        SWERVE_CONSTANTS.DRIVE_kA = 0.096345;
-
                         // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
                         // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
                         // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
@@ -97,12 +93,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
                         // SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
 
-                        SWERVE_CONSTANTS.STEER_kP = 100.0;
-                        SWERVE_CONSTANTS.STEER_kI = 0.0;
-                        SWERVE_CONSTANTS.STEER_kD = 1.0;
-                        SWERVE_CONSTANTS.STEER_kS = 0;
-                        SWERVE_CONSTANTS.STEER_kV = 0;
-                        SWERVE_CONSTANTS.STEER_kA = 0;
+                        SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
+                        SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
+                        SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
+
+                        SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
+                        SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
+                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
+                        SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0 : 0.0;
+                        SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0 : 0.0;
+                        SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0 : 0.0;
 
                         SWERVE_CONSTANTS.DRIVE_GEARING = 5.14;
                         SWERVE_CONSTANTS.STEER_GEARING = 24.0;
@@ -215,6 +218,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final TrapezoidProfile.Constraints THETA_CONSTRAINTS = new TrapezoidProfile.Constraints(
                                 5,
                                 12);
+
+                public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
+                                new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
+                                                DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
+                                SWERVE_MODULE_LOCATIONS);
         }
 
         private final CANBus CANBus = new CANBus("canivore");
@@ -285,6 +293,30 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
                                 ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
+        }
+
+        // TODO FIGURE WHY THIS HERE
+        private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
+
+        @Override
+        public void periodic() {
+                drivetrain.drawRobotOnField(AutoManager.getInstance().getField());
+        }
+
+        public void simulationPeriodic() {
+                SwerveModulePosition[] currentPositions = drivetrain.getModulePositions();
+                SwerveModulePosition[] deltas = new SwerveModulePosition[4];
+
+                for (int i = 0; i < 4; i++) {
+                        deltas[i] = new SwerveModulePosition(
+                                        currentPositions[i].distanceMeters - lastModulePositions[i].distanceMeters,
+                                        currentPositions[i].angle);
+                }
+
+                pigeon.getSimState().setRawYaw(pigeon.getYaw().getValueAsDouble() +
+                                Units.radiansToDegrees(KINEMATICS.toTwist2d(deltas).dtheta));
+
+                lastModulePositions = currentPositions;
         }
 
         /**

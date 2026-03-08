@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
@@ -19,14 +20,22 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
+import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
+import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
 
 import static frc.robot.subsystems.Shooter.Constants.*;
 
@@ -48,16 +57,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
 
         public static final class MOTION_MAGIC {
-            private static final double kS = 0.235;
             // 6.57309 rps for 1 voltage
             // .1521
-            private static final double kV = 0.1541; // voltage for 1 rps
-            private static final double kG = 0.0;
-            private static final double kA = 0.0;
+            private static final double kS = RobotBase.isReal() ? 0.235 : 0.02;
 
-            private static final double kP = 0.33;
-            private static final double kI = 0.0;
-            private static final double kD = 0.0;
+            private static final double kV = RobotBase.isReal() ? 0.1541 : 0.115;
+            private static final double kA = RobotBase.isReal() ? 0.08233 : 0.004;
+
+            private static final double kP = RobotBase.isReal() ? 1.7 : 0.16;
+            private static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
+            private static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 
             private static final double MAX_ACCELERATION = 20.0;
             private static final double MAX_VELOCITY = 80.0;
@@ -68,8 +77,20 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
 
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(2);
+        /** The moment of inertia of the flywheel */
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
+
     }
 
+    private FlywheelSim sim = new FlywheelSim(
+            LinearSystemId.createFlywheelSystem(
+                    MOTOR_GEARBOX_REPR,
+                    MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+                    GEAR_RATIO),
+            MOTOR_GEARBOX_REPR);
+            
     private final VoltageOut voltageRequest = new VoltageOut(0)
             .withEnableFOC(true)
             .withUseTimesync(true);
@@ -103,7 +124,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 .withStatorCurrentLimitEnable(true);
 
         leftConfig.Slot0.kS = MOTION_MAGIC.kS;
-        leftConfig.Slot0.kG = MOTION_MAGIC.kG;
         leftConfig.Slot0.kV = MOTION_MAGIC.kV;
         leftConfig.Slot0.kA = MOTION_MAGIC.kA;
         leftConfig.Slot0.kP = MOTION_MAGIC.kP;
@@ -122,7 +142,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 .withStatorCurrentLimitEnable(true);
 
         rightConfig.Slot0.kS = MOTION_MAGIC.kS;
-        rightConfig.Slot0.kG = MOTION_MAGIC.kG;
         rightConfig.Slot0.kV = MOTION_MAGIC.kV;
         rightConfig.Slot0.kA = MOTION_MAGIC.kA;
         rightConfig.Slot0.kP = MOTION_MAGIC.kP;
@@ -151,6 +170,20 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         music.addInstrument(leftMotor, 1);
         music.addInstrument(rightMotor, 2);
 
+    }
+
+    @Override
+    public void simulationPeriodic() {
+        // set the input (the voltage of the motor)
+        sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
+        // update the sim
+        sim.update(0.020);
+
+        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+
+        leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+        rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
     }
 
     public void stop() {
