@@ -1,6 +1,5 @@
 package frc.robot;
 
-
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -8,6 +7,12 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Distance;
 
 public class Constants {
+    public static final class Controls {
+        public static final double SLEW_RATE = 3.0; // TODO
+        public static final double DEADBAND = 0.1; // TODO
+        public static final double CURVE = 2.0; // TODO
+
+    }
 
     public static class FIELD_CONSTANTS {
         public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
@@ -27,8 +32,6 @@ public class Constants {
         public static final Rotation2d CLIMB_THETA = new Rotation2d(Units.Degrees.of(90));
         public static final Pose2d CLIMB_POS = new Pose2d(CLIMB_XY, CLIMB_THETA);
     }
-
-
 
     public class FieldConstants {
 

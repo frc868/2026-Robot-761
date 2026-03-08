@@ -9,6 +9,7 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 
@@ -19,10 +20,6 @@ public class Controls {
                         ShotCalculator shotCalculator, Music music) {
 
                 CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
-                // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() ->
-                // 1.0));
-                // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() ->
-                // -1.0));
 
                 Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
@@ -31,6 +28,7 @@ public class Controls {
                                                 () -> -joystick.getY(),
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
+
 
                 joystick.triggerSoftPress().whileTrue(
                                 drivetrain.sotmCommand(
@@ -57,10 +55,11 @@ public class Controls {
                 joystick.redButton().toggleOnTrue(feeder.setOverridenSpeedCommand(() -> .75)
                                 .alongWith(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)))
                                 .alongWith(intake.setVoltageCommand(() -> Units.Volts.of(6))));
+                
+                joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> 0.5));
+                joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
 
-                joystick.bottomHatUp().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(6)));
-                joystick.bottomHatDown().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-6)));
-
+                joystick.blackThumbButton().onTrue(drivetrain.disableControlledRotateCommand());
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
@@ -83,17 +82,14 @@ public class Controls {
                 // controller.b().whileTrue(feeder.setVoltageCommand(() -> Units.Volts.of(4)));
                 // controller.x().whileTrue(feeder.setVoltageCommand(() -> Units.Volts.of(5)));
                 // controller.y().whileTrue(feeder.setVoltageCommand(() -> Units.Volts.of(6)));
-                
-                controller.a().whileTrue(autoClimber.setVoltageCommand(()->Units.Volts.of(-6)));
-                controller.b().whileTrue(autoClimber.setVoltageCommand(()->Units.Volts.of(6)));
-                
-                controller.x().whileTrue(autoClimber.setOverridenSpeedCommand(()->-0.5));
-                controller.y().whileTrue(autoClimber.setOverridenSpeedCommand(()->0.5));
 
-                
+                // controller.a().whileTrue(autoClimber.setVoltageCommand(() -> Units.Volts.of(-6)));
+                // controller.b().whileTrue(autoClimber.setVoltageCommand(() -> Units.Volts.of(6)));
 
-                controller.rightTrigger().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
+                // controller.x().whileTrue(autoClimber.setOverridenSpeedCommand(() -> -0.5));
+                // controller.y().whileTrue(autoClimber.setOverridenSpeedCommand(() -> 0.5));
 
+                controller.rightTrigger().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
         }
 

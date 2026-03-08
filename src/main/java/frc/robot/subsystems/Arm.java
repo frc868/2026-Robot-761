@@ -53,7 +53,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
 
-        public static final double LINKAGE_RATIO = 0.0; // TODO
+        public static final double LINKAGE_RATIO = 1.0; // TODO
         public static final double GEAR_RATIO = 23.0;
         public static final Angle TOLERANCE = Degrees.of(3);
         public static final Angle LINKAGE_OFFSET = Units.Degrees.of(0.0);

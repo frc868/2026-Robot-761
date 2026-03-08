@@ -45,6 +45,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -67,13 +68,13 @@ import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-
+import frc.robot.Constants.Controls;
 import frc.robot.subsystems.Drivetrain.Constants.BackLeft;
 import frc.robot.subsystems.Drivetrain.Constants.BackRight;
-import frc.robot.subsystems.Drivetrain.Constants.Controls;
 import frc.robot.subsystems.Drivetrain.Constants.FrontLeft;
 import frc.robot.subsystems.Drivetrain.Constants.FrontRight;
 
+import static frc.robot.Constants.*;
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
 @LoggedObject
@@ -82,19 +83,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
-                        // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kS = 0.14609;
-                        // SWERVE_CONSTANTS.DRIVE_kV = 0.14609;
-                        // SWERVE_CONSTANTS.DRIVE_kA = 0.096345;
-
                         SWERVE_CONSTANTS.DRIVE_kP = 1.3;
                         SWERVE_CONSTANTS.DRIVE_kI = 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
-                        SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
-                        SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
+                        SWERVE_CONSTANTS.DRIVE_kS = 0.14609;
+                        SWERVE_CONSTANTS.DRIVE_kV = 0.14609;
+                        SWERVE_CONSTANTS.DRIVE_kA = 0.096345;
+
+                        // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
+                        // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
+                        // SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
+                        // SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
 
                         SWERVE_CONSTANTS.STEER_kP = 100.0;
                         SWERVE_CONSTANTS.STEER_kI = 0.0;
@@ -117,8 +118,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                         SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(6);
                         SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(1.0);
-                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(20);
-                        SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(15);
+                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200); // Old 10
+                        SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI); // Old
+                                                                                                                // 15
 
                         SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
                         SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -134,30 +136,28 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 1;
                         public static final int STEER_ID = 2;
                         public static final int ENCODER_ID = 31;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.370605);
-                }       
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.123046875);
+                }
 
                 public static final class FrontRight {
                         public static final int DRIVE_ID = 3;
                         public static final int STEER_ID = 4;
                         public static final int ENCODER_ID = 32;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.179199 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.32470703125);
                 }
 
                 public static final class BackLeft {
                         public static final int DRIVE_ID = 5;
                         public static final int STEER_ID = 6;
                         public static final int ENCODER_ID = 33;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.218262 );
-                        //                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
-
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
                 }
 
                 public static final class BackRight {
                         public static final int DRIVE_ID = 7;
                         public static final int STEER_ID = 8;
                         public static final int ENCODER_ID = 34;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.308594 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.197021484375);
                 }
 
                 public static final double XY_kP = 8;
@@ -212,13 +212,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final String CAN_BUS = ("canivore");
                 public static final int PIGEON_ID = 35;
 
-                public static final class Controls {
-                        public static final double SLEW_RATE = 3.0; // TODO
-                        public static final double DEADBAND = 0.1; // TODO
-                        public static final double CURVE = 2; // TODO
-
-                }
-
                 public static final TrapezoidProfile.Constraints THETA_CONSTRAINTS = new TrapezoidProfile.Constraints(
                                 5,
                                 12);
@@ -249,7 +242,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         private final ProfiledPIDController rotationController = new ProfiledPIDController(
                         SWERVE_CONSTANTS.STEER_kP, SWERVE_CONSTANTS.STEER_kI, SWERVE_CONSTANTS.STEER_kD,
-                        THETA_CONSTRAINTS);     
+                        THETA_CONSTRAINTS);
 
         private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD,
                         new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond),
@@ -282,7 +275,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         BackRight.DRIVE_ID, BackRight.STEER_ID, BackRight.ENCODER_ID,
                         CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
                         BackRight.ENCODER_OFFSET, SWERVE_CONSTANTS);
-        @Log
+
         public final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
                         frontLeft, frontRight, backLeft, backRight,
                         pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,
@@ -294,17 +287,25 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
         }
 
-         /**
-          * Command to allow driver to control everything but robot rotation used for shoot on the move
-          * @param xSpeedSupplier x supplier
-          * @param ySpeedSupplier y supplier
-          * @param calculatedTheta calculated theta from shot calculator
-          * @return the command
-          */
+        /**
+         * Command to allow driver to control everything but robot rotation used for
+         * shoot on the move
+         * 
+         * @param xSpeedSupplier  x supplier
+         * @param ySpeedSupplier  y supplier
+         * @param calculatedTheta calculated theta from shot calculator
+         * @return the command
+         */
         public Command sotmCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
                         Supplier<Angle> calculatedTheta) {
                 SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
                 SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
+
+                double goal = calculatedTheta.get().in(Radians);
+                if (Utils.shouldFlipValueToRed())
+                        goal += Math.PI;
+                rotationController.setGoal(goal);
+                isControlledRotationEnabled = true;
 
                 return run(() -> {
 
@@ -323,13 +324,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
 
-                        if (Utils.shouldFlipValueToRed())
-                                rotationController.setGoal(calculatedTheta.get().in(Radians) + Math.PI);
-                        else
-                                rotationController.setGoal(calculatedTheta.get().in(Radians));
-                        
-                        double theta = rotationController.calculate(
-                                        drivetrain.getRotation().getRadians());
+                        double theta = rotationController.calculate(drivetrain.getRotation().getRadians());
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, theta), DriveMode.FIELD_ORIENTED);
                 }).withName("drivetrain.teleopDrive");
@@ -381,9 +376,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         }
                         isControlledRotationEnabled = true;
                         if (Utils.shouldFlipValueToRed())
-                                rotationController.setGoal(angleSupplier.get().in(Degrees) + Math.PI);
+                                rotationController.setGoal(angleSupplier.get().in(Radians) + Math.PI);
                         else
-                                rotationController.setGoal(angleSupplier.get().in(Degrees));
+                                rotationController.setGoal(angleSupplier.get().in(Radians));
                 }).withName("drivetrain.controlledRotate");
         }
 
