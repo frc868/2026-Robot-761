@@ -20,7 +20,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.*;
 
 public class RobotContainer {
-  
+
   Music music = new Music();
   @Log(groups = "subsystems")
   Drivetrain drivetrain = new Drivetrain();
@@ -55,7 +55,7 @@ public class RobotContainer {
 
   public RobotContainer() {
     configureBindings();
-    // configureAuto();
+    configureAuto();
 
     LoggingManager.getInstance().registerObject(this);
     DataLogManager.logNetworkTables(true);
@@ -63,18 +63,20 @@ public class RobotContainer {
     DataLogManager.start();
     SignalLogger.enableAutoLogging(true); // TURN BACK WHEN DONE WITH SYSID TESTING
 
-    // vision.setSimPoseSupplier(drivetrain.drivetrain::getSimPose);
-    // vision.setPoseEstimator(drivetrain.drivetrain.getPoseEstimator());
-    // vision.setChassisSpeedsSupplier(drivetrain.drivetrain::getChassisSpeeds);
-    // vision.setHeadingSupplier(drivetrain.drivetrain::getRotation);
-    // vision.setVisionMeasurementConsumer(drivetrain.drivetrain::addVisionMeasurement);
-    // vision.setPreciseVisionMeasurementConsumer(drivetrain.drivetrain::addPreciseVisionMeasurement);
+    vision.setSimPoseSupplier(drivetrain.drivetrain::getSimPose);
+    vision.setPoseEstimator(drivetrain.drivetrain.getPoseEstimator());
+    vision.setChassisSpeedsSupplier(drivetrain.drivetrain::getChassisSpeeds);
+    vision.setHeadingSupplier(drivetrain.drivetrain::getRotation);
+    vision.setVisionMeasurementConsumer(drivetrain.drivetrain::addVisionMeasurement);
+    vision.setPreciseVisionMeasurementConsumer(drivetrain.drivetrain::addPreciseVisionMeasurement);
 
   }
 
   private void configureBindings() {
-    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-        autoClimber, intake, hopper, feeder, shotCalculator, music);
+    Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+        shotCalculator, music);
+    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+    //     autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, music);
@@ -86,11 +88,14 @@ public class RobotContainer {
       AutoManager.getInstance().addRoutine(
           Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
       // AutoManager.getInstance().addRoutine(
-      //     Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      // Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
       // AutoManager.getInstance().addRoutine(
-      //     Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      // Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
       // AutoManager.getInstance().addRoutine(
-      //     Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      // Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

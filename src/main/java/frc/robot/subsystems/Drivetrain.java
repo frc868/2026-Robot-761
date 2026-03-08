@@ -46,7 +46,6 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -184,8 +183,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final double TRACK_WIDTH = Units.inchesToMeters(22.0);
                 public static final double WHEEL_BASE = Units.inchesToMeters(22.0);
 
-                public static final Mass ROBOT_MASS = Pounds.of(50); // TODO simvalue
-                public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.01); // TODO
+                public static final Mass ROBOT_MASS = Pounds.of(135); // TODO simvalue
+                public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0); // TODO
 
                 /** The coefficient of friction of the drive wheel on the playing field */
                 public static final double WHEEL_COF = 1.3; // TODO
@@ -263,6 +262,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
                                         DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
                         SWERVE_MODULE_LOCATIONS);
+
         @Log(groups = "modules")
         private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(
                         FrontLeft.DRIVE_ID, FrontLeft.STEER_ID, FrontLeft.ENCODER_ID,
@@ -283,7 +283,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         BackRight.DRIVE_ID, BackRight.STEER_ID, BackRight.ENCODER_ID,
                         CAN_BUS, DRIVE_INVERTED, STEER_INVERTED, ENCODER_INVERTED,
                         BackRight.ENCODER_OFFSET, SWERVE_CONSTANTS);
-
+        @Log
         public final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
                         frontLeft, frontRight, backLeft, backRight,
                         pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,
@@ -510,8 +510,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Override
         public Command followPathCommand(PathPlannerPath path) {
-                return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds,
-                                drivetrain::driveClosedLoop,
+                return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds, drivetrain::driveClosedLoop,
                                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                                                 new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)

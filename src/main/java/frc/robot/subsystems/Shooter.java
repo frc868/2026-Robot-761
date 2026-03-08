@@ -70,14 +70,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final class MOTION_MAGIC {
             // 6.57309 rps for 1 voltage
             // .1521
-            private static final double kS = RobotBase.isReal() ? 0.235 : 0.02;
+            private static final double kS = RobotBase.isReal() ? 0.235 : 0.0;
 
-            private static final double kV = RobotBase.isReal() ? 0.1541 : 0.115;
-            private static final double kA = RobotBase.isReal() ? 0.08233 : 0.004;
+            private static final double kV = RobotBase.isReal() ? 0.1541 : 0.09;
+            private static final double kA = RobotBase.isReal() ? 0.08233 : 0.002;
 
-            private static final double kP = RobotBase.isReal() ? 1.7 : 0.16;
+            private static final double kP = RobotBase.isReal() ? 1.7 : 0.12;
             private static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
-            private static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
+            private static final double kD = RobotBase.isReal() ? 0.0 : 0.003;
 
             private static final double MAX_ACCELERATION = 20.0;
             private static final double MAX_VELOCITY = 80.0;
@@ -99,7 +99,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             LinearSystemId.createFlywheelSystem(
                     MOTOR_GEARBOX_REPR,
                     MOMENT_OF_INERTIA.in(KilogramSquareMeters),
-                    GEAR_RATIO),
+                    Constants.GEAR_RATIO),
             MOTOR_GEARBOX_REPR);
 
     private final VoltageOut voltageRequest = new VoltageOut(0)
@@ -192,11 +192,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         // update the sim
         sim.update(0.020);
 
-        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
-        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(Constants.GEAR_RATIO));
+        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(Constants.GEAR_RATIO));
 
-        leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
-        rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+        leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(Constants.GEAR_RATIO));
+        rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(Constants.GEAR_RATIO));
     }
 
     public void stop() {
@@ -247,10 +247,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 .withName("elevator.coastMotors");
     }
 
-    public Command setVoltageCommand(Voltage voltage) {
+    public Command setVoltageCommand(Supplier<Voltage> voltage) {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            leftMotor.setControl(voltageRequest.withOutput(voltage));
+            leftMotor.setControl(voltageRequest.withOutput(voltage.get()));
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
