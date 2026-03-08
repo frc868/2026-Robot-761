@@ -1,8 +1,8 @@
 package frc.robot.subsystems;
 
-
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -20,11 +20,20 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.MutAngle;
+import edu.wpi.first.units.measure.MutAngularVelocity;
+import edu.wpi.first.units.measure.MutVoltage;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
+import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Feeder.Constants.*;
 
 @LoggedObject
@@ -72,7 +81,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
     private final VoltageOut voltageRequest = new VoltageOut(0)
             .withEnableFOC(true)
             .withUseTimesync(true);
-            
+
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0)
             .withEnableFOC(true);
 
@@ -80,6 +89,13 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
     private TalonFX motor = new TalonFX(CAN_ID, "canivore");
 
     private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+    private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<AngularAcceleration> accelerationSignal;
@@ -118,6 +134,22 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
         SignalManager.register("canivore", voltageSignal, accelerationSignal,
                 velocitySignal);
 
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("shooter_motors")
+                                    .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
+                                            Volts))
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(
+                                            motor.getPosition().getValue().in(Rotations),
+                                            Rotations))
+                                    .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
+                                            RotationsPerSecond));
+                        },
+                        this));
     }
 
     public void stop() {
@@ -179,4 +211,25 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
         }).withName("Feeder.runRollersCommand");
     }
 
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("shooter.sysIdQuasistatic");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("shooter.sysIdDynamic");
+    }
 }

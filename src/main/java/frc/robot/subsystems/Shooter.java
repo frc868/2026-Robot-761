@@ -2,15 +2,22 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 
@@ -27,12 +34,16 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.units.measure.MutAngle;
+import edu.wpi.first.units.measure.MutAngularVelocity;
+import edu.wpi.first.units.measure.MutVoltage;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.Shooter.Constants.LEFT_MOTOR;
 import frc.robot.subsystems.Shooter.Constants.MOTION_MAGIC;
 import frc.robot.subsystems.Shooter.Constants.RIGHT_MOTOR;
@@ -90,7 +101,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                     MOMENT_OF_INERTIA.in(KilogramSquareMeters),
                     GEAR_RATIO),
             MOTOR_GEARBOX_REPR);
-            
+
     private final VoltageOut voltageRequest = new VoltageOut(0)
             .withEnableFOC(true)
             .withUseTimesync(true);
@@ -102,8 +113,15 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Log
     private TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
 
-    private TalonFXConfiguration leftConfig = new TalonFXConfiguration();
-    private TalonFXConfiguration rightConfig = new TalonFXConfiguration();
+    private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+    private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<AngularAcceleration> accelerationSignal;
@@ -111,53 +129,32 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     private final StatusSignal<Angle> positionSignal;
 
     public Shooter(Music music) {
-        leftMotor.getClosedLoopReference().setUpdateFrequency(50);
-        leftMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
-        rightMotor.getClosedLoopReference().setUpdateFrequency(50);
-        rightMotor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
-        leftConfig.MotorOutput
+        motorConfig.MotorOutput
                 .withInverted(LEFT_MOTOR.INVERTED)
                 .withNeutralMode(NeutralModeValue.Coast);
-        leftConfig.CurrentLimits
+        motorConfig.CurrentLimits
                 .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
                 .withStatorCurrentLimitEnable(true);
 
-        leftConfig.Slot0.kS = MOTION_MAGIC.kS;
-        leftConfig.Slot0.kV = MOTION_MAGIC.kV;
-        leftConfig.Slot0.kA = MOTION_MAGIC.kA;
-        leftConfig.Slot0.kP = MOTION_MAGIC.kP;
-        leftConfig.Slot0.kI = MOTION_MAGIC.kI;
-        leftConfig.Slot0.kD = MOTION_MAGIC.kD;
+        motorConfig.Slot0.kS = MOTION_MAGIC.kS;
+        motorConfig.Slot0.kV = MOTION_MAGIC.kV;
+        motorConfig.Slot0.kA = MOTION_MAGIC.kA;
+        motorConfig.Slot0.kP = MOTION_MAGIC.kP;
+        motorConfig.Slot0.kI = MOTION_MAGIC.kI;
+        motorConfig.Slot0.kD = MOTION_MAGIC.kD;
 
-        leftConfig.MotionMagic.MotionMagicAcceleration = MOTION_MAGIC.MAX_ACCELERATION;
-        leftConfig.MotionMagic.MotionMagicCruiseVelocity = MOTION_MAGIC.MAX_VELOCITY;
-        leftConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
+        motorConfig.MotionMagic.MotionMagicAcceleration = MOTION_MAGIC.MAX_ACCELERATION;
+        motorConfig.MotionMagic.MotionMagicCruiseVelocity = MOTION_MAGIC.MAX_VELOCITY;
+        //motorConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
 
-        rightConfig.MotorOutput
-                .withInverted(RIGHT_MOTOR.INVERTED)
-                .withNeutralMode(NeutralModeValue.Coast);
-        rightConfig.CurrentLimits
-                .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
-                .withStatorCurrentLimitEnable(true);
-
-        rightConfig.Slot0.kS = MOTION_MAGIC.kS;
-        rightConfig.Slot0.kV = MOTION_MAGIC.kV;
-        rightConfig.Slot0.kA = MOTION_MAGIC.kA;
-        rightConfig.Slot0.kP = MOTION_MAGIC.kP;
-        rightConfig.Slot0.kI = MOTION_MAGIC.kI;
-        rightConfig.Slot0.kD = MOTION_MAGIC.kD;
-        rightConfig.MotionMagic.MotionMagicAcceleration = MOTION_MAGIC.MAX_ACCELERATION;
-        rightConfig.MotionMagic.MotionMagicCruiseVelocity = MOTION_MAGIC.MAX_VELOCITY;
-        rightConfig.MotionMagic.MotionMagicJerk = MOTION_MAGIC.JERK;
-
-        leftConfig.Feedback
-                .withSensorToMechanismRatio(Constants.GEAR_RATIO);
-        rightConfig.Feedback
+        motorConfig.Feedback
                 .withSensorToMechanismRatio(Constants.GEAR_RATIO);
 
-        leftMotor.getConfigurator().apply(leftConfig);
-        rightMotor.getConfigurator().apply(rightConfig);
+        leftMotor.getConfigurator().apply(motorConfig);
+        rightMotor.getConfigurator().apply(motorConfig);
+
+        rightMotor.setControl(new Follower(LEFT_MOTOR.CAN_ID, MotorAlignmentValue.Opposed));
 
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();
@@ -170,6 +167,22 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         music.addInstrument(leftMotor, 1);
         music.addInstrument(rightMotor, 2);
 
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("shooter_motors")
+                                    .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
+                                            Volts))
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(
+                                            leftMotor.getPosition().getValue().in(Rotations),
+                                            Rotations))
+                                    .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
+                                            RotationsPerSecond));
+                        },
+                        this));
     }
 
     @Override
@@ -196,7 +209,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         // Creates variable from parameter making it a double
         double volts = MathUtil.clamp(voltage.in(Volts), -12.0, 12.0);
         leftMotor.setControl(voltageRequest.withOutput(volts));
-        rightMotor.setControl(voltageRequest.withOutput(volts));
     }
 
     @Override
@@ -208,7 +220,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
         return runEnd(() -> {
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
-            rightMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         },
                 () -> stop())
                 .withName("Shooter.spinAtVelocityCommand");
@@ -220,7 +231,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
                     leftMotor.setControl(voltageRequest.withOutput(value));
-                    rightMotor.setControl(voltageRequest.withOutput(value));
                 },
                 () -> stop())
                 .withName("Shooter.setOverridenSpeedCommand");
@@ -231,12 +241,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return runOnce(() -> stop())
                 .andThen(() -> {
                     leftMotor.setNeutralMode(NeutralModeValue.Coast);
-                    rightMotor.setNeutralMode(NeutralModeValue.Coast);
                 }).finallyDo((d) -> {
                     leftMotor.setNeutralMode(NeutralModeValue.Brake);
-                    rightMotor.setNeutralMode(NeutralModeValue.Brake);
-                    // interuption behavior doesnt let the subsystem move if another command wants
-                    // it to
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
                 .withName("elevator.coastMotors");
     }
@@ -245,11 +251,31 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return startEnd(() -> {
             System.out.println("Running rollers");
             leftMotor.setControl(voltageRequest.withOutput(voltage));
-            rightMotor.setControl(voltageRequest.withOutput(voltage));
-
         }, () -> {
             stop();
         }).withName("Feeder.runRollersCommand");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("shooter.sysIdQuasistatic");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("shooter.sysIdDynamic");
     }
 
 }
