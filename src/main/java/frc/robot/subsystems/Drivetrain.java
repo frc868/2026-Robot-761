@@ -120,8 +120,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                         SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(6);
                         SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(1.0);
-                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200); // Old 10
-                        SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI); // Old
+                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(50); // Old 10
+                        SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(20 * Math.PI); // Old
                                                                                                                 // 15
 
                         SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
@@ -247,9 +247,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double THETA_kI = 0;
         public static final double THETA_kD = 0.5;
 
+        @Log(groups = "control")
         private final ProfiledPIDController rotationController = new ProfiledPIDController(
-                        SWERVE_CONSTANTS.STEER_kP, SWERVE_CONSTANTS.STEER_kI, SWERVE_CONSTANTS.STEER_kD,
-                        THETA_CONSTRAINTS);
+                        THETA_kP, THETA_kI, THETA_kD, THETA_CONSTRAINTS);
 
         private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD,
                         new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond),
@@ -332,7 +332,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         Supplier<Angle> calculatedTheta) {
                 SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
                 SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-
+                
                 double goal = calculatedTheta.get().in(Radians);
                 if (Utils.shouldFlipValueToRed())
                         goal += Math.PI;
@@ -340,7 +340,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 isControlledRotationEnabled = true;
 
                 return run(() -> {
-
+                        System.out.println(calculatedTheta.get());
                         double xSpeed = xSpeedSupplier.getAsDouble();
                         double ySpeed = ySpeedSupplier.getAsDouble();
 
@@ -381,7 +381,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                         xSpeed = Math.copySign(Math.pow(xSpeed, Controls.CURVE), xSpeed);
                         ySpeed = Math.copySign(Math.pow(ySpeed, Controls.CURVE), ySpeed);
-                        thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.CURVE), thetaSpeed);
+                        thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.THETA_CURVE), thetaSpeed);
 
                         xSpeed = xSpeedLimiter.calculate(xSpeed);
                         ySpeed = ySpeedLimiter.calculate(ySpeed);
@@ -416,8 +416,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Override
         public Command disableControlledRotateCommand() {
-                return runOnce(() -> isControlledRotationEnabled = false)
-                                .withName("disableControlledRotateCommand");
+                return Commands.runOnce(
+                                () -> {
+                                        isControlledRotationEnabled = false;
+                                }).withName("drivetrain.disableControlledRotate");
         }
 
         @Override
@@ -510,7 +512,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Override
         public Command followPathCommand(PathPlannerPath path) {
-                return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds, drivetrain::driveClosedLoop,
+                return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds,
+                                drivetrain::driveClosedLoop,
                                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                                                 new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)

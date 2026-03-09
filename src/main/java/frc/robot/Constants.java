@@ -13,6 +13,8 @@ public class Constants {
         public static final double SLEW_RATE = 3.0; // TODO
         public static final double DEADBAND = 0.1; // TODO
         public static final double CURVE = 2.0; // TODO
+        public static final double THETA_CURVE = 2.0; // TODO
+        
 
     }
 
@@ -38,6 +40,5 @@ public class Constants {
     public class FieldConstants {
 
     }
-
 
 }
