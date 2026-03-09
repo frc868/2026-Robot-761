@@ -6,14 +6,23 @@ import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
+import static frc.robot.Constants.*;
 
 public class Controls {
+        Supplier<Pose2d> targetPoseSupplier = () -> new Pose2d(
+                        new Translation2d(Units.Meters.of(1.0), Units.Meters.of(1.0)),
+                        new Rotation2d() // default rotation = 0 radians
+        );
+
         public static void configureControlsSim(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
                         Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator, Music music) {
@@ -28,11 +37,17 @@ public class Controls {
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
 
+                // Bottom thingy'
 
-                // Bottom thingy
-                joystick.redButton().whileTrue(shooter.setVoltageCommand(()->Units.Volts.of(60)));
-                joystick.blackThumbButton().whileTrue(shooter.setVoltageCommand(()->Units.Volts.of(30)));
-                joystick.pinkieButton().whileTrue(shooter.setVoltageCommand(()->Units.Volts.of(6)));
+                // joystick.redButton().onTrue(drivetrain.disableControlledRotateCommand());
+                // joystick.blackThumbButton().onTrue(drivetrain.resetGyroCommand());
+                // joystick.pinkieButton().onTrue(
+                //                 drivetrain.driveToPoseCommand(() -> Constants.CLIMB_LEFT_POSITION.CLIMB_POS));
+                // joystick.redButton().whileTrue(drivetrain.controlledRotateCommand(()->Units.Radians.of(1)));
+
+                // joystick.redButton().whileTrue(shooter.setOverridenSpeedCommand(() -> (1.0)));
+
+                // joystick.blackThumbButton().whileTrue(shooter.setOverridenSpeedCommand(() -> (0.8)));
 
         }
 

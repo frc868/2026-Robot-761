@@ -18,7 +18,7 @@
         {
           "decKey": 81,
           "incKey": 69,
-          "keyRate": 0.004999999888241291
+          "keyRate": 0.009999999776482582
         }
       ],
       "axisCount": 3,
@@ -102,10 +102,6 @@
   "robotJoysticks": [
     {
       "guid": "Keyboard0"
-    },
-    {},
-    {
-      "guid": "Keyboard2"
     }
   ]
 }
