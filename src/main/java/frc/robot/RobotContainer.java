@@ -73,10 +73,10 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
-        shotCalculator, music);
-    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-    //     autoClimber, intake, hopper, feeder, shotCalculator, music);
+    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+    //     shotCalculator, music);
+    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+        autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, music);

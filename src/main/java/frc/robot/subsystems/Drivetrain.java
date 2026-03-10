@@ -85,19 +85,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
-                        // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
-                        // SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
-                        // SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
+                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
+                        SWERVE_CONSTANTS.DRIVE_kI = 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kD = 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
+                        SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
+                        SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
 
-                        SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
-                        SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
-                        SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
+                        // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
+                        // SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
+                        // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
 
                         SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
                         SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
@@ -122,7 +122,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(1.0);
                         SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(50); // Old 10
                         SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(20 * Math.PI); // Old
-                                                                                                                // 15
+                                                                                                              // 15
 
                         SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
                         SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -173,12 +173,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final boolean STEER_INVERTED = false;
                 public static final boolean ENCODER_INVERTED = false;
 
-                public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.0);
-                public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.0);
+                public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.5);
+                public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
-                public static final Distance WHEEL_DIAMETER = Inches.of(4.0);
-                public static final Distance WHEEL_RADIUS = Inches.of(2.0);
-                public static final Distance WHEEL_CIRCUMFERENCE = Inches.of(4.0 * Math.PI);
+                public static final Distance WHEEL_RADIUS = Inches.of(4);
+                public static final Distance WHEEL_DIAMETER = Inches.of(WHEEL_RADIUS.in(Inches) * 2);
+
+                public static final Distance WHEEL_CIRCUMFERENCE = Inches.of(WHEEL_DIAMETER.in(Inches) * Math.PI);
 
                 public static final double TRACK_WIDTH = Units.inchesToMeters(22.0);
                 public static final double WHEEL_BASE = Units.inchesToMeters(22.0);
@@ -332,7 +333,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         Supplier<Angle> calculatedTheta) {
                 SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
                 SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                
+
                 double goal = calculatedTheta.get().in(Radians);
                 if (Utils.shouldFlipValueToRed())
                         goal += Math.PI;
@@ -389,7 +390,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond);
+                        thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond) * 0.5;
 
                         if (isControlledRotationEnabled) {
                                 thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
@@ -402,7 +403,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Override
         public Command controlledRotateCommand(Supplier<Angle> angleSupplier) {
-                return Commands.run(() -> {
+                return Commands.runOnce(() -> {
                         if (!isControlledRotationEnabled) {
                                 rotationController.reset(drivetrain.getRotation().getRadians());
                         }
