@@ -175,41 +175,45 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(motionMagicVoltageRequest
-                    .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.value, Position.MAX.value)));
-        }).withName("shooterHood.moveToCurrentGoal");
-    }
+            double angle = convertMotorToLaunch(getPosition()).in(Units.Radians);
+            double ff = Constants.FEEDFORWARD.kG * Math.cos(angle);
+            motor.setControl(
+                    motionMagicVoltageRequest
+                            .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.value, Position.MAX.value))
+                            .withFeedForward(ff));
 
+        }).withName("pivot.moveToCurrentGoal");
+    }
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
         return runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToPosition");
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("pivot.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("pivot.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
         return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
-                .withName("shooterHood.moveToPositionDelta");
+                .withName("pivot.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> {
             goalPosition = getPosition();
-        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
+        }).andThen(moveToCurrentGoalCommand()).withName("pivot.holdCurrentPosition");
     }
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
+        return runOnce(this::resetPosition).withName("pivot.resetPosition");
     }
 
     @Override
@@ -238,7 +242,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             motor.setNeutralMode(NeutralModeValue.Brake);
 
             goalPosition = getPosition();
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("pivot.coastMotors");
     }
 
     // Functions to convert between the angle of tha launcher and
