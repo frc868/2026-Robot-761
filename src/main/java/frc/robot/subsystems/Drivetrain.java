@@ -85,23 +85,23 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        SWERVE_CONSTANTS.DRIVE_kP = 1.3;
-                        SWERVE_CONSTANTS.DRIVE_kI = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
-                        SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
-                        SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
+                        // SWERVE_CONSTANTS.DRIVE_kP = 1.3;
+                        // SWERVE_CONSTANTS.DRIVE_kI = 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kD = 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kS = 0.12246;
+                        // SWERVE_CONSTANTS.DRIVE_kV = 0.60644;
+                        // SWERVE_CONSTANTS.DRIVE_kA = 0.057917;
 
-                        // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
-                        // SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
-                        // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
+                        SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
+                        SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
+                        SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
 
                         SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
-                        SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
-                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
+                        SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
+                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.2 : 0.4;
                         SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0 : 0.0;
@@ -138,28 +138,28 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 1;
                         public static final int STEER_ID = 2;
                         public static final int ENCODER_ID = 31;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.123046875);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.128418 );
                 }
 
                 public static final class FrontRight {
                         public static final int DRIVE_ID = 3;
                         public static final int STEER_ID = 4;
                         public static final int ENCODER_ID = 32;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.32470703125);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.321045);
                 }
 
                 public static final class BackLeft {
                         public static final int DRIVE_ID = 5;
                         public static final int STEER_ID = 6;
                         public static final int ENCODER_ID = 33;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.229248046875);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.281006 );
                 }
 
                 public static final class BackRight {
                         public static final int DRIVE_ID = 7;
                         public static final int STEER_ID = 8;
                         public static final int ENCODER_ID = 34;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.197021484375);
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.187256 );
                 }
 
                 public static final double XY_kP = 8;
@@ -390,7 +390,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond) * 0.5;
+                        thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond) * 0.15;
 
                         if (isControlledRotationEnabled) {
                                 thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());

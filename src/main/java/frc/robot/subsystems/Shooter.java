@@ -69,12 +69,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         // 6.57309 rps for 1 voltage
         // .1521
-        public static final double kS = RobotBase.isReal() ? 0.235 : 0.02;
+        public static final double kS = RobotBase.isReal() ? 0.0 : 0.02;
 
         public static final double kV = RobotBase.isReal() ? 0.1541 : 0.115;
         public static final double kA = RobotBase.isReal() ? 0.08233 : 0.004;
 
-        public static final double kP = RobotBase.isReal() ? 1.7 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 0.0 : 0.18;
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 

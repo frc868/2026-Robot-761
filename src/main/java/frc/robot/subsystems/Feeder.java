@@ -45,16 +45,15 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
         public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
         public static final double CURRENT_LIMIT = 40.0;
 
-        public static final double kS = 0.0;
-        public static final double kV = 0.0; // voltage for 1 rps
+        public static final double kS = 0.3;
+        public static final double kV = 0.137; // voltage for 1 rps
         public static final double kG = 0.0;
         public static final double kA = 0.0;
-        public static final double kP = 0.0;
+        public static final double kP = 0.2;
         public static final double kI = 0.0;
         public static final double kD = 0.0;
-        public static final double MAX_ACCELERATION = 20.0;
-        public static final double MAX_VELOCITY = 80.0;
-        public static final double JERK = 10.0;
+        public static final double MAX_ACCELERATION = 20000.0;
+        public static final double MAX_VELOCITY = 80000.0;
 
         public static final double GEAR_RATIO = 9.0 / 7.0;
 
@@ -120,7 +119,6 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
 
         motorConfig.MotionMagic.MotionMagicAcceleration = MAX_ACCELERATION;
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = MAX_VELOCITY;
-        motorConfig.MotionMagic.MotionMagicJerk = JERK;
 
         motorConfig.Feedback
                 .withSensorToMechanismRatio(Constants.GEAR_RATIO);
