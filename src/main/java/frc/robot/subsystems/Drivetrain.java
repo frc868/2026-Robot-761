@@ -357,10 +357,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
 
-                        double theta = rotationController.calculate(drivetrain.getRotation().getRadians());
+                        double thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
 
-                        drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, theta), DriveMode.FIELD_ORIENTED);
-                }).withName("drivetrain.teleopDrive");
+                        drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
+                }).withName("drivetrain.sotmCommand");
         }
 
         @Override

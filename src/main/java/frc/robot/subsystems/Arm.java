@@ -11,6 +11,7 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -58,10 +59,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final Angle TOLERANCE = Degrees.of(3);
         public static final Angle LINKAGE_OFFSET = Units.Degrees.of(0.0);
 
-        public static final double kG = 0;
+        public static final double kG = 0.47;
         public static final double kS = 0;
-        public static final double kV = 0;
-        public static final double kA = 0;
+        public static final double kV = 2.25;
+        public static final double kA = 0.11;
 
         public static final double kP = 0;
         public static final double kI = 0;
@@ -151,6 +152,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         motorConfig.Slot0.kP = kP;
         motorConfig.Slot0.kI = kI;
         motorConfig.Slot0.kD = kD;
+        motorConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
+        motorConfig.Slot0.GravityArmPositionOffset = 0.25;
 
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
         motorConfig.MotionMagic.MotionMagicAcceleration = ACCELERATION;

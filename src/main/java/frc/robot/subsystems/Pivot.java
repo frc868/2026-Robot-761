@@ -17,6 +17,7 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
@@ -46,7 +47,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public static final class Constants {
         public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
         public static final double CURRENT_LIMIT = 40;
-        public static final double GOAL_POSITION_RANGE = 15;
         public static final int CAN_ID = 14;
 
         public static final double GEAR_RATIO = 20.0;
@@ -54,10 +54,13 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         public static final Angle TOLERANCE = Units.Degrees.of(0.1);
 
+        public static final Angle ACTUAL_ANGLE_MIN = Units.Degrees.of(64.75);
+        public static final Angle ACTUAL_ANGLE_MAX = Units.Degrees.of(87);
+
         /** Enum for pivot positions */
         public static enum Position {
-            STOW(0.0),
-            MAX(15);
+            STOW(64.75 ),
+            MAX(87 );
 
             public final Angle value;
 
@@ -67,10 +70,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static final class FEEDFORWARD {
-            public static final double kG = 0;
+            public static final double kG = 1.35;
             public static final double kS = 0;
-            public static final double kV = 0;
-            public static final double kA = 0;
+            public static final double kV = 0.39;
+            public static final double kA = 0.22;
         }
 
         public static final class MM {
@@ -127,9 +130,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kP = MM.kP;
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
+        motorConfigs.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         // the 360 makes 1 mechanism unit 1 degree
         motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO) * 360;
-
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
         motorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
@@ -184,6 +187,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         }).withName("pivot.moveToCurrentGoal");
     }
+
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
         return runOnce(() -> {
