@@ -85,9 +85,9 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static enum Position {
-            STOW(0.0),
-            MIDDLE(7.5),
-            DEPLOY(60);
+            STOW(145),
+            MIDDLE(100),
+            DEPLOY(30);
 
             public final Angle value;
 
@@ -189,6 +189,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                                             RotationsPerSecond));
                         },
                         this));
+                                    setDefaultCommand(moveToCurrentGoalCommand());
+
     }
 
     /** Safety check for running commands */

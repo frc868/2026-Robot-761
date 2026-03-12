@@ -56,7 +56,9 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
@@ -138,7 +140,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 1;
                         public static final int STEER_ID = 2;
                         public static final int ENCODER_ID = 31;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.128418 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.128418);
                 }
 
                 public static final class FrontRight {
@@ -152,14 +154,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 5;
                         public static final int STEER_ID = 6;
                         public static final int ENCODER_ID = 33;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.281006 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.281006);
                 }
 
                 public static final class BackRight {
                         public static final int DRIVE_ID = 7;
                         public static final int STEER_ID = 8;
                         public static final int ENCODER_ID = 34;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.187256 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.187256);
                 }
 
                 public static final double XY_kP = 8;
@@ -248,9 +250,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double THETA_kI = 0;
         public static final double THETA_kD = 0.5;
 
+        public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(2.0);
+        public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(5.0);
         @Log(groups = "control")
         private final ProfiledPIDController rotationController = new ProfiledPIDController(
-                        THETA_kP, THETA_kI, THETA_kD, THETA_CONSTRAINTS);
+                        THETA_kP, THETA_kI, THETA_kD,
+                        new TrapezoidProfile.Constraints(THETA_MAX_VELOCITY.in(RadiansPerSecond),
+                                        THETA_MAX_ACCELERATION.in(RadiansPerSecondPerSecond)));
 
         private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD,
                         new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond),
@@ -291,9 +297,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         sysIdConfigDrive, sysIdConfigSteer, 1);
 
         public Drivetrain() {
+
+                rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
                 rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
                                 ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
-                rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
         }
 
         // TODO FIGURE WHY THIS HERE
@@ -341,7 +348,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 isControlledRotationEnabled = true;
 
                 return run(() -> {
-                        System.out.println(calculatedTheta.get());
                         double xSpeed = xSpeedSupplier.getAsDouble();
                         double ySpeed = ySpeedSupplier.getAsDouble();
 
@@ -393,8 +399,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond) * 0.15;
 
                         if (isControlledRotationEnabled) {
-                                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
 
+                                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
                         }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);

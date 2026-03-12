@@ -11,6 +11,7 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -43,7 +44,7 @@ public class Controls {
                 // joystick.triggerSoftPress().whileTrue(
                 // drivetrain.sotmCommand(
                 // () -> -joystick.getY(),
-                
+
                 // () -> -joystick.getX(),
                 // () -> Units.Radians.of(-1)));
 
@@ -54,7 +55,7 @@ public class Controls {
                                                 hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
                                                 .repeatedly());
 
-                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(.9*12)));
+                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(.9 * 12)));
 
                 joystick.centerTopHatRight()
                                 .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(35)));
@@ -70,7 +71,7 @@ public class Controls {
                 joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
                 joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
 
-                joystick.blackThumbButton().whileTrue(intake.setVoltageCommand(()->Units.Volts.of(-9)));
+                joystick.blackThumbButton().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(-9)));
 
         }
 
@@ -80,16 +81,21 @@ public class Controls {
                 CommandXboxController controller = new CommandXboxController(port);
 
                 intake.setDefaultCommand(intake.setOverridenSpeedCommand(() -> controller.getLeftY()));
-                controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
-                controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(()->-   0.3));
+                controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.5));
+                controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
 
- 
-                controller.start().onTrue(Commands.runOnce(SignalLogger::start));
-                controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
+                // controller.b().whileTrue(drivetrain.controlledRotateCommand(()->Degrees.of(135)));
+                // controller.x().whileTrue(drivetrain.controlledRotateCommand(()->Degrees.of(270)));
+                // controller.y().onTrue(drivetrain.disableControlledRotateCommand());
 
-                controller.a().whileTrue(shooter.setOverridenSpeedCommand(()->controller.getLeftY()));
-
-                // controller.a().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kForward));
+                // controller.a().whileTrue(shooter.setOverridenSpeedCommand(() ->
+                // controller.getLeftY()));
+                controller.x().onTrue(pivot.resetPositionCommand());
+                controller.b().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()/6));
+                controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(20)));
+                controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(6)));
+                controller.leftTrigger().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightX()));
+                // controller.a().whileTrue(autoClmber.sysIdDynamicCommand(Direction.kForward));
                 // controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kReverse));
@@ -102,15 +108,13 @@ public class Controls {
                 // Units.Volts.of(0.2)));
                 // controller.y().toggleOnTrue(feeder.setVoltageCommand(() ->
                 // Units.Volts.of(0.25)));
-                
 
-                // feeder.setDefaultCommand(feeder.setOverridenSpeedCommand(() -> controller.getRightY()));
+                // feeder.setDefaultCommand(feeder.setOverridenSpeedCommand(() ->
+                // controller.getRightY()));
 
                 // controller.rightTrigger().onTrue(drivetrain.controlledRotateCommand(() ->
                 // Radians.of(1)));
 
-                controller.leftTrigger()
-                                .toggleOnTrue(feeder.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(20)));
                 // controller.a().whileTrue(autoClimber.setVoltageCommand(() ->
                 // Units.Volts.of(-6)));
                 // controller.b().whileTrue(autoClimber.setVoltageCommand(() ->
@@ -125,11 +129,14 @@ public class Controls {
                 // controller.povRight().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
                 // controller.povLeft().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
 
+                controller.start().onTrue(Commands.runOnce(SignalLogger::start));
+                controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
+
                 // DRIVETRAIN STEER
-                // controller.povUp().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kForward));
-                // controller.povDown().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kReverse));
-                // controller.povRight().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kForward));
-                // controller.povLeft().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
+                // controller.a().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kForward));
+                // controller.b().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kReverse));
+                // controller.x().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kForward));
+                // controller.y().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
 
         }
 

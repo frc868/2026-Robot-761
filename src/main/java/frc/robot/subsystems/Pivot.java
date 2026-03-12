@@ -1,18 +1,27 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
+import static frc.robot.subsystems.Arm.Constants.CRUISE_VELOCITY;
+import static frc.robot.subsystems.Arm.Constants.LINKAGE_OFFSET;
+import static frc.robot.subsystems.Feeder.Constants.MAX_ACCELERATION;
 import static frc.robot.subsystems.Pivot.Constants.CAN_ID;
 import static frc.robot.subsystems.Pivot.Constants.CURRENT_LIMIT;
 import static frc.robot.subsystems.Pivot.Constants.GEAR_RATIO;
 import static frc.robot.subsystems.Pivot.Constants.INVERTED_VALUE;
 import static frc.robot.subsystems.Pivot.Constants.LINKAGE_OFFSET;
+import static frc.robot.subsystems.Pivot.Constants.MAX_ACCELERATION;
+import static frc.robot.subsystems.Pivot.Constants.MAX_VELOCITY;
 import static frc.robot.subsystems.Pivot.Constants.TOLERANCE;
+import static frc.robot.subsystems.Pivot.Constants.UNITS_LINKAGE_OFFSET;
 
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -50,17 +59,21 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final int CAN_ID = 14;
 
         public static final double GEAR_RATIO = 20.0;
-        public static final double LINKAGE_OFFSET = 0; // TODO
+        public static final double LINKAGE_OFFSET = 6.5; // TODO
+        public static final Angle UNITS_LINKAGE_OFFSET = Units.Degrees.of(LINKAGE_OFFSET);
 
         public static final Angle TOLERANCE = Units.Degrees.of(0.1);
 
         public static final Angle ACTUAL_ANGLE_MIN = Units.Degrees.of(64.75);
         public static final Angle ACTUAL_ANGLE_MAX = Units.Degrees.of(87);
 
+        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
+
         /** Enum for pivot positions */
         public static enum Position {
-            STOW(64.75 ),
-            MAX(87 );
+            MIN(-6.43+LINKAGE_OFFSET), // 64.75 actual
+            MAX(44.6 + LINKAGE_OFFSET); // 87 actual
 
             public final Angle value;
 
@@ -70,10 +83,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static final class FEEDFORWARD {
-            public static final double kG = 1.35;
+            public static final double kG = 0.37; // 1.35 original
             public static final double kS = 0;
-            public static final double kV = 0.39;
-            public static final double kA = 0.22;
+            public static final double kV = 0.0 ;
+            public static final double kA = 0.0;
         }
 
         public static final class MM {
@@ -94,27 +107,29 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
 
     /**
-     * Request object for motor voltage according to Motion Magic motion profile.
-     */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.STOW.value);
-    /** Request object for setting elevator motors' voltage directly. */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); // TODO find good value
-    /** Request object for stopping the motor. */
-    private final NeutralOut stopRequest = new NeutralOut();
-
-    /**
      * Tracks whether the pivot has been initialized (for example, if position has
      * been reset).
      */
 
     private boolean initialized = false;
     @Log
-    private Angle goalPosition = Position.STOW.value;
+    private Angle goalPosition = Position.MIN.value;
 
     private final StatusSignal<Angle> positionSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<AngularAcceleration> accelerationSignal;
     private final StatusSignal<Voltage> voltageSignal;
+
+    /**
+     * Request object for motor voltage according to Motion Magic motion profile.
+     */
+    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.MIN.value);
+    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
+            Constants.MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(false);
+    /** Request object for setting elevator motors' voltage directly. */
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); // TODO find good value
+    /** Request object for stopping the motor. */
+    private final NeutralOut stopRequest = new NeutralOut();
 
     /** Method for applying configs to pivot motor */
     public Pivot() {
@@ -131,8 +146,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
         motorConfigs.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
+        motorConfigs.Slot0.GravityArmPositionOffset = 0.1389;
         // the 360 makes 1 mechanism unit 1 degree
-        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO) * 360;
+        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO);
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
         motorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
@@ -165,25 +181,22 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public void resetPosition() {
-        motor.setPosition((Position.STOW.value));
+        motor.setPosition((Position.MIN.value));
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
         motor.setControl(
                 voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
-                        getPosition(), Position.STOW.value, Position.MAX.value)));
+                        getPosition(), Position.MIN.value, Position.MAX.value)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            double angle = convertMotorToLaunch(getPosition()).in(Units.Radians);
-            double ff = Constants.FEEDFORWARD.kG * Math.cos(angle);
             motor.setControl(
-                    motionMagicVoltageRequest
-                            .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.value, Position.MAX.value))
-                            .withFeedForward(ff));
+                    positionRequest
+                            .withPosition(Utils.applySoftStops(goalPosition, Position.MIN.value, Position.MAX.value)));
 
         }).withName("pivot.moveToCurrentGoal");
     }
@@ -254,7 +267,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public Angle convertLaunchToMotor(Angle angle) {
         double a = angle.in(Units.Radians);
         // Magic numbers to fit this sinusoidal function to the linkage
-        double interior = (a - LINKAGE_OFFSET - 1.18445) / 0.442743;
+        double interior = (a - Constants.LINKAGE_OFFSET - 1.18445) / 0.442743;
 
         // Makes sure that the asin doesn't cause an error
         interior = MathUtil.clamp(interior, -1, 1);
@@ -270,7 +283,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         a = MathUtil.clamp(a, -1.431, 1.431);
 
         // Again this is a cool magic number sinusoidal function for the linkage
-        double calculatedA = 0.442743 * Math.sin(1.097268 * a) + 1.18445 + LINKAGE_OFFSET;
+        double calculatedA = 0.442743 * Math.sin(1.097268 * a) + 1.18445 + Constants.LINKAGE_OFFSET;
         Angle pivotAngle = Units.Radians.of(calculatedA);
 
         return pivotAngle;
