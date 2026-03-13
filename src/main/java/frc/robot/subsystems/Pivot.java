@@ -29,6 +29,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
@@ -72,10 +73,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         /** Enum for pivot positions */
         public static enum Position {
-            MIN2(-6.43 + LINKAGE_OFFSET), // 64.75 actual
-            MAX2(44.6 + LINKAGE_OFFSET), // 87 actual
-            MIN(0),
-            MAX(87 - 64.75);
+            MIN(64.75), // 64.75 actual
+            MAX(87); // 87 actual
+            // MIN(0),
+            // MAX(87 - 64.75);
 
             public final Angle value;
 
@@ -85,9 +86,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static final class FEEDFORWARD {
-            public static final double kG = 0.9; // 1.35 original
+            public static final double kG = 0; // 1.35 original
             public static final double kS = 0.55;
-            public static final double kV = 0.39;
+            public static final double kV = 2.25;
             public static final double kA = 0.22;
         }
 
@@ -213,6 +214,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return runOnce(() -> {
+            System.out.println(goalPositionSupplier.get().in(Units.Degrees) + "pivot.java");
             goalPosition = goalPositionSupplier.get();
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("pivot.moveToArbitraryPosition");
     }
@@ -269,7 +271,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public Angle convertLaunchToMotor(Angle angle) {
         double a = angle.in(Units.Radians);
         // Magic numbers to fit this sinusoidal function to the linkage
-        a = MathUtil.clamp(a, 64.749, 86.94825);
 
         // return 0.0331275 * x * x - 3.01911 * x + 56.98809;
         double calculatedAngle = -0.0331275 * (Math.pow(a, 2)) + 3.01911 * a + 56.98809;
@@ -282,7 +283,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         double a = angle.in(Units.Degrees);
         // Fits to the domain of the inverse function
         // (this isn't really nessacary but i'd recommend keeping it)
-        a = MathUtil.clamp(a, 0, 45.5);
 
         // Again this is a cool magic number sinusoidal function for the linkage
         // y=-0.00389173x^{2}+0.662823x+64.82714
@@ -292,4 +292,19 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return pivotAngle;
     }
 
+    public Command changeGainCommand(double increment) {
+        return runOnce(() -> {
+            motorConfigs.Slot0.kV += increment;
+            System.out.println(motorConfigs.Slot0.kV);
+        });
+    }
+
+    @Log
+    double kV = 0.0;
+
+    public void periodic() {
+        // kV = motorConfigs.Slot0.kV;
+                    System.out.println(motorConfigs.Slot0.kV);
+
+    }
 }

@@ -189,7 +189,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                                             RotationsPerSecond));
                         },
                         this));
-                                    setDefaultCommand(moveToCurrentGoalCommand());
+                                    // setDefaultCommand(moveToCurrentGoalCommand());
 
     }
 
