@@ -72,11 +72,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         /** Enum for pivot positions */
         public static enum Position {
-            MIN2(-6.43+LINKAGE_OFFSET), // 64.75 actual
+            MIN2(-6.43 + LINKAGE_OFFSET), // 64.75 actual
             MAX2(44.6 + LINKAGE_OFFSET), // 87 actual
             MIN(0),
-            MAX(87-64.75);
-
+            MAX(87 - 64.75);
 
             public final Angle value;
 
@@ -88,7 +87,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final class FEEDFORWARD {
             public static final double kG = 0.9; // 1.35 original
             public static final double kS = 0.55;
-            public static final double kV = 0.39 ;
+            public static final double kV = 0.39;
             public static final double kA = 0.22;
         }
 
@@ -270,24 +269,25 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public Angle convertLaunchToMotor(Angle angle) {
         double a = angle.in(Units.Radians);
         // Magic numbers to fit this sinusoidal function to the linkage
-        double interior = (a - Constants.LINKAGE_OFFSET - 1.18445) / 0.442743;
+        a = MathUtil.clamp(a, 64.749, 86.94825);
 
-        // Makes sure that the asin doesn't cause an error
-        interior = MathUtil.clamp(interior, -1, 1);
-        Angle motorAngle = Units.Radians.of(Math.asin(interior) / 1.097268);
+        // return 0.0331275 * x * x - 3.01911 * x + 56.98809;
+        double calculatedAngle = -0.0331275 * (Math.pow(a, 2)) + 3.01911 * a + 56.98809;
+        Angle motorAngle = Units.Degrees.of(calculatedAngle);
 
         return motorAngle;
     }
 
     public Angle convertMotorToLaunch(Angle angle) {
-        double a = angle.in(Units.Radians);
+        double a = angle.in(Units.Degrees);
         // Fits to the domain of the inverse function
         // (this isn't really nessacary but i'd recommend keeping it)
-        a = MathUtil.clamp(a, -1.431, 1.431);
+        a = MathUtil.clamp(a, 0, 45.5);
 
         // Again this is a cool magic number sinusoidal function for the linkage
-        double calculatedA = 0.442743 * Math.sin(1.097268 * a) + 1.18445 + Constants.LINKAGE_OFFSET;
-        Angle pivotAngle = Units.Radians.of(calculatedA);
+        // y=-0.00389173x^{2}+0.662823x+64.82714
+        double calculatedAngle = -0.00389173 * (Math.pow(a, 2)) + 0.662823 * a + 64.82714;
+        Angle pivotAngle = Units.Degrees.of(calculatedAngle);
 
         return pivotAngle;
     }

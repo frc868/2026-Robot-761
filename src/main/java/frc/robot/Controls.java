@@ -86,12 +86,13 @@ public class Controls {
                 controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.5));
                 controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
 
+                //CONTROLLED ROTATE
                 // controller.b().whileTrue(drivetrain.controlledRotateCommand(()->Degrees.of(135)));
                 // controller.x().whileTrue(drivetrain.controlledRotateCommand(()->Degrees.of(270)));
                 // controller.y().onTrue(drivetrain.disableControlledRotateCommand());
 
-                // controller.a().whileTrue(shooter.setOverridenSpeedCommand(() ->
-                // controller.getLeftY()));
+
+                //ANGLE ADJUST CONTROL
                 controller.x().onTrue(pivot.resetPositionCommand());
                 // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
                 // controller.getRightY()/6));
@@ -99,49 +100,22 @@ public class Controls {
 
                 controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(15)));
                 controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() -> {
-                        Angle launchTarget=Units.Degrees.of(15);
-                        Angle pivotTarget = pivot.convertMotorToLaunch(launchTarget);
+                        Angle launchTarget = Units.Degrees.of(15);
+                        Angle pivotTarget = pivot.convertLaunchToMotor(launchTarget);
                         return pivotTarget;
                 }));
-                        
-                        
+
                 controller.rightTrigger().whileTrue(pivot.setOverridenSpeedCommand(() -> 0.05));
-                // controller.a().whileTrue(autoClmber.sysIdDynamicCommand(Direction.kForward));
-                // controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
-                // controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));
-                // controller.y().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kReverse));
 
-                // controller.a().toggleOnTrue(feeder.setVoltageCommand(() ->
-                // Units.Volts.of(0.1)));
-                // controller.b().toggleOnTrue(feeder.setVoltageCommand(() ->
-                // Units.Volts.of(0.15)));
-                // controller.x().toggleOnTrue(feeder.setVoltageCommand(() ->
-                // Units.Volts.of(0.2)));
-                // controller.y().toggleOnTrue(feeder.setVoltageCommand(() ->
-                // Units.Volts.of(0.25)));
 
-                // feeder.setDefaultCommand(feeder.setOverridenSpeedCommand(() ->
-                // controller.getRightY()));
-
-                // controller.rightTrigger().onTrue(drivetrain.controlledRotateCommand(() ->
-                // Radians.of(1)));
-
-                // controller.a().whileTrue(autoClimber.setVoltageCommand(() ->
-                // Units.Volts.of(-6)));
-                // controller.b().whileTrue(autoClimber.setVoltageCommand(() ->
-                // Units.Volts.of(6)));
-
-                // controller.x().whileTrue(autoClimber.setOverridenSpeedCommand(() -> -0.5));
-                // controller.y().whileTrue(autoClimber.setOverridenSpeedCommand(() -> 0.5));
+                controller.start().onTrue(Commands.runOnce(SignalLogger::start));
+                controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 
                 // DRIVETRAIN DRIVE
                 // controller.povUp().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
                 // controller.povDown().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
                 // controller.povRight().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
                 // controller.povLeft().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
-
-                controller.start().onTrue(Commands.runOnce(SignalLogger::start));
-                controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 
                 // DRIVETRAIN STEER
                 // controller.a().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kForward));
