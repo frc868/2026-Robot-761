@@ -54,7 +54,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 0.29831607378421,
                                 0.25935981674683,
                                 0.38646940685886),
-                        new Rotation3d(0, Units.degreesToRadians(15),
+                        new Rotation3d(0, Units.degreesToRadians(-15),
                                 Units.degreesToRadians(65))),
 
                 // CLIMBER CAMERA
@@ -63,7 +63,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 0.27205981674684,
                                 0.29514107378420,
                                 0.21184440685885),
-                        new Rotation3d(0, Units.degreesToRadians(15),
+                        new Rotation3d(0, Units.degreesToRadians(-15),
                                 Units.degreesToRadians(205))),
                 // INTAKE CAMERA
                 new Transform3d(

@@ -14,12 +14,14 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 import static frc.robot.Constants.*;
+import static frc.robot.subsystems.Pivot.*;
 
 public class Controls {
         Supplier<Pose2d> targetPoseSupplier = () -> new Pose2d(
@@ -91,10 +93,19 @@ public class Controls {
                 // controller.a().whileTrue(shooter.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
                 controller.x().onTrue(pivot.resetPositionCommand());
-                controller.b().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY()/6));
-                controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(20)));
-                controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(6)));
-                controller.leftTrigger().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightX()));
+                // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
+                // controller.getRightY()/6));
+                controller.b().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(0)));
+
+                controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(15)));
+                controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() -> {
+                        Angle launchTarget=Units.Degrees.of(15);
+                        Angle pivotTarget = pivot.convertMotorToLaunch(launchTarget);
+                        return pivotTarget;
+                }));
+                        
+                        
+                controller.rightTrigger().whileTrue(pivot.setOverridenSpeedCommand(() -> 0.05));
                 // controller.a().whileTrue(autoClmber.sysIdDynamicCommand(Direction.kForward));
                 // controller.b().whileTrue(autoClimber.sysIdDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(autoClimber.sysIdQuasistaticCommand(Direction.kForward));

@@ -72,8 +72,11 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         /** Enum for pivot positions */
         public static enum Position {
-            MIN(-6.43+LINKAGE_OFFSET), // 64.75 actual
-            MAX(44.6 + LINKAGE_OFFSET); // 87 actual
+            MIN2(-6.43+LINKAGE_OFFSET), // 64.75 actual
+            MAX2(44.6 + LINKAGE_OFFSET), // 87 actual
+            MIN(0),
+            MAX(87-64.75);
+
 
             public final Angle value;
 
@@ -83,14 +86,14 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static final class FEEDFORWARD {
-            public static final double kG = 0.37; // 1.35 original
-            public static final double kS = 0;
-            public static final double kV = 0.0 ;
-            public static final double kA = 0.0;
+            public static final double kG = 0.9; // 1.35 original
+            public static final double kS = 0.55;
+            public static final double kV = 0.39 ;
+            public static final double kA = 0.22;
         }
 
         public static final class MM {
-            public static final double kP = 0;
+            public static final double kP = 45;
             public static final double kI = 0;
             public static final double kD = 0;
         }
