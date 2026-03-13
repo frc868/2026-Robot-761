@@ -14,6 +14,8 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
 import java.util.Set;
@@ -138,7 +140,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 1;
                         public static final int STEER_ID = 2;
                         public static final int ENCODER_ID = 31;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.128418 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(-0.128418);
                 }
 
                 public static final class FrontRight {
@@ -152,14 +154,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         public static final int DRIVE_ID = 5;
                         public static final int STEER_ID = 6;
                         public static final int ENCODER_ID = 33;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.281006 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.281006);
                 }
 
                 public static final class BackRight {
                         public static final int DRIVE_ID = 7;
                         public static final int STEER_ID = 8;
                         public static final int ENCODER_ID = 34;
-                        public static final Angle ENCODER_OFFSET = Rotations.of(0.187256 );
+                        public static final Angle ENCODER_OFFSET = Rotations.of(0.187256);
                 }
 
                 public static final double XY_kP = 8;
@@ -216,8 +218,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final int PIGEON_ID = 35;
 
                 public static final TrapezoidProfile.Constraints THETA_CONSTRAINTS = new TrapezoidProfile.Constraints(
-                                5,
-                                12);
+                                10,
+                                15);
 
                 public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
                                 new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
@@ -256,8 +258,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond),
                                         SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION.in(MetersPerSecondPerSecond)));
 
-        private final SysIdRoutine.Config sysIdConfigDrive = new SysIdRoutine.Config(null, Volts.of(3), null, null);
-        private final SysIdRoutine.Config sysIdConfigSteer = new SysIdRoutine.Config();
+        public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
+                        Volts.of(7), Seconds.of(6), null);
+
+        public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
+                        Volts.of(7), Seconds.of(6), null);
 
         public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
                         new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
@@ -288,16 +293,18 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public final KrakenSwerveDrive drivetrain = new KrakenSwerveDrive(
                         frontLeft, frontRight, backLeft, backRight,
                         pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,
-                        sysIdConfigDrive, sysIdConfigSteer, 1);
+                        DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG, 1);
+
+        // TODO FIGURE WHY THIS HERE
+        private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
 
         public Drivetrain() {
+                driveController.setTolerance(0.05, 0.05);
+
                 rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
                                 ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
         }
-
-        // TODO FIGURE WHY THIS HERE
-        private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
 
         @Override
         public void periodic() {
