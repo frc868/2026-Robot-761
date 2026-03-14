@@ -119,7 +119,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                     GEAR_RATIO),
             MOTOR_GEARBOX_REPR);
 
-    private TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     public Shooter() {
         TalonFXConfiguration motorsConfig = new TalonFXConfiguration();

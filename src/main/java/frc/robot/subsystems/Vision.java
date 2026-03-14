@@ -48,7 +48,7 @@ public class Vision extends SubsystemBase implements BaseVision {
          * The transformations from the center of the robot to each camera's lens center
          */
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
-                // front
+                // front (highest on tower)
                 new Transform3d(
                         new Translation3d(
                                 0.29831607378421,
@@ -67,7 +67,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                         new Rotation3d(0, Units.degreesToRadians(-15),
                                 Units.degreesToRadians(205))),
                 // BACK
-                new Transform3d(
+                new Transform3d(    
                         new Translation3d(
                                 0.04331500000000,
                                 0,
@@ -153,22 +153,22 @@ public class Vision extends SubsystemBase implements BaseVision {
     private final VisionSystemSim sim = new VisionSystemSim("main");
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
-    private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("Front_Cam", ROBOT_TO_CAMS[0],
+    private final AprilTagPhotonCamera frontCam = new AprilTagPhotonCamera("Front_Cam", ROBOT_TO_CAMS[0],
             CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
 
     /** A ThriftyCam on the back left of the robot, facing left */
-    private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("Left_Cam", ROBOT_TO_CAMS[1],
+    private final AprilTagPhotonCamera leftCam = new AprilTagPhotonCamera("Left_Cam", ROBOT_TO_CAMS[1],
             CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
 
     /** A ThriftyCam on the back right of the robot, facing backwards */
-    private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("Back_Cam", ROBOT_TO_CAMS[2],
+    private final AprilTagPhotonCamera backCam = new AprilTagPhotonCamera("Back_Cam", ROBOT_TO_CAMS[2],
             CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
 
 
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            camBackLeftBack, camBackLeftLeft, camBackRightBack
+            frontCam, leftCam, backCam
     };
 
     /** The latest poses */
@@ -311,9 +311,9 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getEstimatedRobotPoses() {
         return new Pose3d[] {
-                camBackLeftBack.getLoggedEstimatedRobotPose(),
-                camBackLeftLeft.getLoggedEstimatedRobotPose(),
-                camBackRightBack.getLoggedEstimatedRobotPose(),
+                frontCam.getLoggedEstimatedRobotPose(),
+                leftCam.getLoggedEstimatedRobotPose(),
+                backCam.getLoggedEstimatedRobotPose(),
         };
     }
 
@@ -321,9 +321,9 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getEstimatedPreciseRobotPoses() {
         return new Pose3d[] {
-                camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
-                camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
-                camBackRightBack.getLoggedEstimatedTrigRobotPose(),
+                frontCam.getLoggedEstimatedTrigRobotPose(),
+                leftCam.getLoggedEstimatedTrigRobotPose(),
+                backCam.getLoggedEstimatedTrigRobotPose(),
         };
     }
 
@@ -343,9 +343,9 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getDetectedAprilTags() {
         Pose3d[][] detectedTags = {
-                camBackLeftBack.getLoggedDetectedAprilTags(),
-                camBackLeftLeft.getLoggedDetectedAprilTags(),
-                camBackRightBack.getLoggedDetectedAprilTags(),
+                frontCam.getLoggedDetectedAprilTags(),
+                leftCam.getLoggedDetectedAprilTags(),
+                backCam.getLoggedDetectedAprilTags(),
         };
 
         int totalSize = 0;
