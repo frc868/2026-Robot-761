@@ -88,12 +88,12 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final class FEEDFORWARD {
             public static final double kG = 0; // 1.35 original
             public static final double kS = 0.55;
-            public static final double kV = 2.25;
+            public static final double kV = 7;
             public static final double kA = 0.22;
         }
 
         public static final class MM {
-            public static final double kP = 45;
+            public static final double kP = 100;
             public static final double kI = 0;
             public static final double kD = 0;
         }
@@ -302,9 +302,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Log
     double kV = 0.0;
 
-    public void periodic() {
-        // kV = motorConfigs.Slot0.kV;
-                    System.out.println(motorConfigs.Slot0.kV);
+    // public void periodic() {
+    //     // kV = motorConfigs.Slot0.kV;
+    //                 System.out.println(motorConfigs.Slot0.kV);
 
-    }
+    // }
 }

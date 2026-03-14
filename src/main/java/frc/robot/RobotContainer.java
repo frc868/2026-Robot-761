@@ -73,8 +73,9 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
-    //     shotCalculator, music);
+    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
+    // autoClimber, intake, hopper, feeder,
+    // shotCalculator, music);
     Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, shotCalculator, music);
 
@@ -87,6 +88,8 @@ public class RobotContainer {
     try {
       AutoManager.getInstance().addRoutine(
           Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
+
       // AutoManager.getInstance().addRoutine(
       // Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
       // hopper, feeder, shotCalculator));

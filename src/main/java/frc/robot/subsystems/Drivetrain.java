@@ -188,6 +188,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final double TRACK_WIDTH = Units.inchesToMeters(22.0);
                 public static final double WHEEL_BASE = Units.inchesToMeters(22.0);
 
+                public static final Distance DRIVETRAIN_RADIUS = Inches.of(15.55634919);
+        
                 public static final Mass ROBOT_MASS = Pounds.of(135); // TODO simvalue
                 public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0); // TODO
 

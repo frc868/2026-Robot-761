@@ -8,6 +8,7 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.GeometryUtil;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
 import com.techhounds.houndutil.houndauto.Reflector;
+import com.techhounds.houndutil.houndlib.DoubleContainer;
 import com.techhounds.houndutil.houndlib.Utils;
 
 import org.json.simple.parser.ParseException;
@@ -26,6 +27,9 @@ import frc.robot.subsystems.Arm.Constants.Position;
 import frc.robot.subsystems.AutoClimber.Constants.*;
 
 import static frc.robot.subsystems.AutoClimber.Constants.*;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.Rotations;
 import static frc.robot.subsystems.Arm.Constants.*;
 
 public class Autos {
@@ -40,6 +44,45 @@ public class Autos {
     // ES = EndShoot
     // H = HumanPlayer
     // D = Depot
+    public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
+        // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
+        // wheel position delta (radians)
+
+        DoubleContainer initialGyroRotation = new DoubleContainer(0);
+        DoubleContainer initialWheelPosition = new DoubleContainer(0);
+        Command command = Commands.sequence(
+                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
+                        Commands.waitSeconds(1).andThen(
+                                Commands.runOnce(() -> {
+                                    initialGyroRotation.value = drivetrain.drivetrain.getRawYaw().in(Radians);
+                                    initialWheelPosition.value = Rotations
+                                            .of(drivetrain.drivetrain.getModulePositions()[0].distanceMeters
+                                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
+                                            .in(Radians);
+                                })))
+                        .withTimeout(10),
+
+                Commands.waitSeconds(0.5),
+                Commands.runOnce(() -> {
+                    System.out.println("################################################");
+                    System.out.println("######## Wheel Characterization Results ########");
+                    System.out.println("################################################");
+
+                    double gyroDelta = drivetrain.drivetrain.getRawYaw().in(Radians) - initialGyroRotation.value;
+                    double wheelPositionDelta = Math.abs(Rotations.of(drivetrain.drivetrain.getModulePositions()[0].distanceMeters
+                            / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)).in(Radians)
+                            - initialWheelPosition.value);
+
+                    double wheelRadius = (gyroDelta * Drivetrain.Constants.DRIVETRAIN_RADIUS.in(Meters))
+                            / wheelPositionDelta;
+
+                    System.out.println("Gyro Delta (rad): " + gyroDelta);
+                    System.out.println("Wheel Position Delta (rad): " + wheelPositionDelta);
+                    System.out.println("Wheel Radius (m): " + wheelRadius);
+                }));
+
+        return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
+    }
 
     public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
