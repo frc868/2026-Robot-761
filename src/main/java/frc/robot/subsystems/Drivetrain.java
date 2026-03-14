@@ -35,6 +35,7 @@ import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoManager;
+import com.techhounds.houndutil.houndlib.ChassisAccelerations;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
@@ -305,410 +306,260 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         // TODO FIGURE WHY THIS HERE
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
+    private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
 
-        public Drivetrain() {
-                driveController.setTolerance(0.05, 0.05);
+    /** Initialize the drivetrain */
+    public Drivetrain() {
+        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
+                ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
+        rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 
-                rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
-                                ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
-                rotationController.enableContinuousInput(0.05, 0.05);
+        driveController.setTolerance(0.05, 0.05);
+    }
+
+    /** Draw the robot on a Field2d every 20ms */
+    @Override
+    public void periodic() {
+        drivetrain.drawRobotOnField(AutoManager.getInstance().getField());
+
+        lastFieldRelativeChassisSpeeds = drivetrain.getFieldRelativeSpeeds();
+    }
+
+    /** Update simulation specific variables every 20ms */
+    @Override
+    public void simulationPeriodic() {
+        SwerveModulePosition[] currentPositions = drivetrain.getModulePositions();
+        SwerveModulePosition[] deltas = new SwerveModulePosition[4];
+
+        for (int i = 0; i < 4; i++) {
+            deltas[i] = new SwerveModulePosition(
+                    currentPositions[i].distanceMeters - lastModulePositions[i].distanceMeters,
+                    currentPositions[i].angle);
         }
 
-        @Override
-        public void periodic() {
-                drivetrain.drawRobotOnField(AutoManager.getInstance().getField());
-        }
-
-        public void simulationPeriodic() {
-                SwerveModulePosition[] currentPositions = drivetrain.getModulePositions();
-                SwerveModulePosition[] deltas = new SwerveModulePosition[4];
-
-                for (int i = 0; i < 4; i++) {
-                        deltas[i] = new SwerveModulePosition(
-                                        currentPositions[i].distanceMeters - lastModulePositions[i].distanceMeters,
-                                        currentPositions[i].angle);
-                }
-
-                pigeon.getSimState().setRawYaw(pigeon.getYaw().getValueAsDouble() +
-                                Units.radiansToDegrees(KINEMATICS.toTwist2d(deltas).dtheta));
-
-                lastModulePositions = currentPositions;
-        }
-
-        /**
-         * Command to allow driver to control everything but robot rotation used for
-         * shoot on the move
-         * 
-         * @param xSpeedSupplier  x supplier
-         * @param ySpeedSupplier  y supplier
-         * @param calculatedTheta calculated theta from shot calculator
-         * @return the command
-         */
-        public Command sotmCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
-                        Supplier<Angle> calculatedTheta) {
-                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-
-                double goal = calculatedTheta.get().in(Radians);
-                if (Utils.shouldFlipValueToRed())
-                        goal += Math.PI;
-                rotationController.setGoal(goal);
-                isControlledRotationEnabled = true;
-
-                return run(() -> {
-                        double xSpeed = xSpeedSupplier.getAsDouble();
-                        double ySpeed = ySpeedSupplier.getAsDouble();
-
-                        xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
-                        ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
-
-                        xSpeed = Math.copySign(Math.pow(xSpeed, Controls.CURVE), xSpeed);
-                        ySpeed = Math.copySign(Math.pow(ySpeed, Controls.CURVE), ySpeed);
-
-                        xSpeed = xSpeedLimiter.calculate(xSpeed);
-                        ySpeed = ySpeedLimiter.calculate(ySpeed);
-
-                        xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-
-                        double thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
-
-                        drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
-                }).withName("drivetrain.sotmCommand");
-        }
-
-        @Override
-        public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
-                        DoubleSupplier thetaSpeedSupplier) {
-                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-
-                return run(() -> {
-
-                        double xSpeed = xSpeedSupplier.getAsDouble();
-                        double ySpeed = ySpeedSupplier.getAsDouble();
-                        double thetaSpeed = thetaSpeedSupplier.getAsDouble();
-
-                        xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
-                        ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
-                        thetaSpeed = MathUtil.applyDeadband(thetaSpeed, Controls.DEADBAND);
-
-                        xSpeed = Math.copySign(Math.pow(xSpeed, Controls.CURVE), xSpeed);
-                        ySpeed = Math.copySign(Math.pow(ySpeed, Controls.CURVE), ySpeed);
-                        thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.THETA_CURVE), thetaSpeed);
-
-                        xSpeed = xSpeedLimiter.calculate(xSpeed);
-                        ySpeed = ySpeedLimiter.calculate(ySpeed);
-                        thetaSpeed = thetaSpeedLimiter.calculate(thetaSpeed);
-
-                        xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        thetaSpeed *= SWERVE_CONSTANTS.MAX_STEER_VELOCITY.in(RadiansPerSecond) * 0.15;
-
-                        if (isControlledRotationEnabled) {
-
-                                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
-                                System.out.println(rotationController.getGoal());
-                        }
-
-                        drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
-                }).withName("drivetrain.teleopDrive");
-        }
-
-        @Override
-        public Command controlledRotateCommand(Supplier<Angle> angleSupplier) {
-                return Commands.runOnce(() -> {
-                        if (!isControlledRotationEnabled) {
-                                rotationController.reset(drivetrain.getRotation().getRadians());
-                        }
-                        isControlledRotationEnabled = true;
-                        if (Utils.shouldFlipValueToRed())
-                                rotationController.setGoal(angleSupplier.get().in(Radians) + Math.PI);
-                        else
-                                rotationController.setGoal(angleSupplier.get().in(Radians));
-                }).withName("drivetrain.controlledRotate");
-        }
-
-        @Override
-        public Command disableControlledRotateCommand() {
-                return Commands.runOnce(
-                                () -> {
-                                        isControlledRotationEnabled = false;
-                                }).withName("drivetrain.disableControlledRotate");
-        }
-
-        @Override
-        public Command wheelLockCommand() {
-                return run(() -> {
-                        drivetrain.setStates(new SwerveModuleState[] {
-                                        new SwerveModuleState(0, Rotation2d.fromDegrees(45)),
-                                        new SwerveModuleState(0, Rotation2d.fromDegrees(-45)),
-                                        new SwerveModuleState(0, Rotation2d.fromDegrees(-45)),
-                                        new SwerveModuleState(0, Rotation2d.fromDegrees(45))
-                        });
-                }).withName("drivetrain.wheelLock");
-        }
-
-        @Override
-        public Command turnWheelsToAngleCommand(Angle angle) {
-                return Commands.runOnce(() -> {
-                        drivetrain.setStates(new SwerveModuleState[] {
-                                        new SwerveModuleState(0, new Rotation2d(angle)),
-                                        new SwerveModuleState(0, new Rotation2d(angle)),
-                                        new SwerveModuleState(0, new Rotation2d(angle)),
-                                        new SwerveModuleState(0, new Rotation2d(angle))
-                        });
-                }).withName("drivetrain.turnWheelsToAngle");
-        }
-
-        @Override
-        public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
-                return runOnce(() -> {
-                        Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
-                        Translation2d targetPosition = poseSupplier.get().getTranslation();
-
-                        Translation2d toTarget = targetPosition.minus(currentPosition);
-                        Rotation2d directionToTarget = toTarget.getAngle();
-
-                        ChassisSpeeds currentSpeeds = drivetrain.getFieldRelativeSpeeds();
-                        Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
-                                        currentSpeeds.vyMetersPerSecond);
-
-                        double velocityTarget = -currentVelocity.getNorm() * Math.cos(
-                                        currentVelocity.getAngle().minus(directionToTarget).getRadians());
-
-                        driveController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget : 0);
-                        rotationController.reset(drivetrain.getPrecisePose().getRotation().getRadians());
-                }).andThen(run(() -> {
-                        driveController.reset(
-                                        drivetrain.getPrecisePose().getTranslation()
-                                                        .getDistance(poseSupplier.get().getTranslation()),
-                                        driveController.getSetpoint().velocity);
-                        // using one controller (distance from pose) compared to two (x and y distance)
-                        // so that we move in a straight line and not a curve
-                        driveToPoseDistance = drivetrain.getPrecisePose().getTranslation()
-                                        .getDistance(poseSupplier.get().getTranslation());
-
-                        // prevents fast swapping of feedforward back and forth around setpoint
-                        double ffScaler = MathUtil.clamp(
-                                        (driveToPoseDistance - XY_FF_MIN_RANGE) / (XY_FF_MAX_RANGE - XY_FF_MIN_RANGE),
-                                        0.0,
-                                        1.0);
-
-                        driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler
-                                        + driveController.calculate(
-                                                        driveToPoseDistance, 0.0);
-                        if (Utils.shouldFlipValueToRed()) {
-                                driveToPoseScalar *= -1;
-                        }
-                        if (driveController.atGoal())
-                                driveToPoseScalar = 0.0;
-
-                        double thetaVelocity = rotationController.getSetpoint().velocity * ffScaler
-                                        + rotationController.calculate(
-                                                        drivetrain.getPrecisePose().getRotation().getRadians(),
-                                                        poseSupplier.get().getRotation().getRadians());
-
-                        Translation2d driveVelocity = new Pose2d(
-                                        new Translation2d(),
-                                        drivetrain.getPrecisePose().getTranslation()
-                                                        .minus(poseSupplier.get().getTranslation()).getAngle())
-                                        .transformBy(new Transform2d(driveToPoseScalar, 0, Rotation2d.kZero))
-                                        .getTranslation();
-
-                        drivetrain.driveClosedLoop(
-                                        new ChassisSpeeds(
-                                                        driveVelocity.getX(),
-                                                        driveVelocity.getY(),
-                                                        thetaVelocity),
-                                        DriveMode.FIELD_ORIENTED);
-                })).withName("drivetrain.driveToPose");
-        }
-
-        @Override
-        public Command followPathCommand(PathPlannerPath path) {
-                return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds,
-                                drivetrain::driveClosedLoop,
-                                new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
-                                                new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
-                                ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
-                                .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
-        }
-
-        // = public Command followPathThetaOverrideCommand(PathPlannerPath path,
-        // Supplier<Angle> theta) {
-        // PPHolonomicDriveController controller = new PPHolonomicDriveController(
-        // new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP), new
-        // PIDConstants(PATH_FOLLOWING_ROTATION_kP));
-
-        // controller.setRotationTargetOverride(() ->
-        // Optional.of(Rotation2d.fromRadians(theta.get().in(Radians))));
-
-        // return new FollowPathCommand(
-        // path,
-        // drivetrain::getPose,
-        // drivetrain::getChassisSpeeds,
-        // drivetrain::driveClosedLoop,
-        // controller,
-        // ROBOT_CONFIG,
-        // () -> Utils.shouldFlipValueToRed(),
-        // this)
-        // .andThen(() -> drivetrain.stop())
-        // .withName("drivetrain.followPathCommand");
-
-        // }
-
-        @Override
-        public Command driveDeltaCommand(Transform2d delta, PathConstraints constraints) {
-                return new DeferredCommand(() -> followPathCommand(
-                                new PathPlannerPath(
-                                                PathPlannerPath.waypointsFromPoses(drivetrain.getPose(),
-                                                                drivetrain.getPose().plus(delta)),
-                                                constraints,
-                                                new IdealStartingState(0, drivetrain.getRotation()),
-                                                new GoalEndState(0,
-                                                                delta.getRotation().plus(drivetrain.getRotation())))),
-                                Set.of()).withName("drivetrain.driveDelta");
-        }
-
-        @Override
-        public Command setDriveModeCommand(DriveMode driveMode) {
-                return runOnce(() -> this.driveMode = driveMode).withName("drivetrain.setDriveMode");
-        }
-
-        @Override
-        public Command resetGyroCommand() {
-                return runOnce(() -> drivetrain.resetGyro()).withName("drivetrain.resetGyro");
-        }
-
-        @Override
-        public Command setDriveCurrentLimitCommand(Current currentLimit) {
-                return runOnce(() -> drivetrain.setDriveCurrentLimits((int) currentLimit.in(Amps)))
-                                .withName("drivetrain.setDriveCurrentLimit");
-        }
-
-        @Override
-        public Command coastMotorsCommand() {
-                return runOnce(() -> {
-                        drivetrain.setMotorNeutralModes(NeutralModeValue.Coast);
-                }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("drivetrain.coastMotors");
-        }
-
-        @Override
-        public Command sysIdDriveQuasistaticCommand(Direction direction) {
-                return drivetrain.getSysIdDrive().quasistatic(direction).withName("drivetrain.sysIdDriveQuasistatic");
-        }
-
-        @Override
-        public Command sysIdDriveDynamicCommand(Direction direction) {
-                return drivetrain.getSysIdDrive().dynamic(direction).withName("drivetrain.sysIdDriveDynamic");
-        }
-
-        @Override
-        public Command sysIdSteerQuasistaticCommand(Direction direction) {
-                return drivetrain.getSysIdSteer().quasistatic(direction).withName("drivetrain.sysIdDriveSteer");
-        }
-
-        @Override
-        public Command sysIdSteerDynamicCommand(Direction direction) {
-                return drivetrain.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdDriveSteer");
-        }
-
-        /**
-         * Command to run whats essentially arcade drive on an xbox controller
-         * 
-         * @param metersPerSecond    [-1,1] value, maxes out at 1 meter per second
-         * @param rotationsPerSecond [-1,1] value, controls rotation from -90 to 90
-         * @return the command
-         */
-        public Command basicTeleopCommand(DoubleSupplier metersPerSecond, DoubleSupplier rotationsPerSecond) {
-                return run(() -> {
-                        drivetrain.setStatesClosedLoop(new SwerveModuleState[] {
-                                        new SwerveModuleState(metersPerSecond.getAsDouble(),
-                                                        Rotation2d.fromDegrees(
-                                                                        rotationsPerSecond.getAsDouble() * 90.0)),
-                                        new SwerveModuleState(metersPerSecond.getAsDouble(),
-                                                        Rotation2d.fromDegrees(
-                                                                        rotationsPerSecond.getAsDouble() * 90.0)),
-                                        new SwerveModuleState(metersPerSecond.getAsDouble(),
-                                                        Rotation2d.fromDegrees(
-                                                                        rotationsPerSecond.getAsDouble() * 90.0)),
-                                        new SwerveModuleState(metersPerSecond.getAsDouble(),
-                                                        Rotation2d.fromDegrees(
-                                                                        rotationsPerSecond.getAsDouble() * 90.0)),
-                        });
-                }).withName("drivetrain.basicTeleopCommand");
-
-                // TELEOP ON XBOX
-                // drivetrain.basicTeleopCommand(
-                // () -> -controller.getLeftY(),
-                // () -> -controller.getLeftX(),
-                // () -> -controller.getRightY()));
-        }
-
-        public Command driveToTranslationCommand(Supplier<Translation2d> poseSupplier) {
-                return runOnce(() -> {
-                        Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
-                        Translation2d targetPosition = poseSupplier.get();
-
-                        Translation2d toTarget = targetPosition.minus(currentPosition);
-                        Rotation2d directionToTarget = toTarget.getAngle();
-
-                        ChassisSpeeds currentSpeeds = drivetrain.getFieldRelativeSpeeds();
-                        Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
-                                        currentSpeeds.vyMetersPerSecond);
-
-                        double velocityTarget = -currentVelocity.getNorm() * Math.cos(
-                                        currentVelocity.getAngle().minus(directionToTarget).getRadians());
-
-                        driveController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget : 0);
-                        rotationController.reset(drivetrain.getPrecisePose().getRotation().getRadians());
-                }).andThen(run(() -> {
-                        driveController.reset(
-                                        drivetrain.getPrecisePose().getTranslation().getDistance(poseSupplier.get()),
-                                        driveController.getSetpoint().velocity);
-                        // using one controller (distance from pose) compared to two (x and y distance)
-                        // so that we move in a straight line and not a curve
-                        driveToPoseDistance = drivetrain.getPrecisePose().getTranslation()
-                                        .getDistance(poseSupplier.get());
-
-                        // prevents fast swapping of feedforward back and forth around setpoint
-                        double ffScaler = MathUtil.clamp(
-                                        (driveToPoseDistance - XY_FF_MIN_RANGE) / (XY_FF_MAX_RANGE - XY_FF_MIN_RANGE),
-                                        0.0,
-                                        1.0);
-
-                        driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler
-                                        + driveController.calculate(
-                                                        driveToPoseDistance, 0.0);
-                        if (Utils.shouldFlipValueToRed()) {
-                                driveToPoseScalar *= -1;
-                        }
-                        if (driveController.atGoal())
-                                driveToPoseScalar = 0.0;
-
-                        Rotation2d targetRotation = Rotation2d.fromDegrees(43);
-
-                        double thetaVelocity = rotationController.getSetpoint().velocity * ffScaler
-                                        + rotationController.calculate(
-                                                        drivetrain.getPrecisePose().getRotation().getRadians(),
-                                                        targetRotation.getRadians());
-
-                        Translation2d driveVelocity = new Pose2d(
-                                        new Translation2d(),
-                                        drivetrain.getPrecisePose().getTranslation().minus(poseSupplier.get())
-                                                        .getAngle())
-                                        .transformBy(new Transform2d(driveToPoseScalar, 0, Rotation2d.kZero))
-                                        .getTranslation();
-
-                        drivetrain.driveClosedLoop(
-                                        new ChassisSpeeds(
-                                                        driveVelocity.getX(),
-                                                        driveVelocity.getY(),
-                                                        thetaVelocity),
-                                        DriveMode.FIELD_ORIENTED);
-                })).withName("drivetrain.driveToPose");
-        }
-
+        pigeon.getSimState().setRawYaw(pigeon.getYaw().getValueAsDouble() +
+                Units.radiansToDegrees(KINEMATICS.toTwist2d(deltas).dtheta));
+
+        lastModulePositions = currentPositions;
+    }
+
+    @Override
+    public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
+            DoubleSupplier thetaSpeedSupplier) {
+
+        // Initiate speed limiter ojects from SlewRateLimiter
+        SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
+        SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
+        SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
+
+        // Add a lambda making local variables related to the values
+        return run(() -> {
+            double xSpeed = xSpeedSupplier.getAsDouble();
+            double ySpeed = ySpeedSupplier.getAsDouble();
+            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
+
+            xSpeed = MathUtil.applyDeadband(xSpeed, Controls.CURVE);
+            ySpeed = MathUtil.applyDeadband(ySpeed, Controls.CURVE);
+            thetaSpeed = MathUtil.applyDeadband(thetaSpeed, Controls.CURVE);
+
+            xSpeed = Math.copySign(Math.pow(xSpeed, Controls.CURVE), xSpeed);
+            ySpeed = Math.copySign(Math.pow(ySpeed, Controls.CURVE), ySpeed);
+            thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.CURVE), thetaSpeed);
+
+            xSpeed = xSpeedLimiter.calculate(xSpeed);
+            ySpeed = ySpeedLimiter.calculate(ySpeed);
+            thetaSpeed = thetaSpeedLimiter.calculate(thetaSpeed);
+
+            // Values will show as between -1.0 and 1.0, so multiply by max driving velocity
+            // so values will be in m/s
+            xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond);
+
+            if (isControlledRotationEnabled) {
+                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+            }
+
+            drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);
+        }).withName("drivetrain.teleopDrive");
+    }
+
+    @Override
+    public Command controlledRotateCommand(Supplier<Angle> angle) {
+        return Commands.runOnce(() -> {
+            if (!isControlledRotationEnabled) {
+                rotationController.reset(drivetrain.getRotation().getRadians());
+            }
+            isControlledRotationEnabled = true;
+            if (Utils.shouldFlipValueToRed())
+                rotationController.setGoal(angle.get().in(Radians) + Math.PI);
+            else
+                rotationController.setGoal(angle.get().in(Radians));
+        }).withName("drivetrain.controlledRotateCommand");
+    }
+
+    @Override
+    public Command disableControlledRotateCommand() {
+        return Commands.runOnce(() -> {
+            isControlledRotationEnabled = false;
+        }).withName("drivetrain.disableControlledRotateCommand");
+    }
+
+    @Override
+    public Command wheelLockCommand() {
+        return run(() -> {
+            drivetrain.setStates(new SwerveModuleState[] {
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(45)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(-45)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(-45)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(45))
+            });
+        }).withName("drivetrain.wheelLock");
+    }
+
+    @Override
+    public Command turnWheelsToAngleCommand(Angle angle) {
+        return Commands.runOnce(() -> {
+            drivetrain.setStates(new SwerveModuleState[] {
+                    new SwerveModuleState(0, new Rotation2d(angle)),
+                    new SwerveModuleState(0, new Rotation2d(angle)),
+                    new SwerveModuleState(0, new Rotation2d(angle)),
+                    new SwerveModuleState(0, new Rotation2d(angle))
+            });
+        }).withName("drivetrain.turnWheelsToAngle");
+    }
+
+    @Override
+    public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
+        return runOnce(() -> {
+            Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
+            Translation2d targetPosition = poseSupplier.get().getTranslation();
+
+            Translation2d toTarget = targetPosition.minus(currentPosition);
+            Rotation2d directionToTarget = toTarget.getAngle();
+
+            ChassisSpeeds currentSpeeds = drivetrain.getFieldRelativeSpeeds();
+            Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
+                    currentSpeeds.vyMetersPerSecond);
+
+            double velocityTarget = -currentVelocity.getNorm() * Math.cos(
+                    currentVelocity.getAngle().minus(directionToTarget).getRadians());
+
+            driveController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget : 0);
+            rotationController.reset(drivetrain.getPrecisePose().getRotation().getRadians());
+        }).andThen(run(() -> {
+            driveController.reset(
+                    drivetrain.getPrecisePose().getTranslation().getDistance(poseSupplier.get().getTranslation()),
+                    driveController.getSetpoint().velocity);
+            // using one controller (distance from pose) compared to two (x and y distance)
+            // so that we move in a straight line and not a curve
+            driveToPoseDistance = drivetrain.getPrecisePose().getTranslation()
+                    .getDistance(poseSupplier.get().getTranslation());
+
+            // prevents fast swapping of feedforward back and forth around setpoint
+            double ffScaler = MathUtil.clamp(
+                    (driveToPoseDistance - XY_FF_MIN_RANGE) / (XY_FF_MAX_RANGE - XY_FF_MIN_RANGE),
+                    0.0,
+                    1.0);
+
+            driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler + driveController.calculate(
+                    driveToPoseDistance, 0.0);
+            if (Utils.shouldFlipValueToRed()) {
+                driveToPoseScalar *= -1;
+            }
+            if (driveController.atGoal())
+                driveToPoseScalar = 0.0;
+
+            double thetaVelocity = rotationController.getSetpoint().velocity * ffScaler
+                    + rotationController.calculate(drivetrain.getPrecisePose().getRotation().getRadians(),
+                            poseSupplier.get().getRotation().getRadians());
+
+            Translation2d driveVelocity = new Pose2d(
+                    new Translation2d(),
+                    drivetrain.getPrecisePose().getTranslation().minus(poseSupplier.get().getTranslation()).getAngle())
+                    .transformBy(new Transform2d(driveToPoseScalar, 0, Rotation2d.kZero))
+                    .getTranslation();
+
+            drivetrain.driveClosedLoop(
+                    new ChassisSpeeds(
+                            driveVelocity.getX(),
+                            driveVelocity.getY(),
+                            thetaVelocity),
+                    DriveMode.FIELD_ORIENTED);
+        })).withName("drivetrain.driveToPose");
+    }
+
+    @Override
+    public Command followPathCommand(PathPlannerPath path) {
+        return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds, drivetrain::driveClosedLoop,
+                new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
+                        new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
+                ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
+                .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
+    }
+
+    @Override
+    public Command driveDeltaCommand(Transform2d delta, PathConstraints constraints) {
+        return new DeferredCommand(() -> followPathCommand(
+                new PathPlannerPath(PathPlannerPath.waypointsFromPoses(drivetrain.getPose(), drivetrain.getPose().plus(delta)),
+                        constraints, new IdealStartingState(0.0, drivetrain.getRotation()),
+                        new GoalEndState(0.0, drivetrain.getRotation().plus(delta.getRotation())))),
+                Set.of(this));
+    }
+
+    @Override
+    public Command setDriveModeCommand(DriveMode driveMode) {
+        return runOnce(() -> {
+            this.driveMode = driveMode;
+        });
+    }
+
+    @Override
+    public Command resetGyroCommand() {
+        return runOnce(() -> {
+            drivetrain.resetGyro();
+        });
+    }
+
+    @Override
+    public Command setDriveCurrentLimitCommand(Current currentLimit) {
+        return Commands.runOnce(() -> {
+            drivetrain.setDriveCurrentLimits((int) currentLimit.in(Amps));
+        }).withName("drivetrain.setDriveCurrentLimit");
+    }
+
+    @Override
+    public Command coastMotorsCommand() {
+        return runOnce(() -> {
+            drivetrain.stop();
+        }).andThen(() -> {
+            drivetrain.setMotorNeutralModes(NeutralModeValue.Coast);
+        }).finallyDo(() -> {
+            drivetrain.setMotorNeutralModes(NeutralModeValue.Brake);
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("drivetrain.coastMotors");
+    }
+
+    @Override
+    public Command sysIdDriveQuasistaticCommand(Direction direction) {
+        return drivetrain.getSysIdDrive().quasistatic(direction).withName("drivetrain.sysIdDriveQuasistatic");
+    }
+
+    @Override
+    public Command sysIdDriveDynamicCommand(Direction direction) {
+        return drivetrain.getSysIdDrive().dynamic(direction).withName("drivetrain.sysIdDriveDynamic");
+    }
+
+    @Override
+    public Command sysIdSteerQuasistaticCommand(Direction direction) {
+        return drivetrain.getSysIdSteer().quasistatic(direction).withName("drivetrain.sysIdSteerQuasistatic");
+    }
+
+    @Override
+    public Command sysIdSteerDynamicCommand(Direction direction) {
+        return drivetrain.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
+    }
+
+    public ChassisAccelerations getFieldRelativeAccelerations() {
+        return new ChassisAccelerations(drivetrain.getFieldRelativeSpeeds(), lastFieldRelativeChassisSpeeds, 0.02);
+    }
 }
