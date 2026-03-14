@@ -254,8 +254,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double THETA_kI = 0;
         public static final double THETA_kD = 0.5;
 
-        public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(2.0);
-        public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(5.0);
+        public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(10.0);
+        public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
         @Log(groups = "control")
         private final ProfiledPIDController rotationController = new ProfiledPIDController(
                         THETA_kP, THETA_kI, THETA_kD,
@@ -267,10 +267,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                         SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION.in(MetersPerSecondPerSecond)));
 
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
-                        Volts.of(7), Seconds.of(6), null);
+                        Volts.of(7), Seconds.of(12), null);
 
         public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
-                        Volts.of(7), Seconds.of(6), null);
+                        Volts.of(7), Seconds.of(12), null);
 
         public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
                         new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
@@ -311,6 +311,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                 rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
                                 ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
+                rotationController.enableContinuousInput(0.05, 0.05);
         }
 
         @Override
@@ -408,6 +409,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         if (isControlledRotationEnabled) {
 
                                 thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+                                System.out.println(rotationController.getGoal());
                         }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);

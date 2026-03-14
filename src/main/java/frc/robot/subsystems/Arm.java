@@ -59,7 +59,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final Angle TOLERANCE = Degrees.of(3);
         public static final Angle LINKAGE_OFFSET = Units.Degrees.of(0.0);
 
-        public static final double kG = 0.47;
+        public static final double kG = 0.56;
         public static final double kS = 0;
         public static final double kV = 2.25;
         public static final double kA = 0.11;
@@ -73,21 +73,21 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final double JERK = 1;
 
         public static final class LEFT_MOTOR {
-            public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+            public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
             public static final int CAN_ID = 10;
             public static final double CURRENT_LIMIT = 40;
         }
 
         public static final class RIGHT_MOTOR {
-            public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
+            public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
             public static final int CAN_ID = 11;
             public static final double CURRENT_LIMIT = 40;
         }
 
         public static enum Position {
-            STOW(145),
-            MIDDLE(100),
-            DEPLOY(30);
+            STOW(2),
+            MIDDLE(20),
+            DEPLOY(112);
 
             public final Angle value;
 
@@ -112,6 +112,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      * been reset).
      */
     private boolean initialized = false;
+    @Log
     private Angle goalPosition = Position.STOW.value;
 
     @Log
@@ -142,7 +143,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
         motorConfig.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
 
-        motorConfig.CurrentLimits.SupplyCurrentLimit = LEFT_MOTOR.CURRENT_LIMIT;
+        motorConfig.CurrentLimits
+                .withStatorCurrentLimit(Constants.LEFT_MOTOR.CURRENT_LIMIT)
+                .withStatorCurrentLimitEnable(true);
+
         motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
         motorConfig.Slot0.kS = kS;
@@ -153,13 +157,12 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         motorConfig.Slot0.kI = kI;
         motorConfig.Slot0.kD = kD;
         motorConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
-        motorConfig.Slot0.GravityArmPositionOffset = 0.25;
 
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
         motorConfig.MotionMagic.MotionMagicAcceleration = ACCELERATION;
         motorConfig.MotionMagic.MotionMagicJerk = JERK;
 
-        motorConfig.Feedback.SensorToMechanismRatio = (GEAR_RATIO * LINKAGE_RATIO) * 360; // TODO FIX
+        motorConfig.Feedback.SensorToMechanismRatio = (GEAR_RATIO); // TODO FIX
 
         leftMotor.getConfigurator().apply(motorConfig);
         rightMotor.getConfigurator().apply(motorConfig);
@@ -189,7 +192,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                                             RotationsPerSecond));
                         },
                         this));
-                                    // setDefaultCommand(moveToCurrentGoalCommand());
+        // setDefaultCommand(moveToCurrentGoalCommand());
 
     }
 
@@ -202,6 +205,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
+    @Log
     public Angle getPosition() {
         return positionSignal.getValue();
     }
