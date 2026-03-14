@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import static edu.wpi.first.units.Units.Volts;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Voltage;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -66,6 +67,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motor.getConfigurator().apply(motorConfig);
     }
 
+
     /**
      * Runs intake at voltage -12 to 12
      * 
@@ -97,7 +99,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");
-    }
+    }   
 
     /**
      * Sets the motor voltage to 0
@@ -124,7 +126,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         return runEnd(
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05) * 12;
-                    motor.setControl(voltageRequest.withOutput(value));
+                    motor.setVoltage(value);
                 },
                 () -> stop())
                 .withName("Feeder.setOverridenSpeedCommand");

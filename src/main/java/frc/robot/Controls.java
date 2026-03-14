@@ -39,8 +39,8 @@ public class Controls {
 
                 drivetrain.setDefaultCommand(
                                 drivetrain.teleopDriveCommand(
-                                                () -> -joystick.getY(),
-                                                () -> -joystick.getX(),
+                                                () -> joystick.getY(),
+                                                () -> joystick.getX(),
                                                 () -> joystick.getTwist()));
 
                 // joystick.triggerSoftPress().whileTrue(
@@ -57,7 +57,9 @@ public class Controls {
                 // hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
                 // .repeatedly());
 
-                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(.9 * 12)));
+                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(.7 * 12)));
+                joystick.blackThumbButton().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)));
+                joystick.centerTopHatRight().onTrue(drivetrain.disableControlledRotateCommand());
 
                 // joystick.centerTopHatRight()
                 // .toggleOnTrue(shooter.spinAtVelocityCommand(() ->
@@ -96,13 +98,16 @@ public class Controls {
                 controller.x().onTrue(pivot.resetPositionCommand());
                 // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
                 // controller.getRightY()/6));
-                controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(64.75)));
-                controller.b().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(75)));
-                controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(87)));
-
+                // controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
+                // Units.Degrees.of(64.75)));
+                // controller.b().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
+                // Units.Degrees.of(75)));
+                // controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
+                // Units.Degrees.of(87)));
+                controller.b().whileTrue(hopper.setOverridenSpeedCommand(() -> controller.getLeftY()));
+                controller.a().whileTrue(intake.runRollersCommand());
                 controller.leftBumper().onTrue(pivot.changeGainCommand(-0.01));
                 controller.leftBumper().onTrue(pivot.changeGainCommand(0.01));
-                
                 // controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() -> {
                 // Angle launchTarget = Units.Degrees.of(65);
                 // Angle pivotTarget = pivot.convertLaunchToMotor(launchTarget);
