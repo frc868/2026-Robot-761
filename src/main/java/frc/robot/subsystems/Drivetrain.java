@@ -23,6 +23,7 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.commands.FollowPathCommand;
@@ -236,7 +237,22 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Log
         @SendableLog(name = "pigeonSendable")
-        private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CANBus);
+        private final Pigeon2 pigeon = createConfiguredPigeon();
+
+        private Pigeon2 createConfiguredPigeon() {
+                Pigeon2 gyro = new Pigeon2(PIGEON_ID, CANBus);
+                
+                Pigeon2Configuration config = new Pigeon2Configuration();
+
+                config.MountPose.MountPoseRoll = 180.0;
+                config.MountPose.MountPosePitch = 0.0;
+                config.MountPose.MountPoseYaw = 0.0;
+                
+                gyro.getConfigurator().apply(config);
+                gyro.setYaw(0.0);
+                return gyro;
+        }
+
         private DriveMode driveMode = DriveMode.FIELD_ORIENTED;
 
         @Log(groups = "control")
