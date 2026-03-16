@@ -23,9 +23,9 @@ public class HoundBrian {
 
         public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, Climber climber, LEDs leds) {
 
-                new Trigger(drivetrainButton::get).negate()
-                                .and(DriverStation::isDisabled)
-                                .onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
+
+                new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
+                                drivetrain.resetGyroCommand().ignoringDisable(true));
 
                 new Trigger(testButton::get).negate()
                                 .and(DriverStation::isDisabled)

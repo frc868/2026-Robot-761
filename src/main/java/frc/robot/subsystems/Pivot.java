@@ -73,8 +73,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         /** Enum for pivot positions */
         public static enum Position {
-            MIN(64.75), // 64.75 actual
-            MAX(87); // 87 actual
+            MIN(64.75 - 90),
+            MAX(87 - 90),
+            MOTOR_MIN(5.75),
+            MOTOR_MAX(51.25);
             // MIN(0),
             // MAX(87 - 64.75);
 
@@ -117,6 +119,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     private boolean initialized = false;
     @Log
     private Angle goalPosition = Position.MIN.value;
+    @Log
+    private Angle trueGoalPosition = goalPosition;
 
     private final StatusSignal<Angle> positionSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -151,7 +155,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         motorConfigs.Slot0.GravityArmPositionOffset = 0.1389;
         // the 360 makes 1 mechanism unit 1 degree
-        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO);
+        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO) * 0.488;
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
         motorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
@@ -197,10 +201,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(
-                    positionRequest
-                            .withPosition(Utils.applySoftStops(goalPosition, Position.MIN.value, Position.MAX.value)));
-
+            motor.setControl(positionRequest
+                    .withPosition(Utils.applySoftStops(goalPosition, Position.MIN.value, Position.MAX.value)));
         }).withName("pivot.moveToCurrentGoal");
     }
 
@@ -214,7 +216,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return runOnce(() -> {
-            System.out.println(goalPositionSupplier.get().in(Units.Degrees) + "pivot.java");
             goalPosition = goalPositionSupplier.get();
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("pivot.moveToArbitraryPosition");
     }
@@ -292,19 +293,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return pivotAngle;
     }
 
-    public Command changeGainCommand(double increment) {
-        return runOnce(() -> {
-            motorConfigs.Slot0.kV += increment;
-            System.out.println(motorConfigs.Slot0.kV);
-        });
+    public void periodic() {
+        trueGoalPosition = convertMotorToLaunch(goalPosition);
+
     }
-
-    @Log
-    double kV = 0.0;
-
-    // public void periodic() {
-    //     // kV = motorConfigs.Slot0.kV;
-    //                 System.out.println(motorConfigs.Slot0.kV);
-
-    // }
 }
