@@ -23,6 +23,13 @@ public class Constants {
         public static final Distance FIELD_WIDTH = Units.Inches.of(317.69);
     }
 
+    public static class SHOOT_POSITION {
+        public static final Translation2d SHOOT_XY = new Translation2d(Units.Meters.of(14.5),
+                Units.Meters.of(1.9));
+        public static final Rotation2d SHOOT_THETA = new Rotation2d(Units.Degrees.of(135));
+        public static final Pose2d SHOOT_POS = new Pose2d(SHOOT_XY, SHOOT_THETA);
+    }
+
     public static class CLIMB_LEFT_POSITION {
         public static final Translation2d CLIMB_XY = new Translation2d(Units.Meters.of(1.12750599999999),
                 Units.Meters.of(4.62518125000001));

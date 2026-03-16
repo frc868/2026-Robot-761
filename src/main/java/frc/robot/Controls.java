@@ -2,7 +2,7 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Radians;
-
+import static edu.wpi.first.units.Units.Volts;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
@@ -39,9 +39,9 @@ public class Controls {
 
                 drivetrain.setDefaultCommand(
                                 drivetrain.teleopDriveCommand(
-                                                () -> joystick.getY(),
-                                                () -> joystick.getX(),
-                                                () -> joystick.getTwist()));
+                                                () -> -joystick.getY(),
+                                                () -> -joystick.getX(),
+                                                () -> -joystick.getTwist()));
 
 
                 joystick.centerTopHatUp().toggleOnTrue(
@@ -64,11 +64,13 @@ public class Controls {
                 joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
                 hopper, intake));
 
-                joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
+                joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
                 joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
 
-                joystick.blackThumbButton().whileTrue(intake.setVoltageCommand(() ->
+                joystick.bottomHatRight().whileTrue(intake.setVoltageCommand(() ->
                 Units.Volts.of(-9)));
+
+                joystick.blackThumbButton().onTrue(drivetrain.driveToPoseCommand(()->frc.robot.Constants.SHOOT_POSITION.SHOOT_POS));
 
         }
 
@@ -97,9 +99,9 @@ public class Controls {
                 // controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
                 // Units.Degrees.of(87)));
 
-                //HOPPER VOLTAGE TESTING
-                // controller.b().whileTrue(hopper.setOverridenSpeedCommand(() ->
-                // controller.getLeftY()));
+                // HOPPER VOLTAGE TESTING
+                controller.b().whileTrue(hopper.setOverridenSpeedCommand(() ->
+                controller.getLeftY()));
 
                 //ANGLE ADJUST TESTING
                 // controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() -> {
@@ -115,10 +117,10 @@ public class Controls {
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 
                 // DRIVETRAIN DRIVE
-                // controller.a().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
-                // controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
-                // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
-                // controller.y().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
+                controller.a().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
+                controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
+                controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
+                controller.y().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
 
                 // DRIVETRAIN STEER
                 // controller.a().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kForward));
@@ -127,9 +129,9 @@ public class Controls {
                 // controller.y().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
 
                 //MUSIC
-                controller.a().onTrue(music.playCommand());
-                controller.leftBumper().onTrue(music.incrementSongCommand(-1));
-                controller.rightBumper().onTrue(music.incrementSongCommand(1));
+                // controller.a().onTrue(music.playCommand());
+                // controller.leftBumper().onTrue(music.incrementSongCommand(-1));
+                // controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
         }
 
