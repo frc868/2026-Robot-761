@@ -43,42 +43,32 @@ public class Controls {
                                                 () -> joystick.getX(),
                                                 () -> joystick.getTwist()));
 
-                // joystick.triggerSoftPress().whileTrue(
-                // drivetrain.sotmCommand(
-                // () -> -joystick.getY(),
 
-                        // () -> -joystick.getX(),
-                // () -> Units.Radians.of(-1)));
-
-                // Bottom thingy
-                // joystick.centerTopHatUp().toggleOnTrue(
-                // Commands.sequence(
-                // hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1),
-                // hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1))
-                // .repeatedly());
+                joystick.centerTopHatUp().toggleOnTrue(
+                Commands.sequence(
+                hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1),
+                hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1))
+                .repeatedly());
 
                 joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(.7 * 12)));
-                // joystick.blackThumbButton().onTrue(drivetrain.controlledRotateCommand(() ->
-                // Units.Degrees.of(90)));
-                // joystick.centerTopHatRight().onTrue(drivetrain.disableControlledRotateCommand());
 
-                // joystick.centerTopHatRight()
-                // .toggleOnTrue(shooter.spinAtVelocityCommand(() ->
-                // Units.RotationsPerSecond.of(45)));
+                joystick.centerTopHatRight()
+                .toggleOnTrue(shooter.spinAtVelocityCommand(() ->
+                Units.RotationsPerSecond.of(45)));
 
                 joystick.pinkieButton().onTrue(drivetrain.resetGyroCommand());
 
-                // joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() ->
-                // Units.Volts.of(9)));
+                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() ->
+                Units.Volts.of(9)));
 
-                // joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
-                // hopper, intake));
+                joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
+                hopper, intake));
 
-                // joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
-                // joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
+                joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
+                joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
 
-                // joystick.blackThumbButton().whileTrue(intake.setVoltageCommand(() ->
-                // Units.Volts.of(-9)));
+                joystick.blackThumbButton().whileTrue(intake.setVoltageCommand(() ->
+                Units.Volts.of(-9)));
 
         }
 
@@ -94,16 +84,8 @@ public class Controls {
                 // controller.b().whileTrue(drivetrain.controlledRotateCommand(()->Degrees.of(135)));
                 // controller.x().whileTrue(drivetrain.controlledRotateCommand(()->Degrees.of(270)));
                 // controller.y().onTrue(drivetrain.disableControlledRotateCommand());
-                // controller.a().onTrue(arm.resetPositionCommand());
 
-                // controller.x().whileTrue(arm.setOverridenSpeedCommand(() ->
-                // -controller.getLeftY()));
 
-                // controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
-                // controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3));
-
-                // controller.b().whileTrue(arm.moveToArbitraryPositionCommand(() ->
-                // Units.Degrees.of(70)));
                 // ANGLE ADJUST CONTROL
                 // controller.x().onTrue(pivot.resetPositionCommand());
                 // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
@@ -114,18 +96,18 @@ public class Controls {
                 // Units.Degrees.of(75)));
                 // controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
                 // Units.Degrees.of(87)));
+
+                //HOPPER VOLTAGE TESTING
                 // controller.b().whileTrue(hopper.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
-                // controller.a().whileTrue(intake.runRollersCommand());
-                // controller.leftBumper().onTrue(pivot.changeGainCommand(-0.01));
-                // controller.leftBumper().onTrue(pivot.changeGainCommand(0.01));
+
+                //ANGLE ADJUST TESTING
                 // controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() -> {
                 // Angle launchTarget = Units.Degrees.of(65);
                 // Angle pivotTarget = pivot.convertLaunchToMotor(launchTarget);
                 // System.out.println(pivotTarget.in(Units.Degrees));
                 // return pivotTarget;
                 // }));
-
                 // controller.rightTrigger().whileTrue(pivot.setOverridenSpeedCommand(() ->
                 // 0.05));
 
@@ -143,6 +125,11 @@ public class Controls {
                 // controller.b().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
+
+                //MUSIC
+                controller.a().onTrue(music.playCommand());
+                controller.leftBumper().onTrue(music.incrementSongCommand(-1));
+                controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
         }
 

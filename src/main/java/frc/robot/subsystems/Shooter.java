@@ -1,8 +1,9 @@
 package frc.robot.subsystems;
 
-
-
+import static edu.wpi.first.units.Units.Feet;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.RPM;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
@@ -24,18 +25,21 @@ import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.units.measure.MutAngle;
 import edu.wpi.first.units.measure.MutAngularVelocity;
@@ -83,7 +87,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
         public static final AngularVelocity TOLERANCE = Units.RotationsPerSecond.of(0.5);
-
+        
+        public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
+        static {
+            // Tested
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
+ 
+        }
     }
 
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
@@ -119,8 +132,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                     GEAR_RATIO),
             MOTOR_GEARBOX_REPR);
 
-
-    public Shooter() {
+    public Shooter(Music music) {
         TalonFXConfiguration motorsConfig = new TalonFXConfiguration();
 
         motorsConfig.MotorOutput
@@ -170,6 +182,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                                             RotationsPerSecond));
                         },
                         this));
+        music.addInstrument(leftMotor, LEFT_CAN_ID);
+        music.addInstrument(rightMotor, RIGHT_CAN_ID);
 
     }
 

@@ -130,7 +130,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     /**
      * Request object for motor voltage according to Motion Magic motion profile.
      */
-    private final MotionMagicVoltage motionMagicVoltageRequest = new MotionMagicVoltage(Position.MIN.value);
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
             Constants.MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(false);
     /** Request object for setting elevator motors' voltage directly. */
@@ -153,7 +152,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Slot0.kI = MM.kI;
         motorConfigs.Slot0.kD = MM.kD;
         motorConfigs.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
-        motorConfigs.Slot0.GravityArmPositionOffset = 0.1389;
+        motorConfigs.Slot0.GravityArmPositionOffset = 0.0;
         // the 360 makes 1 mechanism unit 1 degree
         motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO) * 0.488;
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;

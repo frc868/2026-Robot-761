@@ -25,7 +25,7 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   Drivetrain drivetrain = new Drivetrain();
   @Log(groups = "subsystems")
-  Shooter shooter = new Shooter();
+  Shooter shooter = new Shooter(music);
   @Log(groups = "subsystems")
   Pivot pivot = new Pivot();
   @Log(groups = "subsystems")
