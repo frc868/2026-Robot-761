@@ -55,7 +55,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 0.25935981674683,
                                 0.38646940685886),
                         new Rotation3d(0, Units.degreesToRadians(-15),
-                                Units.degreesToRadians(65))),
+                                Units.degreesToRadians(65-90))),
 
 
                 // lEFT
@@ -65,7 +65,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 0.29514107378420,
                                 0.21184440685885),
                         new Rotation3d(0, Units.degreesToRadians(-15),
-                                Units.degreesToRadians(205))),
+                                Units.degreesToRadians(205-90))),
                 // BACK
                 new Transform3d(    
                         new Translation3d(
@@ -73,7 +73,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 0,
                                 0.40005000000000),
                         new Rotation3d(0, Units.degreesToRadians(0),
-                                Units.degreesToRadians(270))),
+                                Units.degreesToRadians(270-90))),
         };
 
 
