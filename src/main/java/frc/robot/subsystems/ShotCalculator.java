@@ -1,10 +1,12 @@
 
 package frc.robot.subsystems;
 
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -17,8 +19,11 @@ import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.FIELD_CONSTANTS;
 
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static frc.robot.subsystems.ShotCalculator.Constants.*;
+import static frc.robot.Constants.FIELD_CONSTANTS.*;
 // @SuppressWarnings("unused")
 
 @LoggedObject
@@ -27,9 +32,13 @@ public class ShotCalculator extends SubsystemBase {
         // (x,y,z) of the goal on the field
         // Note: X is length Y is width from a top down view with blue on right
         // Z is height
-        public static final Distance XGOAL = Units.Inches.of(182.11);
-        public static final Distance YGOAL = Units.Inches.of(317.69 / 2);
-        public static final Distance ZGOAL = Units.Inches.of(80);
+        public static final Pose3d HUB_POSE = Utils.shouldFlipValueToRed()
+                ? frc.robot.Constants.FIELD_CONSTANTS.RED_HUB_POSE
+                : frc.robot.Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
+
+        public static final Distance XGOAL = Units.Meters.of(HUB_POSE.getX());
+        public static final Distance YGOAL = Units.Meters.of(HUB_POSE.getY());
+        public static final Distance ZGOAL = Units.Meters.of(HUB_POSE.getZ());
 
         // Prevents the loop that finds the target position from lasting forever
         public static final int ITERATION_MAX = 5;
@@ -40,27 +49,41 @@ public class ShotCalculator extends SubsystemBase {
         public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
         public static final Distance WHEEL_RADIUS = Units.Inches.of(1.5);
     }
-    //Add all subsystems needed for shot calculating
+
+    // Add all subsystems needed for shot calculating
     private final Drivetrain drivetrain;
-    //Typically only drivetrain would be here, but need angleadjust cuz of linkage
+    // Typically only drivetrain would be here, but need angleadjust cuz of linkage
     private final Pivot pivot;
 
     public ShotCalculator(Drivetrain drivetrain, Pivot pivot) {
         this.drivetrain = drivetrain;
         this.pivot = pivot;
     }
-    //initialize latestshotdata variable
+
     @Log
-    public ShotData latestShotData = new ShotData(Units.Degrees.of(0), Units.RadiansPerSecond.of(0),
-            Units.Degrees.of(0));
+    private Angle goalAngle = Units.Degrees.of(0);
+    @Log
+    private Angle goalTheta = Units.Degrees.of(0);
+    @Log
+    private AngularVelocity goalVelocity = Units.RotationsPerSecond.of(0);
+
+    // initialize latestshotdata variable
+    @Log
+    public ShotData latestShotData = new ShotData(Units.Degrees.of(10), Units.RadiansPerSecond.of(50),
+            Units.Degrees.of(15));
 
     @Override
     public void periodic() {
         // Every 20ms, calculate a new shot for the robot to aim for
         latestShotData = shootOnTheMove(true, drivetrain);
+
+        goalAngle = latestShotData.getAngle();
+        goalTheta = latestShotData.getTheta();
+        goalVelocity = latestShotData.getVelocity();
+
     }
-    
-    //Class for shotdata
+
+    // Class for shotdata
     public static class ShotData {
 
         private Angle angle;
@@ -105,10 +128,10 @@ public class ShotCalculator extends SubsystemBase {
 
     @Log
     public ShotData getLatestShotData() {
-        // return latestShotData;
+        return latestShotData;
 
         // Placeholder so the robot doesnt crash when we run stuff.
-        return placeHolder;
+        // return placeHolder;
 
     }
 
@@ -354,8 +377,8 @@ public class ShotCalculator extends SubsystemBase {
     public Angle computeTheta(Translation2d targetPosition, Pose2d robotPosition) {
         // These aren't differentials, they are the difference in x and y
         // Calculates the angle on the field from the robot to the target
-        double dx = targetPosition.getX() - robotPosition.getX();
-        double dy = targetPosition.getY() - robotPosition.getY();
+        double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
+        double dy = Math.abs(targetPosition.getY() - robotPosition.getY());
 
         return Units.Radians.of(Math.atan2(dy, dx));
 
@@ -369,12 +392,24 @@ public class ShotCalculator extends SubsystemBase {
      */
     public Distance distanceTargetPosition(Translation2d targetPosition, Translation2d shooterPosition) {
         // Does the same thing as computeTheta but for the distance from shooter to goal
-        double dx = targetPosition.getX() - shooterPosition.getX();
-        double dy = targetPosition.getY() - shooterPosition.getY();
+        double dx = Math.abs(targetPosition.getX() - shooterPosition.getX());
+        double dy = Math.abs(targetPosition.getY() - shooterPosition.getY());
 
         double distanceTargetPosition = Math.hypot(dx, dy);
 
         return Units.Meters.of(distanceTargetPosition);
+    }
+
+    public Distance distanceTargetPosition(){
+                Pose2d robotPosition = drivetrain.drivetrain.getPose();
+                Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
+
+        double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
+        double dy = Math.abs(targetPosition.getY() - robotPosition.getY());
+        double deltaD = Math.hypot(dx, dy);
+        Distance distanceTargetPosition = Units.Meters.of(deltaD);
+
+        return distanceTargetPosition;
     }
 
 }

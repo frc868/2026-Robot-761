@@ -9,14 +9,8 @@ import frc.robot.subsystems.*;
 
 public class RobotCommands {
 
-    // example command for future
-    public static Command alignTrenchCommand(Drivetrain drivetrain) {
-        return Commands.sequence(
-                drivetrain.driveToPoseCommand(null));
-
-    }
     /**Runs everything needed except feeder for shooting using shot calculated values */
-    public static Command prepShootCommand(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Intake intake,
+    public static Command prepSotmCommand(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Intake intake,
             Hopper hopper,
             ShotCalculator shotCalculator) {
         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
@@ -47,5 +41,21 @@ public class RobotCommands {
                 arm.resetPositionCommand(),
                 pivot.resetPositionCommand());
     }
+
+public static Command alignTrenchCommand(Drivetrain drivetrain) {
+    return Commands.runOnce(() -> {
+        double rotation = drivetrain.drivetrain.getRotation().getDegrees();
+
+        // Normalize
+        rotation = ((rotation % 360) + 360) % 360;
+
+        double distTo0 = Math.min(rotation, 360 - rotation);
+        double distTo180 = Math.abs(rotation - 180);
+
+        double target = (distTo0 <= distTo180) ? 0.0 : 180.0;
+
+        drivetrain.controlledRotateCommand(() -> Units.Degrees.of(target)).schedule();
+    });
+}
 
 }

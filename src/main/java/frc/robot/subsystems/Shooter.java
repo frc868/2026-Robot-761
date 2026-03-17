@@ -87,7 +87,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
         public static final AngularVelocity TOLERANCE = Units.RotationsPerSecond.of(0.5);
-        
+
         public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
@@ -95,7 +95,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             // Tested
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
- 
+
         }
     }
 
@@ -182,6 +182,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                                             RotationsPerSecond));
                         },
                         this));
+        music.addInstrument(leftMotor, 0);
+        music.addInstrument(rightMotor, 1);
 
     }
 

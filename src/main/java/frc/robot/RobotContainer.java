@@ -80,7 +80,7 @@ public class RobotContainer {
         autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
-        autoClimber, intake, hopper, feeder, music);
+        autoClimber, intake, hopper, feeder, music, shotCalculator);
 
   }
 

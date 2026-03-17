@@ -285,10 +285,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                     SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION.in(MetersPerSecondPerSecond)));
 
     public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
-            Volts.of(7), Seconds.of(12), null);
+            Volts.of(7), Seconds.of(10), null);
 
     public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
-            Volts.of(7), Seconds.of(12), null);
+            Volts.of(7), Seconds.of(10), null);
 
     public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
             new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
