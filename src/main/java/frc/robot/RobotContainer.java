@@ -4,17 +4,104 @@
 
 package frc.robot;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import java.io.IOException;
+
+import org.json.simple.parser.ParseException;
+
+import com.ctre.phoenix6.SignalLogger;
+import com.techhounds.houndutil.houndauto.AutoManager;
+import com.techhounds.houndutil.houndlog.LoggingManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.SendableLog;
+
+import edu.wpi.first.wpilibj.DataLogManager;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.subsystems.*;
 
 public class RobotContainer {
+
+  Music music = new Music();
+  @Log(groups = "subsystems")
+  Drivetrain drivetrain = new Drivetrain();
+  @Log(groups = "subsystems")
+  Shooter shooter = new Shooter(music);
+  @Log(groups = "subsystems")
+  Pivot pivot = new Pivot();
+  @Log(groups = "subsystems")
+  Arm arm = new Arm();
+  @Log(groups = "subsystems")
+  Climber climber = new Climber();
+  @Log(groups = "subsystems")
+  AutoClimber autoClimber = new AutoClimber();
+  @Log(groups = "subsystems")
+  Intake intake = new Intake();
+  @Log(groups = "subsystems")
+  Hopper hopper = new Hopper();
+  @Log(groups = "subsystems")
+  Feeder feeder = new Feeder();
+
+  @Log(groups = "subsystems")
+  LEDs leds = new LEDs(drivetrain);
+  @Log(groups = "subsystems")
+  HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
+  @Log(groups = "subsystems")
+  ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
+  @Log(groups = "subsystems")
+  Vision vision = new Vision();
+
+  @SendableLog
+  CommandScheduler scheduler = CommandScheduler.getInstance();
+
   public RobotContainer() {
     configureBindings();
+    configureAuto();
+
+    LoggingManager.getInstance().registerObject(this);
+    DataLogManager.logNetworkTables(true);
+    DriverStation.startDataLog(DataLogManager.getLog());
+    DataLogManager.start();
+    SignalLogger.enableAutoLogging(true); // TURN BACK WHEN DONE WITH SYSID TESTING
+
+    vision.setSimPoseSupplier(drivetrain.drivetrain::getSimPose);
+    vision.setPoseEstimator(drivetrain.drivetrain.getPoseEstimator());
+    vision.setChassisSpeedsSupplier(drivetrain.drivetrain::getChassisSpeeds);
+    vision.setHeadingSupplier(drivetrain.drivetrain::getRotation);
+    vision.setVisionMeasurementConsumer(drivetrain.drivetrain::addVisionMeasurement);
+    vision.setPreciseVisionMeasurementConsumer(drivetrain.drivetrain::addPreciseVisionMeasurement);
+
   }
 
-  private void configureBindings() {}
+  private void configureBindings() {
+    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
+    // autoClimber, intake, hopper, feeder,
+    // shotCalculator, music);
+    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+        autoClimber, intake, hopper, feeder, shotCalculator, music);
 
-  public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
+    Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
+        autoClimber, intake, hopper, feeder, music, shotCalculator);
+
+  }
+
+  public void configureAuto() {
+    try {
+      AutoManager.getInstance().addRoutine(
+          Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
+
+      // AutoManager.getInstance().addRoutine(
+      // Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
+      // AutoManager.getInstance().addRoutine(
+      // Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
+      // AutoManager.getInstance().addRoutine(
+      // Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
+
+    } catch (IOException | ParseException e) {
+      throw new RuntimeException("Could not create trajectories.");
+    }
   }
 }
