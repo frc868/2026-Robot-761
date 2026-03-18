@@ -87,6 +87,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
         public static final AngularVelocity TOLERANCE = Units.RotationsPerSecond.of(0.5);
+        public static final AngularVelocity NORMAL_SPEED = Units.RotationsPerSecond.of(55);
 
         public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),

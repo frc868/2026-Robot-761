@@ -43,33 +43,34 @@ public class Controls {
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
 
-
-                joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
-
-                // When press on small joystick, aligns drivetrain using controlled rotate to
-                // the vector
-                joystick.stickButton().whileTrue(drivetrain.controlledRotateCommand(
-                                () -> Units.Radians.of(Math.atan2(joystick.getY(), joystick.getX()))));
-
                 joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
                                 hopper, intake));
 
-                // Aligns to 0 or 180 degrees to align going under trench
-                joystick.topRightHatUp().onTrue(
-                                RobotCommands.alignTrenchCommand(drivetrain));
+                joystick.blackThumbButton().whileTrue(RobotCommands.alignShootCommand(drivetrain));
+                // joystick.blackThumbButton().onTrue(
+                //                 drivetrain.driveToPoseCommand(
+                //                                 () -> frc.robot.Constants.SHOOT_POSITION_RIGHT));
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
-                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(6)));
+                joystick.stickButton().whileTrue(drivetrain.controlledRotateCommand(
+                                () -> Units.Radians.of(Math.atan2(joystick.getY(), joystick.getX()))));
 
-                joystick.blackThumbButton().onTrue(
-                                drivetrain.driveToPoseCommand(() -> frc.robot.Constants.SHOOT_POSITION_RIGHT.SHOOT_POS));
+                joystick.topRightHatUp().onTrue(
+                                RobotCommands.alignTrenchCommand(drivetrain));
+
+                joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
+
+
+                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(-6)));
+                joystick.centerTopHatUp().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(-6)));
+
+
+                joystick.centerBottomHatUp().onTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
 
                 joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
                 joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
 
-                joystick.bottomHatRight().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(-9)));
-                joystick.bottomHatLeft().whileTrue(feeder.setOverridenSpeedCommand(() -> -0.2));
 
                 joystick.centerTopHatUp().toggleOnTrue(
                                 Commands.sequence(
@@ -109,17 +110,17 @@ public class Controls {
                 // controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.6));
                 // controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.6));
 
-                controller.leftBumper().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(12*0.6)));
-                                controller.rightBumper().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(-12*0.6)));
+                controller.leftBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(12 * 0.6)));
+                controller.rightBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-12 * 0.6)));
 
-                                // MUSIC
+                // MUSIC
                 // controller.a().onTrue(music.playCommand());
                 // controller.leftBumper().onTrue(music.incrementSongCommand(-1));
                 // controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
                 // ANGLE ADJUST CONTROL
                 // controller.x().onTrue(
-                
+
                 pivot.resetPositionCommand();
                 // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
                 // controller.getRightY()/6));
@@ -157,7 +158,6 @@ public class Controls {
                 // controller.b().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
-
 
         }
 
