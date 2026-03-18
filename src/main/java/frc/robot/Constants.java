@@ -13,6 +13,11 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Distance;
 
 public class Constants {
+    //147.67
+    //14.300
+    //5.8
+
+
     public static final class Controls {
         public static final double SLEW_RATE = 3.0; // TODO
         public static final double DEADBAND = 0.1; // TODO
@@ -31,10 +36,17 @@ public class Constants {
                 new Rotation3d());
     }
 
-    public static class SHOOT_POSITION {
+    public static class SHOOT_POSITION_LEFT {
         public static final Translation2d SHOOT_XY = new Translation2d(Units.Meters.of(14.5),
                 Units.Meters.of(1.9));
-        public static final Rotation2d SHOOT_THETA = new Rotation2d(Units.Degrees.of(135));
+        public static final Rotation2d SHOOT_THETA = new Rotation2d(Units.Degrees.of(140));
+        public static final Pose2d SHOOT_POS = new Pose2d(SHOOT_XY, SHOOT_THETA);
+    }
+
+    public static class SHOOT_POSITION_RIGHT {
+        public static final Translation2d SHOOT_XY = new Translation2d(Units.Meters.of(14.3),
+                Units.Meters.of(5.8));
+        public static final Rotation2d SHOOT_THETA = new Rotation2d(Units.Degrees.of(-142.67));
         public static final Pose2d SHOOT_POS = new Pose2d(SHOOT_XY, SHOOT_THETA);
     }
 

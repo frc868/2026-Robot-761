@@ -28,8 +28,7 @@ public class RobotCommands {
     /**Runs shooter, intake, and hopper mostly used for testing purposes */
     public static Command prepShootBasicCommand(Shooter shooter, Hopper hopper, Intake intake) {
         return Commands.parallel(
-                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(40)),
-                intake.runRollersCommand(),
+                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45)),
                 Commands.sequence(
                         hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
                         hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1)).repeatedly());

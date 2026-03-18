@@ -400,16 +400,31 @@ public class ShotCalculator extends SubsystemBase {
         return Units.Meters.of(distanceTargetPosition);
     }
 
+    public Angle angleTargetPosition(){
+                Pose2d robotPosition = drivetrain.drivetrain.getPose();
+                Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
+        double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
+        double dy = Math.abs(targetPosition.getY() - robotPosition.getY());
+
+        double deltaD = Math.atan2(dy, dx);
+                System.out.println(deltaD);
+
+        Angle AngleTargetPosition = Units.Degrees.of(deltaD);
+
+        return AngleTargetPosition;
+    }
+
     public Distance distanceTargetPosition(){
                 Pose2d robotPosition = drivetrain.drivetrain.getPose();
                 Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
 
         double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
         double dy = Math.abs(targetPosition.getY() - robotPosition.getY());
-        double deltaD = Math.hypot(dx, dy);
-        Distance distanceTargetPosition = Units.Meters.of(deltaD);
 
-        return distanceTargetPosition;
+        double deltaD = Math.hypot(dy, dx);
+        Distance DistanceTargetPosition = Units.Meters.of(deltaD);
+
+        return DistanceTargetPosition;
     }
 
 }

@@ -105,14 +105,13 @@ public class Autos {
                 Commands.parallel(
                         Commands.deadline(
                                 // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
-                                drivetrain.followPathCommand(SS_ES),
+                                // drivetrain.followPathCommand(SS_ES),
                                 Commands.sequence(
                                         hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
                                         hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
                                         .repeatedly(),
-                                feeder.spinAtVelocityCommand(() -> Feeder.Constants.Velocity.NORMAL.value),
-                                shooter.spinAtVelocityCommand(() -> shotSupplier.get().getVelocity()),
-                                pivot.moveToArbitraryPositionCommand(() -> shotSupplier.get().getAngle()))));
+                                feeder.setOverridenSpeedCommand(()->0.5),
+                                shooter.spinAtVelocityCommand(() -> shotSupplier.get().getVelocity()))));
         return new AutoRoutine("Test", command,
                 List.of(ST_SS, SS_ES),
                 STPose);

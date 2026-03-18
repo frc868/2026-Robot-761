@@ -43,6 +43,7 @@ public class Controls {
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
 
+
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
 
                 // When press on small joystick, aligns drivetrain using controlled rotate to
@@ -59,10 +60,10 @@ public class Controls {
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
-                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(9)));
+                joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(6)));
 
                 joystick.blackThumbButton().onTrue(
-                                drivetrain.driveToPoseCommand(() -> frc.robot.Constants.SHOOT_POSITION.SHOOT_POS));
+                                drivetrain.driveToPoseCommand(() -> frc.robot.Constants.SHOOT_POSITION_RIGHT.SHOOT_POS));
 
                 joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
                 joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
@@ -76,10 +77,11 @@ public class Controls {
                                                 hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1))
                                                 .repeatedly());
 
-                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(.7 * 12)));
+                joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
+                                * 12)));
 
                 joystick.centerTopHatRight()
-                                .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45)));
+                                .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(55)));
 
         }
 
@@ -90,18 +92,35 @@ public class Controls {
 
                 // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
-                controller.a().whileTrue(
-                                shooter.spinAtVelocityCommand(
-                                                () -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
-                                                                .get(shotCalculator.distanceTargetPosition())));
-                                                                
+                // controller.a().whileTrue(
+                // shooter.spinAtVelocityCommand(
+                // () -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
+                // .get(shotCalculator.distanceTargetPosition())));
+
                 // CONTROLLED ROTATE
                 controller.b().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(135)));
-                controller.x().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(270)));
+                // controller.x().whileTrue(drivetrain.controlledRotateCommand(() ->
+                // Degrees.of(270)));
                 controller.y().onTrue(drivetrain.disableControlledRotateCommand());
 
+                controller.x().whileTrue(
+                                drivetrain.controlledRotateCommand(() -> shotCalculator.angleTargetPosition()));
+
+                // controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.6));
+                // controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.6));
+
+                controller.leftBumper().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(12*0.6)));
+                                controller.rightBumper().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(-12*0.6)));
+
+                                // MUSIC
+                // controller.a().onTrue(music.playCommand());
+                // controller.leftBumper().onTrue(music.incrementSongCommand(-1));
+                // controller.rightBumper().onTrue(music.incrementSongCommand(1));
+
                 // ANGLE ADJUST CONTROL
-                // controller.x().onTrue(pivot.resetPositionCommand());
+                // controller.x().onTrue(
+                
+                pivot.resetPositionCommand();
                 // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
                 // controller.getRightY()/6));
                 // controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
@@ -128,10 +147,10 @@ public class Controls {
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 
                 // DRIVETRAIN DRIVE
-                controller.a().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
-                controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
-                controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
-                controller.y().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
+                // controller.a().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
+                // controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
+                // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
+                // controller.y().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
 
                 // DRIVETRAIN STEER
                 // controller.a().whileTrue(drivetrain.sysIdSteerDynamicCommand(Direction.kForward));
@@ -139,10 +158,6 @@ public class Controls {
                 // controller.x().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(drivetrain.sysIdSteerQuasistaticCommand(Direction.kReverse));
 
-                // MUSIC
-                // controller.a().onTrue(music.playCommand());
-                // controller.leftBumper().onTrue(music.incrementSongCommand(-1));
-                // controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
         }
 
