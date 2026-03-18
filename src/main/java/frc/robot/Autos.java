@@ -56,17 +56,9 @@ public class Autos {
 
         Command command = Commands.sequence(
                 // INPUT VALUES MANUALLY
-                drivetrain.driveToPoseCommand(() -> new Pose2d(
-                        Units.Meters.of(7.600233554840088),
-                        Units.Meters.of(2.7413055896759033),
-                        new Rotation2d(Units.Degrees.of(180)))).repeatedly().withTimeout(4),
 
-                drivetrain.driveToPoseCommand(() -> new Pose2d(
-                        Units.Meters.of(3.134845733642578),
-                        Units.Meters.of(2.7465872764587402),
-                        new Rotation2d(Units.Degrees.of(180)))).repeatedly().withTimeout(4),
-
-                drivetrain.driveToPoseCommand(() -> Constants.SHOOT_POSITION_RIGHT).repeatedly().withTimeout(2.5),
+                drivetrain.followPathCommand(ST_HUB),
+                drivetrain.followPathCommand(HUB_ST),
 
                 RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
                 
