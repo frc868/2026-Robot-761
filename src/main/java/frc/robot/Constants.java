@@ -38,6 +38,21 @@ public class Constants {
                 new Rotation3d());
     }
 
+    public static final Pose2d SHOOT_POSITION_RIGHT_BASE = new Pose2d(
+            Units.Meters.of(14.3),
+            Units.Meters.of(5.8),
+            new Rotation2d(Units.Degrees.of(-142.67)));
+
+    public static final Pose2d SHOOT_POSITION_RIGHT2 = Utils.shouldFlipValueToRed()
+            ? Reflector.reflectPose2d(
+                    SHOOT_POSITION_RIGHT_BASE,
+                    Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters))
+            : SHOOT_POSITION_RIGHT_BASE;
+    public static final Pose2d SHOOT_POSITION_LEFT2 = RobotCommands.reflectPose2dWidth(
+            SHOOT_POSITION_RIGHT2,
+            Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
+
+
     public static final Pose2d SHOOT_POSITION_RIGHT = Utils.shouldFlipValueToRed()
             ? Reflector.reflectPose2d(
                     new Pose2d(Units.Meters.of(14.3), Units.Meters.of(5.8), new Rotation2d(Units.Degrees.of(-142.67))),
@@ -50,6 +65,8 @@ public class Constants {
                     Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters))
             : new Pose2d(Units.Meters.of(14.3), Units.Meters.of(2.16), new Rotation2d(Units.Degrees.of(140)));
 
+            
+    // BLUE SIDE ONLY CURRENTLY
     public static final Pose2d CLIMB_LEFT_POSITION = new Pose2d(
             Units.Meters.of(1.12750599999999), Units.Meters.of(4.62518125000001), new Rotation2d(Units.Degrees.of(90)));
 

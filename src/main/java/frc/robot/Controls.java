@@ -24,10 +24,6 @@ import static frc.robot.Constants.*;
 import static frc.robot.subsystems.Pivot.*;
 
 public class Controls {
-    Supplier<Pose2d> targetPoseSupplier = () -> new Pose2d(
-            new Translation2d(Units.Meters.of(1.0), Units.Meters.of(1.0)),
-            new Rotation2d() // default rotation = 0 radians
-    );
 
     public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
@@ -48,9 +44,14 @@ public class Controls {
                 () -> -joystick.getX(),
                 () -> Units.Degrees.of(joystick.getStickX() * 180)));
 
-        
+        // joystick.redButton().whileTrue(drivetrain.sotmCommand(
+        // () -> -joystick.getY(),
+        // () -> -joystick.getX(),
+        // () -> Units.Radians.of(Math.atan2(joystick.getStickY(),
+        // joystick.getStickX()))));
+
         // joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
-        //         hopper, intake));
+        // hopper, intake));
 
         joystick.blackThumbButton().whileTrue(RobotCommands.alignShootCommand(drivetrain));
         // joystick.blackThumbButton().onTrue(
@@ -60,7 +61,7 @@ public class Controls {
         joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
         joystick.stickButton().whileTrue(drivetrain.controlledRotateCommand(
-                () -> Units.Radians.of(Math.atan2(joystick.getY(), joystick.getX()))));
+                () -> Units.Radians.of(Math.atan2(joystick.getStickY(), joystick.getStickX()))));
 
         joystick.topRightHatUp().onTrue(
                 RobotCommands.alignTrenchCommand(drivetrain));
@@ -70,23 +71,24 @@ public class Controls {
         joystick.centerTopHatDown().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(-6)));
         joystick.centerTopHatUp().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(-6)));
 
-        joystick.centerBottomHatUp()
-                .onTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
+        joystick.centerTopHatLeft().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
 
-        joystick.bottomHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
-        joystick.bottomHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
+        joystick.centerTopHatRight().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
 
-        joystick.centerTopHatUp().toggleOnTrue(
-                Commands.sequence(
-                        hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1),
-                        hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1))
-                        .repeatedly());
-
-        joystick.centerTopHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
+        joystick.centerBottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
                 * 12)));
 
         joystick.centerTopHatRight()
                 .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED));
+
+        joystick.centerBottomHatUp()
+                .onTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
+
+        joystick.centerBottomHatDown().toggleOnTrue(
+                Commands.sequence(
+                        hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1),
+                        hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1))
+                        .repeatedly());
 
     }
 

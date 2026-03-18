@@ -3,6 +3,8 @@ package frc.robot;
 import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -70,9 +72,9 @@ public class RobotCommands {
                         shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                         intake.runRollersCommand(),
                         Commands.sequence(
-                                hopper.setOverridenSpeedCommand(() -> 0.8)
+                                hopper.setOverridenSpeedCommand(() -> 0.5)
                                         .withTimeout(1),
-                                hopper.setOverridenSpeedCommand(() -> 0.8)
+                                hopper.setOverridenSpeedCommand(() -> 0.5)
                                         .withTimeout(1))
                                 .repeatedly()
 
@@ -85,9 +87,9 @@ public class RobotCommands {
                         intake.runRollersCommand(),
                         feeder.setOverridenSpeedCommand(() -> 0.5),
                         Commands.sequence(
-                                hopper.setOverridenSpeedCommand(() -> 0.8)
+                                hopper.setOverridenSpeedCommand(() -> 0.5)
                                         .withTimeout(1),
-                                hopper.setOverridenSpeedCommand(() -> 0.8)
+                                hopper.setOverridenSpeedCommand(() -> 0.5)
                                         .withTimeout(1))
                                 .repeatedly(),
                         Commands.sequence(
@@ -108,6 +110,16 @@ public class RobotCommands {
         return drivetrain.driveToPoseCommand(() -> shootPose);
     }
 
+    public static Command runHopperCommand(Hopper hopper) {
+        return Commands.sequence(
+                hopper.setOverridenSpeedCommand(() -> 0.5)
+                        .withTimeout(1),
+                hopper.setOverridenSpeedCommand(() -> 0.5)
+                        .withTimeout(1))
+                .repeatedly();
+
+    }
+
     public static Pose2d findNearestPosition(Drivetrain drivetrain, Pose2d pose1, Pose2d pose2) {
         Pose2d currentPose = drivetrain.drivetrain.getPose();
 
@@ -117,8 +129,15 @@ public class RobotCommands {
         return distToPose1 < distToPose2 ? pose1 : pose2;
     }
 
+    public static Pose2d reflectPose2dWidth(Pose2d pose, double fieldWidth) {
+        Translation2d transformedTranslation = new Translation2d(
+                pose.getTranslation().getX(),
+                fieldWidth - pose.getTranslation().getY());
+
+        Rotation2d transformedHeading = new Rotation2d(
+                -pose.getRotation().getRadians());
+
+        return new Pose2d(transformedTranslation, transformedHeading);
+    }
 }
 
-// Commands.sequence(
-// arm.setOverridenSpeedCommand(()->0.3),
-// arm.setOverridenSpeedCommand(()->0.01)).repeatedly()

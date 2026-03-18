@@ -50,32 +50,30 @@ public class Autos {
             throws IOException, ParseException {
 
         PathPlannerPath ST_HUB = PathPlannerPath.fromChoreoTrajectory("Primary", 0);
+        PathPlannerPath HUB_ST = PathPlannerPath.fromChoreoTrajectory("Primary", 1);
 
         Pose2d STPose = ST_HUB.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence(
-            //INPUT VALUES MANUALLY
+                // INPUT VALUES MANUALLY
                 drivetrain.driveToPoseCommand(() -> new Pose2d(
                         Units.Meters.of(7.600233554840088),
                         Units.Meters.of(2.7413055896759033),
-                        new Rotation2d(Units.Degrees.of(180)))).withTimeout(5),
+                        new Rotation2d(Units.Degrees.of(180)))).repeatedly().withTimeout(4),
 
-                        drivetrain.driveToPoseCommand(() -> new Pose2d(
-                                Units.Meters.of(3.134845733642578),
-                                Units.Meters.of(2.7465872764587402),
-                                new Rotation2d(Units.Degrees.of(180)))).withTimeout(5),
+                drivetrain.driveToPoseCommand(() -> new Pose2d(
+                        Units.Meters.of(3.134845733642578),
+                        Units.Meters.of(2.7465872764587402),
+                        new Rotation2d(Units.Degrees.of(180)))).repeatedly().withTimeout(4),
 
+                drivetrain.driveToPoseCommand(() -> Constants.SHOOT_POSITION_RIGHT).repeatedly().withTimeout(2.5),
 
-                        drivetrain.driveToPoseCommand(() -> new Pose2d(
-                                Units.Meters.of(3.134845733642578),
-                                Units.Meters.of(2.7465872764587402),
-                                new Rotation2d(Units.Degrees.of(180)))).withTimeout(5)
-
-                    
-                        );
+                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
+                
+        );
 
         return new AutoRoutine("PRIMARY", command,
-                List.of(ST_HUB),
+                List.of(ST_HUB, HUB_ST),
                 STPose);
     }
 
