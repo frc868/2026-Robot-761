@@ -262,12 +262,19 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
     }
 
+    
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(
-                () -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> leftMotor.stopMotor());
     }
+
+    // @Override
+    // public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+    //     return runEnd(
+    //             () -> setVoltage(Volts.of(speed.get() * 12.0)),
+    //             () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
+    // }
 
     /**
      * A method to return whether the hood is at its target position

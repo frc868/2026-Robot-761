@@ -400,23 +400,22 @@ public class ShotCalculator extends SubsystemBase {
         return Units.Meters.of(distanceTargetPosition);
     }
 
-    public Angle angleTargetPosition(){
-                Pose2d robotPosition = drivetrain.drivetrain.getPose();
-                Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
-        double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
-        double dy = Math.abs(targetPosition.getY() - robotPosition.getY());
+    public Angle angleTargetPosition() {
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
+        Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
 
-        double deltaD = Math.atan2(dy, dx);
-                System.out.println(deltaD);
+        double dx = targetPosition.getX() - robotPosition.getX();
+        double dy = targetPosition.getY() - robotPosition.getY();
 
-        Angle AngleTargetPosition = Units.Degrees.of(deltaD);
+        double deltaD = Math.atan2(dy, dx) + Math.PI;
+        System.out.println(deltaD);
 
-        return AngleTargetPosition;
+        return Units.Radians.of(deltaD);
     }
 
-    public Distance distanceTargetPosition(){
-                Pose2d robotPosition = drivetrain.drivetrain.getPose();
-                Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
+    public Distance distanceTargetPosition() {
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
+        Translation2d targetPosition = new Translation2d(XGOAL, YGOAL);
 
         double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
         double dy = Math.abs(targetPosition.getY() - robotPosition.getY());

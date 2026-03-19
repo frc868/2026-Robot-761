@@ -180,7 +180,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
         return runEnd(
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    motor.setControl(voltageRequest.withOutput(value));
+                    motor.setControl(voltageRequest.withOutput(value *12));
                 },
                 () -> stop())
                 .withName("Feeder.setOverridenSpeedCommand");

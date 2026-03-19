@@ -20,6 +20,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.Constants.SHOOT_POSITION_RIGHT;
 import frc.robot.subsystems.*;
 
 import frc.robot.subsystems.Arm.Constants.Position;
@@ -34,169 +35,234 @@ import static frc.robot.subsystems.Arm.Constants.*;
 
 public class Autos {
 
-    // H = Human
-    // D = Depot
-    // C = Climb
-    // S = Shoot
+        // H = Human
+        // D = Depot
+        // C = Climb
+        // S = Shoot
 
-    // ST = Start
-    // SS = StartShoot
-    // ES = EndShoot
-    // H = HumanPlayer
-    // D = Depot
-    public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
-        // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
-        // wheel position delta (radians)
+        // ST = Start
+        // SS = StartShoot
+        // ES = EndShoot
+        // H = HumanPlayer
+        // D = Depot
 
-        DoubleContainer initialGyroRotation = new DoubleContainer(0);
-        DoubleContainer initialWheelPosition = new DoubleContainer(0);
-        Command command = Commands.sequence(
-                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
-                        Commands.waitSeconds(1).andThen(
+        public static AutoRoutine PRIMARY(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+                        AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        ShotCalculator shotCalculator)
+                        throws IOException, ParseException {
+                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 0);
+                PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 1);
+
+                Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
+
+                Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+
+                // Gets end pose of path
+                // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+                // 1);
+
+                Command command = Commands.sequence(
+                                Commands.parallel(
+                                                drivetrain.followPathCommand(ST_SS),
+                                                intake.runRollersCommand()).withTimeout(2.5),
+                                drivetrain.followPathCommand(SS_ES).withTimeout(5),
+
+                                drivetrain.driveToPoseCommand(() -> SHOOT_POSITION_RIGHT.SHOOT_POS).withTimeout(3),
+                                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
+
+                );
+                return new AutoRoutine("PRIMARY", command,
+                                List.of(ST_SS, SS_ES),
+                                STPose);
+        }
+
+        public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+                        AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        ShotCalculator shotCalculator)
+                        throws IOException, ParseException {
+                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("Test", 0);
+                PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
+
+                Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
+
+                Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+
+                // Gets end pose of path
+                // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+                // 1);
+
+                Command command = Commands.sequence(
+                                drivetrain.followPathCommand(ST_SS),
+
+                                Commands.parallel(
+                                                Commands.deadline(
+                                                                // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
+                                                                // drivetrain.followPathCommand(SS_ES),
+                                                                Commands.sequence(
+                                                                                hopper.setOverridenSpeedCommand(
+                                                                                                () -> 0.8)
+                                                                                                .withTimeout(1),
+                                                                                hopper.setOverridenSpeedCommand(
+                                                                                                () -> 0.6)
+                                                                                                .withTimeout(1))
+                                                                                .repeatedly(),
+                                                                feeder.setOverridenSpeedCommand(() -> 0.5),
+                                                                shooter.spinAtVelocityCommand(() -> shotSupplier.get()
+                                                                                .getVelocity()))));
+                return new AutoRoutine("Test", command,
+                                List.of(ST_SS, SS_ES),
+                                STPose);
+        }
+
+        public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
+                // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
+                // wheel position delta (radians)
+
+                DoubleContainer initialGyroRotation = new DoubleContainer(0);
+                DoubleContainer initialWheelPosition = new DoubleContainer(0);
+                Command command = Commands.sequence(
+                                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
+                                                Commands.waitSeconds(1).andThen(
+                                                                Commands.runOnce(() -> {
+                                                                        initialGyroRotation.value = drivetrain.drivetrain
+                                                                                        .getRawYaw().in(Radians);
+                                                                        initialWheelPosition.value = Rotations
+                                                                                        .of(drivetrain.drivetrain
+                                                                                                        .getModulePositions()[0].distanceMeters
+                                                                                                        / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
+                                                                                                                        .in(Meters))
+                                                                                        .in(Radians);
+                                                                })))
+                                                .withTimeout(10),
+
+                                Commands.waitSeconds(0.5),
                                 Commands.runOnce(() -> {
-                                    initialGyroRotation.value = drivetrain.drivetrain.getRawYaw().in(Radians);
-                                    initialWheelPosition.value = Rotations
-                                            .of(drivetrain.drivetrain.getModulePositions()[0].distanceMeters
-                                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
-                                            .in(Radians);
-                                })))
-                        .withTimeout(10),
+                                        System.out.println("################################################");
+                                        System.out.println("######## Wheel Characterization Results ########");
+                                        System.out.println("################################################");
 
-                Commands.waitSeconds(0.5),
-                Commands.runOnce(() -> {
-                    System.out.println("################################################");
-                    System.out.println("######## Wheel Characterization Results ########");
-                    System.out.println("################################################");
+                                        double gyroDelta = drivetrain.drivetrain.getRawYaw().in(Radians)
+                                                        - initialGyroRotation.value;
+                                        double wheelPositionDelta = Math.abs(Rotations.of(drivetrain.drivetrain
+                                                        .getModulePositions()[0].distanceMeters
+                                                        / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
+                                                                        .in(Meters))
+                                                        .in(Radians)
+                                                        - initialWheelPosition.value);
 
-                    double gyroDelta = drivetrain.drivetrain.getRawYaw().in(Radians) - initialGyroRotation.value;
-                    double wheelPositionDelta = Math.abs(Rotations.of(drivetrain.drivetrain.getModulePositions()[0].distanceMeters
-                            / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)).in(Radians)
-                            - initialWheelPosition.value);
+                                        double wheelRadius = (gyroDelta
+                                                        * Drivetrain.Constants.DRIVETRAIN_RADIUS.in(Meters))
+                                                        / wheelPositionDelta;
 
-                    double wheelRadius = (gyroDelta * Drivetrain.Constants.DRIVETRAIN_RADIUS.in(Meters))
-                            / wheelPositionDelta;
+                                        System.out.println("Gyro Delta (rad): " + gyroDelta);
+                                        System.out.println("Wheel Position Delta (rad): " + wheelPositionDelta);
+                                        System.out.println("Wheel Radius (m): " + wheelRadius);
+                                }));
 
-                    System.out.println("Gyro Delta (rad): " + gyroDelta);
-                    System.out.println("Wheel Position Delta (rad): " + wheelPositionDelta);
-                    System.out.println("Wheel Radius (m): " + wheelRadius);
-                }));
-
-        return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
-    }
-
-    public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator)
-            throws IOException, ParseException {
-        PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("Test", 0);
-        PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
-
-        Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
-
-        Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
-
-        // Gets end pose of path
-        // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
-        // 1);
-
-        Command command = Commands.sequence(
-                drivetrain.followPathCommand(ST_SS),
-
-                Commands.parallel(
-                        Commands.deadline(
-                                // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
-                                // drivetrain.followPathCommand(SS_ES),
-                                Commands.sequence(
-                                        hopper.setOverridenSpeedCommand(() -> 0.8).withTimeout(1),
-                                        hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
-                                        .repeatedly(),
-                                feeder.setOverridenSpeedCommand(()->0.5),
-                                shooter.spinAtVelocityCommand(() -> shotSupplier.get().getVelocity()))));
-        return new AutoRoutine("Test", command,
-                List.of(ST_SS, SS_ES),
-                STPose);
-    }
+                return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
+        }
 }
-//     public static AutoRoutine HSCl(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-//             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-//             ShotCalculator shotCalculator)
-//             throws IOException, ParseException {
-//         PathPlannerPath pathStartToHuman = PathPlannerPath.fromChoreoTrajectory("HSC", 0);
-//         PathPlannerPath pathHumanToAlignShoot = PathPlannerPath.fromChoreoTrajectory("HSC", 1);
-//         PathPlannerPath pathAlignShootToEndShoot = PathPlannerPath.fromChoreoTrajectory("HSC", 2);
-//         PathPlannerPath pathEndShootToClimb = PathPlannerPath.fromChoreoTrajectory("HSC", 3);
+// public static AutoRoutine HSCl(Drivetrain drivetrain, Shooter shooter, Pivot
+// pivot, Arm arm, Climber climber,
+// AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+// ShotCalculator shotCalculator)
+// throws IOException, ParseException {
+// PathPlannerPath pathStartToHuman =
+// PathPlannerPath.fromChoreoTrajectory("HSC", 0);
+// PathPlannerPath pathHumanToAlignShoot =
+// PathPlannerPath.fromChoreoTrajectory("HSC", 1);
+// PathPlannerPath pathAlignShootToEndShoot =
+// PathPlannerPath.fromChoreoTrajectory("HSC", 2);
+// PathPlannerPath pathEndShootToClimb =
+// PathPlannerPath.fromChoreoTrajectory("HSC", 3);
 
-//         Pose2d startingPose = pathStartToHuman.getStartingHolonomicPose().get();
+// Pose2d startingPose = pathStartToHuman.getStartingHolonomicPose().get();
 
-//         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+// Supplier<ShotCalculator.ShotData> shotSupplier = () ->
+// shotCalculator.getLatestShotData();
 
-//         Command command = Commands.sequence(
+// Command command = Commands.sequence(
 
-//         );
+// );
 
-//         return new AutoRoutine("HSC", command,
-//                 List.of(pathStartToHuman, pathHumanToAlignShoot, pathAlignShootToEndShoot, pathEndShootToClimb),
-//                 startingPose);
-//     }
+// return new AutoRoutine("HSC", command,
+// List.of(pathStartToHuman, pathHumanToAlignShoot, pathAlignShootToEndShoot,
+// pathEndShootToClimb),
+// startingPose);
+// }
 
-//     public static AutoRoutine DSCr(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-//             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-//             ShotCalculator shotCalculator)
-//             throws IOException, ParseException {
-//         PathPlannerPath pathStartToDepot = PathPlannerPath.fromChoreoTrajectory("DSC", 0);
-//         PathPlannerPath pathDepotToAlignShoot = PathPlannerPath.fromChoreoTrajectory("DSC", 1);
-//         PathPlannerPath pathAlignShootToEndShoot = PathPlannerPath.fromChoreoTrajectory("DSC", 2);
-//         PathPlannerPath pathEndShootToClimb = PathPlannerPath.fromChoreoTrajectory("DSC", 3);
+// public static AutoRoutine DSCr(Drivetrain drivetrain, Shooter shooter, Pivot
+// pivot, Arm arm, Climber climber,
+// AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+// ShotCalculator shotCalculator)
+// throws IOException, ParseException {
+// PathPlannerPath pathStartToDepot =
+// PathPlannerPath.fromChoreoTrajectory("DSC", 0);
+// PathPlannerPath pathDepotToAlignShoot =
+// PathPlannerPath.fromChoreoTrajectory("DSC", 1);
+// PathPlannerPath pathAlignShootToEndShoot =
+// PathPlannerPath.fromChoreoTrajectory("DSC", 2);
+// PathPlannerPath pathEndShootToClimb =
+// PathPlannerPath.fromChoreoTrajectory("DSC", 3);
 
-//         Pose2d startingPose = pathStartToDepot.getStartingHolonomicPose().get();
+// Pose2d startingPose = pathStartToDepot.getStartingHolonomicPose().get();
 
-//         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+// Supplier<ShotCalculator.ShotData> shotSupplier = () ->
+// shotCalculator.getLatestShotData();
 
-//         Command command = Commands.sequence(
+// Command command = Commands.sequence(
 
-//         );
+// );
 
-//         return new AutoRoutine("DSC", command,
-//                 List.of(pathStartToDepot, pathDepotToAlignShoot, pathAlignShootToEndShoot, pathEndShootToClimb),
-//                 startingPose);
-//     }
+// return new AutoRoutine("DSC", command,
+// List.of(pathStartToDepot, pathDepotToAlignShoot, pathAlignShootToEndShoot,
+// pathEndShootToClimb),
+// startingPose);
+// }
 
-//     public static AutoRoutine SC(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-//             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-//             ShotCalculator shotCalculator)
-//             throws IOException, ParseException {
-//         PathPlannerPath pathsS = PathPlannerPath.fromChoreoTrajectory("SC", 0);
-//         PathPlannerPath pathES = PathPlannerPath.fromChoreoTrajectory("SC", 1);
-//         PathPlannerPath pathSC = PathPlannerPath.fromChoreoTrajectory("SC", 2);
+// public static AutoRoutine SC(Drivetrain drivetrain, Shooter shooter, Pivot
+// pivot, Arm arm, Climber climber,
+// AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+// ShotCalculator shotCalculator)
+// throws IOException, ParseException {
+// PathPlannerPath pathsS = PathPlannerPath.fromChoreoTrajectory("SC", 0);
+// PathPlannerPath pathES = PathPlannerPath.fromChoreoTrajectory("SC", 1);
+// PathPlannerPath pathSC = PathPlannerPath.fromChoreoTrajectory("SC", 2);
 
-//         Pose2d startingPose = pathsS.getStartingHolonomicPose().get();
+// Pose2d startingPose = pathsS.getStartingHolonomicPose().get();
 
-//         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+// Supplier<ShotCalculator.ShotData> shotSupplier = () ->
+// shotCalculator.getLatestShotData();
 
-//         Command command = Commands.sequence(
+// Command command = Commands.sequence(
 
-//         );
+// );
 
-//         return new AutoRoutine("SC", command, List.of(pathsS, pathES, pathSC),
-//                 startingPose);
-//     }
+// return new AutoRoutine("SC", command, List.of(pathsS, pathES, pathSC),
+// startingPose);
+// }
 
-//     public static AutoRoutine SCl(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-//             AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-//             ShotCalculator shotCalculator)
-//             throws IOException, ParseException {
-//         PathPlannerPath pathStartToShoot = PathPlannerPath.fromChoreoTrajectory("SCl", 0);
-//         PathPlannerPath pathShootToClimb = PathPlannerPath.fromChoreoTrajectory("SCr", 1);
+// public static AutoRoutine SCl(Drivetrain drivetrain, Shooter shooter, Pivot
+// pivot, Arm arm, Climber climber,
+// AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+// ShotCalculator shotCalculator)
+// throws IOException, ParseException {
+// PathPlannerPath pathStartToShoot =
+// PathPlannerPath.fromChoreoTrajectory("SCl", 0);
+// PathPlannerPath pathShootToClimb =
+// PathPlannerPath.fromChoreoTrajectory("SCr", 1);
 
-//         Pose2d startingPose = pathStartToShoot.getStartingHolonomicPose().get();
+// Pose2d startingPose = pathStartToShoot.getStartingHolonomicPose().get();
 
-//         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+// Supplier<ShotCalculator.ShotData> shotSupplier = () ->
+// shotCalculator.getLatestShotData();
 
-//         Command command = Commands.sequence(
+// Command command = Commands.sequence(
 
-//         );
+// );
 
-//         return new AutoRoutine("SCl", command, List.of(pathStartToShoot, pathShootToClimb),
-//                 startingPose);
-//     }
+// return new AutoRoutine("SCl", command, List.of(pathStartToShoot,
+// pathShootToClimb),
+// startingPose);
+// }
 // }
