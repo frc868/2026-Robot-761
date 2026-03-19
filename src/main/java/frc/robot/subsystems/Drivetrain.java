@@ -91,26 +91,35 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
+                        //OLD VALUES
                         SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
                         SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
                         SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
-
-                        // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.41885 : 0.12;
+                        // SYSID VALUES
+                        // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.32466 : 0.12;
                         // SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         // SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.30129 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.62861 : 2.4;
-                        // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.090229 : 0.3;
+                        // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.32135 : 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.62837 : 2.4;
+                        // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.059055 : 0.3;
 
+                        //OLD VALUES
                         SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
                         SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
                         SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.2 : 0.4;
                         SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0 : 0.0;
+                        //SYSID VALUES
+                        // SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 2.6102 : 1000.0;
+                        // SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
+                        // SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.2 : 0.4;
+                        // SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.10054 : 0.0;
+                        // SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.096236 : 0.0;
+                        // SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0036839 : 0.0;
 
                         SWERVE_CONSTANTS.DRIVE_GEARING = 5.14;
                         SWERVE_CONSTANTS.STEER_GEARING = 24.0;
@@ -367,7 +376,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 // Initiate speed limiter ojects from SlewRateLimiter
                 SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
                 SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                
+
                 // Add a lambda making local variables related to the values
                 return run(() -> {
                         double xSpeed = xSpeedSupplier.getAsDouble();
@@ -425,7 +434,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // so values will be in m/s
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond);
+                        thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * 1;
 
                         if (isControlledRotationEnabled) {
                                 thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());

@@ -20,6 +20,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.Constants.SHOOT_POSITION_RIGHT;
 import frc.robot.subsystems.*;
 
 import frc.robot.subsystems.Arm.Constants.Position;
@@ -34,126 +35,132 @@ import static frc.robot.subsystems.Arm.Constants.*;
 
 public class Autos {
 
-    // H = Human
-    // D = Depot
-    // C = Climb
-    // S = Shoot
+        // H = Human
+        // D = Depot
+        // C = Climb
+        // S = Shoot
 
-    // ST = Start
-    // SS = StartShoot
-    // ES = EndShoot
-    // H = HumanPlayer
-    // D = Depot
-    public static AutoRoutine PRIMARY(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator)
-            throws IOException, ParseException {
+        // ST = Start
+        // SS = StartShoot
+        // ES = EndShoot
+        // H = HumanPlayer
+        // D = Depot
 
-        PathPlannerPath ST_HUB = PathPlannerPath.fromChoreoTrajectory("Primary", 0);
-        PathPlannerPath HUB_ST = PathPlannerPath.fromChoreoTrajectory("Primary", 1);
+        public static AutoRoutine PRIMARY(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+                        AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        ShotCalculator shotCalculator)
+                        throws IOException, ParseException {
+                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 0);
+                PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 1);
 
-        Pose2d STPose = ST_HUB.getStartingHolonomicPose().get();
+                Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
 
-        Command command = Commands.sequence(
-                // INPUT VALUES MANUALLY
+                Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
-                drivetrain.followPathCommand(ST_HUB),
-                drivetrain.followPathCommand(HUB_ST),
+                // Gets end pose of path
+                // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+                // 1);
 
-                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
-                
-        );
+                Command command = Commands.sequence(
+                                Commands.parallel(
+                                                drivetrain.followPathCommand(ST_SS),
+                                                intake.runRollersCommand()).withTimeout(2.5),
+                                drivetrain.followPathCommand(SS_ES).withTimeout(5),
 
-        return new AutoRoutine("PRIMARY", command,
-                List.of(ST_HUB, HUB_ST),
-                STPose);
-    }
+                                drivetrain.driveToPoseCommand(() -> SHOOT_POSITION_RIGHT.SHOOT_POS).withTimeout(3),
+                                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
 
-    public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
-            AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator)
-            throws IOException, ParseException {
-        PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("Test", 0);
-        PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
+                );
+                return new AutoRoutine("PRIMARY", command,
+                                List.of(ST_SS, SS_ES),
+                                STPose);
+        }
 
-        Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
+        public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+                        AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        ShotCalculator shotCalculator)
+                        throws IOException, ParseException {
+                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("Test", 0);
+                PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("Test", 1);
 
-        Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+                Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
 
-        // Gets end pose of path
-        // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
-        // 1);
+                Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
 
-        Command command = Commands.sequence(
-                drivetrain.followPathCommand(ST_SS),
+                // Gets end pose of path
+                // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+                // 1);
 
-                Commands.parallel(
-                        Commands.deadline(
-                                // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
-                                // drivetrain.followPathCommand(SS_ES),
-                                Commands.sequence(
-                                        hopper.setOverridenSpeedCommand(
-                                                () -> 0.8)
-                                                .withTimeout(1),
-                                        hopper.setOverridenSpeedCommand(
-                                                () -> 0.6)
-                                                .withTimeout(1))
-                                        .repeatedly(),
-                                feeder.setOverridenSpeedCommand(() -> 0.5),
-                                shooter.spinAtVelocityCommand(() -> shotSupplier.get()
-                                        .getVelocity()))));
-        return new AutoRoutine("Test", command,
-                List.of(ST_SS, SS_ES),
-                STPose);
-    }
+                Command command = Commands.sequence(
+                                drivetrain.followPathCommand(ST_SS),
 
-    public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
-        // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
-        // wheel position delta (radians)
+                                Commands.parallel(
+                                                Commands.deadline(
+                                                                // drivetrain.driveToPoseCommand(()-> SS_ES_ENDPOSE),
+                                                                // drivetrain.followPathCommand(SS_ES),
+                                                                Commands.sequence(
+                                                                                hopper.setOverridenSpeedCommand(
+                                                                                                () -> 0.8)
+                                                                                                .withTimeout(1),
+                                                                                hopper.setOverridenSpeedCommand(
+                                                                                                () -> 0.6)
+                                                                                                .withTimeout(1))
+                                                                                .repeatedly(),
+                                                                feeder.setOverridenSpeedCommand(() -> 0.5),
+                                                                shooter.spinAtVelocityCommand(() -> shotSupplier.get()
+                                                                                .getVelocity()))));
+                return new AutoRoutine("Test", command,
+                                List.of(ST_SS, SS_ES),
+                                STPose);
+        }
 
-        DoubleContainer initialGyroRotation = new DoubleContainer(0);
-        DoubleContainer initialWheelPosition = new DoubleContainer(0);
-        Command command = Commands.sequence(
-                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
-                        Commands.waitSeconds(1).andThen(
+        public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
+                // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
+                // wheel position delta (radians)
+
+                DoubleContainer initialGyroRotation = new DoubleContainer(0);
+                DoubleContainer initialWheelPosition = new DoubleContainer(0);
+                Command command = Commands.sequence(
+                                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
+                                                Commands.waitSeconds(1).andThen(
+                                                                Commands.runOnce(() -> {
+                                                                        initialGyroRotation.value = drivetrain.drivetrain
+                                                                                        .getRawYaw().in(Radians);
+                                                                        initialWheelPosition.value = Rotations
+                                                                                        .of(drivetrain.drivetrain
+                                                                                                        .getModulePositions()[0].distanceMeters
+                                                                                                        / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
+                                                                                                                        .in(Meters))
+                                                                                        .in(Radians);
+                                                                })))
+                                                .withTimeout(10),
+
+                                Commands.waitSeconds(0.5),
                                 Commands.runOnce(() -> {
-                                    initialGyroRotation.value = drivetrain.drivetrain
-                                            .getRawYaw().in(Radians);
-                                    initialWheelPosition.value = Rotations
-                                            .of(drivetrain.drivetrain
-                                                    .getModulePositions()[0].distanceMeters
-                                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
-                                                            .in(Meters))
-                                            .in(Radians);
-                                })))
-                        .withTimeout(10),
+                                        System.out.println("################################################");
+                                        System.out.println("######## Wheel Characterization Results ########");
+                                        System.out.println("################################################");
 
-                Commands.waitSeconds(0.5),
-                Commands.runOnce(() -> {
-                    System.out.println("################################################");
-                    System.out.println("######## Wheel Characterization Results ########");
-                    System.out.println("################################################");
+                                        double gyroDelta = drivetrain.drivetrain.getRawYaw().in(Radians)
+                                                        - initialGyroRotation.value;
+                                        double wheelPositionDelta = Math.abs(Rotations.of(drivetrain.drivetrain
+                                                        .getModulePositions()[0].distanceMeters
+                                                        / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
+                                                                        .in(Meters))
+                                                        .in(Radians)
+                                                        - initialWheelPosition.value);
 
-                    double gyroDelta = drivetrain.drivetrain.getRawYaw().in(Radians)
-                            - initialGyroRotation.value;
-                    double wheelPositionDelta = Math.abs(Rotations.of(drivetrain.drivetrain
-                            .getModulePositions()[0].distanceMeters
-                            / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
-                                    .in(Meters))
-                            .in(Radians)
-                            - initialWheelPosition.value);
+                                        double wheelRadius = (gyroDelta
+                                                        * Drivetrain.Constants.DRIVETRAIN_RADIUS.in(Meters))
+                                                        / wheelPositionDelta;
 
-                    double wheelRadius = (gyroDelta
-                            * Drivetrain.Constants.DRIVETRAIN_RADIUS.in(Meters))
-                            / wheelPositionDelta;
+                                        System.out.println("Gyro Delta (rad): " + gyroDelta);
+                                        System.out.println("Wheel Position Delta (rad): " + wheelPositionDelta);
+                                        System.out.println("Wheel Radius (m): " + wheelRadius);
+                                }));
 
-                    System.out.println("Gyro Delta (rad): " + gyroDelta);
-                    System.out.println("Wheel Position Delta (rad): " + wheelPositionDelta);
-                    System.out.println("Wheel Radius (m): " + wheelRadius);
-                }));
-
-        return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
-    }
+                return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
+        }
 }
 // public static AutoRoutine HSCl(Drivetrain drivetrain, Shooter shooter, Pivot
 // pivot, Arm arm, Climber climber,

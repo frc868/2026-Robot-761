@@ -407,7 +407,7 @@ public class ShotCalculator extends SubsystemBase {
         double dx = targetPosition.getX() - robotPosition.getX();
         double dy = targetPosition.getY() - robotPosition.getY();
 
-        double deltaD = Math.atan2(dy, dx);
+        double deltaD = Math.atan2(dy, dx) + Math.PI;
         System.out.println(deltaD);
 
         return Units.Radians.of(deltaD);

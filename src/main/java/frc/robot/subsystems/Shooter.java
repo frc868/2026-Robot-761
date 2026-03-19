@@ -76,7 +76,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kS = RobotBase.isReal() ? 0.0 : 0.02;
 
         public static final double kV = RobotBase.isReal() ? 0.1541 : 0.115;
-        public static final double kA = RobotBase.isReal() ? 0.08233 : 0.004;
+        public static final double kA = RobotBase.isReal() ? 0.18233 : 0.004;
 
         public static final double kP = RobotBase.isReal() ? 0.0 : 0.18;
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
@@ -87,7 +87,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
         public static final AngularVelocity TOLERANCE = Units.RotationsPerSecond.of(0.5);
-        public static final AngularVelocity NORMAL_SPEED = Units.RotationsPerSecond.of(55);
+        public static final AngularVelocity NORMAL_SPEED = Units.RotationsPerSecond.of(45);
 
         public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
