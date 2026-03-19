@@ -115,7 +115,7 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
     @Log
     private Distance goalPosition = Position.MIN.meters;
 
-    public AutoClimber() {
+    public AutoClimber(Music music) {
 
         motorConfig.MotorOutput.withInverted(INVERTED).withNeutralMode(NeutralModeValue.Brake);
         motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT)
@@ -164,6 +164,8 @@ public class AutoClimber extends SubsystemBase implements BaseLinearMechanism<Po
                                                     MetersPerSecond));
                         },
                         this));
+
+                        music.addInstrument(motor, 2);
     }
 
     /** Safety check for running commands */

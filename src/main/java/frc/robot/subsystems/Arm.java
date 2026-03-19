@@ -139,7 +139,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     /** The mutable velocity used when running a SysId routine */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
-    public Arm() {
+    public Arm(Music music) {
 
         motorConfig.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
 
@@ -193,6 +193,9 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                         },
                         this));
         // setDefaultCommand(moveToCurrentGoalCommand());
+
+        music.addInstrument(leftMotor, 6);
+        music.addInstrument(rightMotor, 7);
 
     }
 
@@ -262,7 +265,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
     }
 
-    
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
@@ -271,9 +273,9 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     // @Override
     // public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-    //     return runEnd(
-    //             () -> setVoltage(Volts.of(speed.get() * 12.0)),
-    //             () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
+    // return runEnd(
+    // () -> setVoltage(Volts.of(speed.get() * 12.0)),
+    // () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
     // }
 
     /**
