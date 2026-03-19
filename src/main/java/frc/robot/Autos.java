@@ -20,7 +20,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants.SHOOT_POSITION_RIGHT;
+import frc.robot.Constants.*;
 import frc.robot.subsystems.*;
 
 import frc.robot.subsystems.Arm.Constants.Position;
@@ -67,7 +67,7 @@ public class Autos {
                                                 intake.runRollersCommand()).withTimeout(2.5),
                                 drivetrain.followPathCommand(SS_ES).withTimeout(5),
 
-                                drivetrain.driveToPoseCommand(() -> SHOOT_POSITION_RIGHT.SHOOT_POS).withTimeout(3),
+                                drivetrain.driveToPoseCommand(() -> Constants.SHOOT_POSITION_RIGHT).withTimeout(3),
                                 RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
 
                 );

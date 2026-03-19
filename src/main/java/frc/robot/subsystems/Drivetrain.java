@@ -107,6 +107,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.059055 : 0.3;
 
                         //OLD VALUES
+                        //TRY HIGHER KP
                         SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
                         SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
                         SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.2 : 0.4;
@@ -338,7 +339,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public Drivetrain() {
                 driveController.setTolerance(0.05, 0.05);
 
-                rotationController.setTolerance(0.05,
+                rotationController.setTolerance(0.02,
                                 0.05);
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 

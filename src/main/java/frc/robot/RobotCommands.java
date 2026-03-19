@@ -109,8 +109,8 @@ public class RobotCommands {
         // }
 
         public static Command alignShootCommand(Drivetrain drivetrain) {
-                Pose2d shootPose = findNearestPosition(drivetrain, Constants.SHOOT_POSITION_LEFT.SHOOT_POS,
-                                Constants.SHOOT_POSITION_RIGHT.SHOOT_POS);
+                Pose2d shootPose = findNearestPosition(drivetrain, Constants.SHOOT_POSITION_LEFT,
+                                Constants.SHOOT_POSITION_RIGHT);
 
                 return drivetrain.driveToPoseCommand(() -> shootPose);
         }

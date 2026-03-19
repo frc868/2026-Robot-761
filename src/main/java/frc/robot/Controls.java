@@ -65,9 +65,6 @@ public class Controls {
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
-                // joystick.stickButton().whileTrue(drivetrain.controlledRotateCommand(
-                // () -> Units.Radians.of(Math.atan2(joystick.getStickY(),
-                // joystick.getStickX()))));
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
