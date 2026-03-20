@@ -37,8 +37,8 @@ public class Controls {
                 joystick.redButton().toggleOnTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
-                joystick.blackThumbButton().toggleOnTrue(
-                                drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
+                joystick.blackThumbButton().toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder,
+                                hopper, intake, arm));
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
@@ -46,10 +46,10 @@ public class Controls {
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
 
                 // BREAK
-
-                joystick.centerTopHatLeft().toggleOnTrue(intake.reverseRollersCommand());
-                joystick.centerTopHatLeft().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(-5)));
-                joystick.centerTopHatLeft().toggleOnTrue(hopper.setVoltageCommand(() -> Units.Volts.of(-5)));
+                joystick.centerTopHatLeft().toggleOnTrue(Commands.parallel(
+                                intake.reverseRollersCommand(),
+                                feeder.setVoltageCommand(() -> Units.Volts.of(-5)),
+                                hopper.setVoltageCommand(() -> Units.Volts.of(-5))));
 
                 joystick.centerTopHatUp()
                                 .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(6)).withTimeout(0.5));
@@ -57,24 +57,29 @@ public class Controls {
                                 .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5));
 
                 // BREAK
-                // joystick.centerBottomHatUp().toggleOnTrue(RobotCommands.alignShootCommand(drivetrain));
+
+                // BELOW CAN BE PUT SOMEWHERE ELSE
+                joystick.centerBottomHatLeft().toggleOnTrue(shooter.setOverridenSpeedCommand(() -> 0.5));
+                joystick.centerBottomHatUp().toggleOnTrue(feeder.setOverridenSpeedCommand(() -> 0.5));
+                joystick.centerBottomHatRight().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.5));
 
                 joystick.centerBottomHatDown()
                                 .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
                 // BREAK
+                joystick.bottomHatButton().toggleOnTrue(intake.runRollersCommand());
+                joystick.bottomHatUp().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(180)));
+                joystick.bottomHatRight().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)));
+                joystick.bottomHatDown().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(0)));
+                joystick.bottomHatLeft().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(270)));
 
-                joystick.bottomHatRight()
-                                .whileTrue(drivetrain.controlledRotateCommand(
-                                                () -> shotCalculator.alignTrenchAngle(drivetrain)));
+                // joystick.bottomHatRight()
+                // .whileTrue(drivetrain.controlledRotateCommand(
+                // () -> shotCalculator.alignTrenchAngle(drivetrain)));
 
-                joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
-                                * 12)));
+                // joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() ->
+                // Units.Volts.of(1
+                // * 12)));
 
-                // joystick.centerBottomHatDown().toggleOnTrue(
-                // Commands.sequence(
-                // hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1),
-                // hopper.setOverridenSpeedCommand(() -> 0.5).withTimeout(1))
-                // .repeatedly());
         }
 
         public static void configureControlsOperator(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,

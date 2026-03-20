@@ -96,7 +96,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
+                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.60644 : 2.4; //.14609 error maybe
                         SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
                         // SYSID VALUES
                         // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.32466 : 0.12;
@@ -439,8 +439,17 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * .75;
 
+                        // if (isControlledRotationEnabled) {
+                        // thetaSpeed =
+                        // rotationController.calculate(drivetrain.getRotation().getRadians());
+                        // }
                         if (isControlledRotationEnabled) {
-                                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+                                if (rotationController.atGoal()) {
+                                        isControlledRotationEnabled = false;
+                                } else {
+                                        thetaSpeed = rotationController
+                                                        .calculate(drivetrain.getRotation().getRadians());
+                                }
                         }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);

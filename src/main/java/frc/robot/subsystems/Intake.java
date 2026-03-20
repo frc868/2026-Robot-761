@@ -24,7 +24,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
         public static enum VOLTAGE {
-            FORWARD(Volts.of(7.0)),
+            FORWARD(Volts.of(12.0)),
             REVERSE(Volts.of(-5.0));
 
             public final Voltage value;
