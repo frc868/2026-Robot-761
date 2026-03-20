@@ -49,6 +49,8 @@ public class RobotContainer {
   ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
   @Log(groups = "subsystems")
   Vision vision = new Vision();
+  @Log
+  MatchTimer matchTimer = new MatchTimer();
 
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();
@@ -88,9 +90,10 @@ public class RobotContainer {
     try {
       AutoManager.getInstance().addRoutine(
           Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-          
+
       AutoManager.getInstance().addRoutine(
-          Autos.staticShoot(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+          Autos.staticShoot(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+              shotCalculator));
 
       AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
 
