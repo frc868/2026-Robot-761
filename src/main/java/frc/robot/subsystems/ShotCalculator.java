@@ -19,7 +19,6 @@ import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.FIELD_CONSTANTS;
 
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static frc.robot.subsystems.ShotCalculator.Constants.*;

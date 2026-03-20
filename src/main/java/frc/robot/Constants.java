@@ -47,18 +47,8 @@ public class Constants {
                         Units.Meters.of(5.8),
                         new Rotation2d(Units.Degrees.of(-139.67)));
 
-        public static final Pose2d RED_LEFT = new Pose2d(
-                        Units.Meters.of(14.5),
-                        Units.Meters.of(1.9),
-                        new Rotation2d(Units.Degrees.of(-138.67 - 90)));
-
-        // public static final Pose2d RED_RIGHT = new Pose2d(
-        //                 Units.Meters.of(14.3),
-        //                 Units.Meters.of(5.8),
-        //                 new Rotation2d(Units.Degrees.of(-139.67)));
-
-        // public static final Pose2d RED_LEFT = Reflector.reflectWidthPose2d(
-        //                 RED_RIGHT, Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
+        public static final Pose2d RED_LEFT = Reflector.reflectWidthPose2d(
+                        RED_RIGHT, Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
 
         // Blue Right (mirror across length)
         public static final Pose2d BLUE_RIGHT = Reflector.reflectPose2d(
@@ -78,4 +68,15 @@ public class Constants {
         public static final Pose2d CLIMB_RIGHT_POSITION = new Pose2d(
                         Units.Meters.of(1.51611484077951), Units.Meters.of(4.07273125000000),
                         new Rotation2d(Units.Degrees.of(90)));
+
+        // public static final Pose2d RED_RIGHT = new Pose2d(
+        // Units.Meters.of(14.3),
+        // Units.Meters.of(5.8),
+        // new Rotation2d(Units.Degrees.of(-139.67)));
+
+        // public static final Pose2d RED_LEFT = new Pose2d(
+        // Units.Meters.of(14.5),
+        // Units.Meters.of(1.9),
+        // new Rotation2d(Units.Degrees.of(-138.67 - 90)));
+
 }

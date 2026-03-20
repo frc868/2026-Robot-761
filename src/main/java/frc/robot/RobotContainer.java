@@ -73,11 +73,11 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
-    // autoClimber, intake, hopper, feeder,
-    // shotCalculator, music);
-    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-        autoClimber, intake, hopper, feeder, shotCalculator, music);
+    Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
+        autoClimber, intake, hopper, feeder,
+        shotCalculator, music);
+    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+    // autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, music, shotCalculator);
@@ -87,9 +87,11 @@ public class RobotContainer {
   public void configureAuto() {
     try {
       AutoManager.getInstance().addRoutine(
-          Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+          Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+          
       AutoManager.getInstance().addRoutine(
-          Autos.PRIMARY(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+          Autos.staticShoot(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+
       AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
 
       // AutoManager.getInstance().addRoutine(

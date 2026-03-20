@@ -60,7 +60,6 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -82,7 +81,6 @@ import frc.robot.subsystems.Drivetrain.Constants.BackRight;
 import frc.robot.subsystems.Drivetrain.Constants.FrontLeft;
 import frc.robot.subsystems.Drivetrain.Constants.FrontRight;
 
-import static frc.robot.Constants.*;
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
 @LoggedObject
@@ -334,8 +332,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         // TODO FIGURE WHY THIS HERE
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
         private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
-        @Log(groups = "modules")
-        private Pose2d driveToPose;
 
         /** Initialize the drivetrain */
         public Drivetrain() {
@@ -495,7 +491,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         @Override
         public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
                 return runOnce(() -> {
-                        Pose2d driveToPose = poseSupplier.get();
                         Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
                         Translation2d targetPosition = poseSupplier.get().getTranslation();
 
