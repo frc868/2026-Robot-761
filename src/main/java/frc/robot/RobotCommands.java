@@ -1,6 +1,8 @@
 package frc.robot;
 
 
+import static frc.robot.subsystems.Shooter.Constants.RIGHT_CAN_ID;
+
 import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.Utils;
@@ -95,18 +97,10 @@ public class RobotCommands {
         }
 
         public static Pose2d alignStaticShoot(Drivetrain drivetrain) {
-                boolean isRed = Utils.shouldFlipValueToRed();
 
-                Pose2d pose1;
-                Pose2d pose2;
+                Pose2d pose1 = Constants.SHOOT_LEFT;
+                Pose2d pose2 = Constants.SHOOT_RIGHT;
 
-                if (isRed) {
-                        pose1 = Constants.RED_RIGHT;
-                        pose2 = Constants.RED_LEFT;
-                } else {
-                        pose1 = Constants.BLUE_RIGHT;
-                        pose2 = Constants.BLUE_LEFT;
-                }
 
                 Pose2d currentPose = drivetrain.drivetrain.getPose();
 

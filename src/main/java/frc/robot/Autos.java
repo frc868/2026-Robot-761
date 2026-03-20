@@ -46,7 +46,8 @@ public class Autos {
         // H = HumanPlayer
         // D = Depot
 
-        public static AutoRoutine staticShoot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+        public static AutoRoutine staticShoot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+                        Climber climber,
                         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator)
                         throws IOException, ParseException {
@@ -93,9 +94,7 @@ public class Autos {
                                                 drivetrain.followPathCommand(ST_SS),
                                                 intake.runRollersCommand()).withTimeout(2.5),
                                 drivetrain.followPathCommand(SS_ES),
-
-                                drivetrain.driveToPoseCommand(() -> Utils.shouldFlipValueToRed() ? Constants.RED_RIGHT
-                                                : Constants.BLUE_RIGHT),
+                                drivetrain.driveToPoseCommand(() -> Constants.SHOOT_RIGHT),
                                 RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm).withTimeout(5),
                                 drivetrain.followPathCommand(three)
 
@@ -104,8 +103,6 @@ public class Autos {
                                 List.of(ST_SS, SS_ES, three),
                                 STPose);
         }
-
-        
 
         public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
                 // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
