@@ -27,19 +27,19 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   Shooter shooter = new Shooter(music);
   @Log(groups = "subsystems")
-  Pivot pivot = new Pivot();
+  Pivot pivot = new Pivot(music);
   @Log(groups = "subsystems")
-  Arm arm = new Arm();
+  Arm arm = new Arm(music);
   @Log(groups = "subsystems")
   Climber climber = new Climber();
   @Log(groups = "subsystems")
-  AutoClimber autoClimber = new AutoClimber();
+  AutoClimber autoClimber = new AutoClimber(music);
   @Log(groups = "subsystems")
-  Intake intake = new Intake();
+  Intake intake = new Intake(music);
   @Log(groups = "subsystems")
-  Hopper hopper = new Hopper();
+  Hopper hopper = new Hopper(music);
   @Log(groups = "subsystems")
-  Feeder feeder = new Feeder();
+  Feeder feeder = new Feeder(music);
 
   @Log(groups = "subsystems")
   LEDs leds = new LEDs(drivetrain);

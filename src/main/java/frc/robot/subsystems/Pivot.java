@@ -138,7 +138,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     private final NeutralOut stopRequest = new NeutralOut();
 
     /** Method for applying configs to pivot motor */
-    public Pivot() {
+    public Pivot(Music music) {
         motor.getClosedLoopReference().setUpdateFrequency(50);
 
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
@@ -170,6 +170,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         SignalManager.register("canivore", positionSignal, velocitySignal,
                 accelerationSignal, voltageSignal);
+
+        music.addInstrument(motor, 8);
     }
 
     /** Safety check for running commands */

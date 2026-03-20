@@ -49,7 +49,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
-    public Intake() {
+    public Intake(Music music) {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
         motor.getClosedLoopReference().setUpdateFrequency(50);
@@ -65,6 +65,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
+        music.addInstrument(motor, 3
+        );
     }
 
 

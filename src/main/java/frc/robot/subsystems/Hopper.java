@@ -51,7 +51,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
 
     private final StatusSignal<Voltage> voltageSignal;
 
-    public Hopper() {
+    public Hopper(Music music) {
         motor.getClosedLoopReference().setUpdateFrequency(50);
         motor.getClosedLoopReferenceSlope().setUpdateFrequency(50);
 
@@ -67,6 +67,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register("canivore", voltageSignal);
+        music.addInstrument(motor, 4);
 
     }
 

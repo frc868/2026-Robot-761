@@ -1,16 +1,35 @@
 package frc.robot;
 
+import static frc.robot.Constants.BLUE_LEFT;
+import static frc.robot.Constants.BLUE_RIGHT;
+import static frc.robot.Constants.RED_LEFT;
+import static frc.robot.Constants.RED_RIGHT;
+
+import java.util.Set;
 import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class RobotCommands {
+        public static Command printShootPosesCommand() {
+                return Commands.run(() -> {
+                        System.out.println("==== SHOOT POSES ====");
+
+                        System.out.println("RED_RIGHT: " + RED_RIGHT);
+                        System.out.println("RED_LEFT: " + RED_LEFT);
+                        System.out.println("BLUE_RIGHT: " + BLUE_RIGHT);
+                        System.out.println("BLUE_LEFT: " + BLUE_LEFT);
+
+                        System.out.println("=====================");
+                });
+        }
 
         /**
          * Runs everything needed except feeder for shooting using shot calculated
@@ -54,7 +73,11 @@ public class RobotCommands {
         public static Command alignTrenchCommand(Drivetrain drivetrain) {
                 return drivetrain.controlledRotateCommand(() -> {
                         double rotation = drivetrain.drivetrain.getRotation().getDegrees();
-                        return Units.Degrees.of((-90.0 < rotation && rotation < 90.0) ? 180.0 : 0.0);
+                        double target = (-90.0 < rotation && rotation < 90.0) ? 180.0 : 0.0;
+
+                        System.out.println("Rot: " + rotation + " -> Target: " + target);
+
+                        return Units.Degrees.of(target);
                 });
         }
 
@@ -71,7 +94,7 @@ public class RobotCommands {
                                                                                 .withTimeout(1))
                                                                 .repeatedly()
 
-                                ).withTimeout(1),
+                                ).withTimeout(0.35),
 
                                 Commands.parallel(
                                                 feeder.setOverridenSpeedCommand(() -> -0.1),
@@ -90,9 +113,9 @@ public class RobotCommands {
                                                                                 .withTimeout(0.1))
                                                                 .repeatedly(),
                                                 Commands.sequence(
-                                                                arm.setOverridenSpeedCommand(() -> 0.5)
-                                                                                .withTimeout(0.3),
-                                                                arm.setOverridenSpeedCommand(() -> -0.05)
+                                                                arm.setVoltageCommand(() -> Units.Volts.of(6))
+                                                                                .withTimeout(0.35),
+                                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
                                                                                 .withTimeout(1))
                                                                 .repeatedly())
 
@@ -108,12 +131,13 @@ public class RobotCommands {
         // return drivetrain.driveToPoseCommand(() -> shootPose);
         // }
 
-        public static Command alignShootCommand(Drivetrain drivetrain) {
-                Pose2d shootPose = findNearestPosition(drivetrain, Constants.SHOOT_POSITION_LEFT.SHOOT_POS,
-                                Constants.SHOOT_POSITION_RIGHT.SHOOT_POS);
+        // public static Command alignShootCommand(Drivetrain drivetrain) {
+        // Pose2d shootPose = findNearestPosition(drivetrain,
+        // Constants.SHOOT_POSITION_LEFT.SHOOT_POS,
+        // Constants.SHOOT_POSITION_RIGHT.SHOOT_POS);
 
-                return drivetrain.driveToPoseCommand(() -> shootPose);
-        }
+        // return drivetrain.driveToPoseCommand(() -> shootPose);
+        // }
 
         public static Command runHopperCommand(Hopper hopper) {
                 return Commands.sequence(
@@ -130,8 +154,14 @@ public class RobotCommands {
 
                 double distToPose1 = currentPose.getTranslation().getDistance(pose1.getTranslation());
                 double distToPose2 = currentPose.getTranslation().getDistance(pose2.getTranslation());
+                if (distToPose1 <= distToPose2) {
+                        System.out.println(distToPose1);
+                        System.out.println(distToPose2);
 
-                return distToPose1 > distToPose2 ? pose1 : pose2;
+                        return pose1;
+                } else {
+                        return pose2;
+                }
         }
 
         public static Pose2d reflectPose2dWidth(Pose2d pose, double fieldWidth) {

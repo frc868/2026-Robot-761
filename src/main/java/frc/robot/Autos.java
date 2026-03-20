@@ -20,7 +20,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants.SHOOT_POSITION_RIGHT;
+import frc.robot.Constants.*;
 import frc.robot.subsystems.*;
 
 import frc.robot.subsystems.Arm.Constants.Position;
@@ -45,13 +45,13 @@ public class Autos {
         // ES = EndShoot
         // H = HumanPlayer
         // D = Depot
-
         public static AutoRoutine PRIMARY(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
                         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator)
                         throws IOException, ParseException {
                 PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 0);
                 PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 1);
+                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 2);
 
                 Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
 
@@ -62,19 +62,48 @@ public class Autos {
                 // 1);
 
                 Command command = Commands.sequence(
-                                Commands.parallel(
-                                                drivetrain.followPathCommand(ST_SS),
-                                                intake.runRollersCommand()).withTimeout(2.5),
-                                drivetrain.followPathCommand(SS_ES).withTimeout(5),
-
-                                drivetrain.driveToPoseCommand(() -> SHOOT_POSITION_RIGHT.SHOOT_POS).withTimeout(3),
-                                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm)
+                                arm.setVoltageCommand(()->Units.Volts.of(-6)).withTimeout(0.5),
+                                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm).withTimeout(5)
 
                 );
                 return new AutoRoutine("PRIMARY", command,
-                                List.of(ST_SS, SS_ES),
+                                List.of(ST_SS, SS_ES, three),
                                 STPose);
         }
+
+        // public static AutoRoutine PRIMARY(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
+        //                 AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+        //                 ShotCalculator shotCalculator)
+        //                 throws IOException, ParseException {
+        //         PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 0);
+        //         PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 1);
+        //         PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("PRIMARY", 2);
+
+        //         Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
+
+        //         Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+
+        //         // Gets end pose of path
+        //         // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+        //         // 1);
+
+        //         Command command = Commands.sequence(
+        //                         arm.setVoltageCommand(()->Units.Volts.of(-6)).withTimeout(0.5),
+        //                         Commands.parallel(
+                                        
+        //                                         drivetrain.followPathCommand(ST_SS),
+        //                                         intake.runRollersCommand()).withTimeout(2.5),
+        //                         drivetrain.followPathCommand(SS_ES),
+
+        //                         drivetrain.driveToPoseCommand(() -> Constants.SHOOT_POSITION_RIGHT.SHOOT_POS),
+        //                         RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm).withTimeout(5),
+        //                         drivetrain.followPathCommand(three)
+
+        //         );
+        //         return new AutoRoutine("PRIMARY", command,
+        //                         List.of(ST_SS, SS_ES, three),
+        //                         STPose);
+        // }
 
         public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
                         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,

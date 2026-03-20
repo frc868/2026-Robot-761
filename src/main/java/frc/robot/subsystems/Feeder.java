@@ -100,7 +100,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
     private final StatusSignal<AngularAcceleration> accelerationSignal;
     private final StatusSignal<Voltage> voltageSignal;
 
-    public Feeder() {
+    public Feeder(Music music) {
 
         motorConfig.MotorOutput
                 .withInverted(INVERTED)
@@ -148,6 +148,8 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                                             RotationsPerSecond));
                         },
                         this));
+
+                        music.addInstrument(motor, 5);
     }
 
     public void stop() {

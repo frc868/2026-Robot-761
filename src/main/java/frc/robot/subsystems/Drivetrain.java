@@ -107,9 +107,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.059055 : 0.3;
 
                         //OLD VALUES
+                        //TRY HIGHER KP
                         SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
                         SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
-                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.2 : 0.4;
+                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.4 : 0.4; //old 1.2
                         SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0 : 0.0;
@@ -333,10 +334,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         // TODO FIGURE WHY THIS HERE
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
         private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
+        @Log(groups = "modules")
+        private Pose2d driveToPose;
 
         /** Initialize the drivetrain */
         public Drivetrain() {
-                driveController.setTolerance(0.05, 0.05);
+                driveController.setTolerance(0.1,      0.1);
 
                 rotationController.setTolerance(0.05,
                                 0.05);
@@ -374,8 +377,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         Supplier<Angle> theta) {
 
                 // Initiate speed limiter ojects from SlewRateLimiter
-                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
+                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.DRIVE_SLEW);
+                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.STEER_SLEW);
 
                 // Add a lambda making local variables related to the values
                 return run(() -> {
@@ -408,9 +411,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         DoubleSupplier thetaSpeedSupplier) {
 
                 // Initiate speed limiter ojects from SlewRateLimiter
-                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
-                SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.SLEW_RATE);
+                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.DRIVE_SLEW);
+                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.DRIVE_SLEW);
+                SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.STEER_SLEW);
 
                 // Add a lambda making local variables related to the values
                 return run(() -> {
@@ -434,7 +437,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // so values will be in m/s
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-                        thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * 1;
+                        thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * .75;
 
                         if (isControlledRotationEnabled) {
                                 thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
@@ -492,6 +495,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         @Override
         public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
                 return runOnce(() -> {
+                        Pose2d driveToPose = poseSupplier.get();
                         Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
                         Translation2d targetPosition = poseSupplier.get().getTranslation();
 
