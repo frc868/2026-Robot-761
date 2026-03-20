@@ -39,7 +39,7 @@ public class Controls {
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
 
-                joystick.redButton().whileTrue(drivetrain.sotmCommand(
+                joystick.centerTopHatButton().whileTrue(drivetrain.sotmCommand(
                                 () -> -joystick.getY(),
                                 () -> -joystick.getX(),
                                 () -> shotCalculator.angleTargetPosition()));
@@ -57,14 +57,14 @@ public class Controls {
 
                 // joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
                 // hopper, intake));
+                joystick.redButton().toggleOnTrue(
+                                drivetrain.driveToPoseCommand(() -> Constants.SHOOT_POSITION_RIGHT.SHOOT_POS));
 
-                joystick.blackThumbButton().whileTrue(RobotCommands.alignShootCommand(drivetrain));
                 // joystick.blackThumbButton().onTrue(
                 // drivetrain.driveToPoseCommand(
                 // () -> frc.robot.Constants.SHOOT_POSITION_RIGHT));
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
-
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
@@ -72,21 +72,25 @@ public class Controls {
                 // BREAK
 
                 joystick.centerTopHatRight()
-                                .toggleOnTrue(shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED));
+                                .toggleOnTrue(intake.reverseRollersCommand());
+                joystick.centerTopHatLeft().toggleOnTrue(feeder.setVoltageCommand(() -> Units.Volts.of(-5)));
+                joystick.centerTopHatLeft().toggleOnTrue(hopper.setVoltageCommand(() -> Units.Volts.of(-5)));
 
-                joystick.centerTopHatUp().whileTrue(arm.setOverridenSpeedCommand(() -> -0.5));
-                joystick.centerTopHatDown().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3));
+                joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-6)));
+                joystick.centerTopHatDown().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(4)));
 
                 // BREAK
                 joystick.centerBottomHatUp().toggleOnTrue(RobotCommands.alignShootCommand(drivetrain));
 
-                joystick.centerBottomHatRight()
+                joystick.centerBottomHatDown()
                                 .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
                 // BREAK
-                joystick.bottomHatUp()
-                                .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
 
-                joystick.bottomHatRight().whileTrue(RobotCommands.alignTrenchCommand(drivetrain));
+                // joystick.bottomHatRight().whileTrue(RobotCommands.alignTrenchCommand(drivetrain));
+                joystick.bottomHatRight()
+                                .whileTrue(drivetrain.controlledRotateCommand(
+                                                () -> shotCalculator.alignTrenchAngle(drivetrain)));
+
                 joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
                                 * 12)));
 
@@ -119,8 +123,6 @@ public class Controls {
                 // controller.leftBumper().whileTrue(arm.setOverridenSpeedCommand(() -> 0.6));
                 // controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.6));
 
-   
-                
                 // MUSIC
                 controller.a().onTrue(music.playCommand());
                 controller.leftBumper().onTrue(music.incrementSongCommand(-1));

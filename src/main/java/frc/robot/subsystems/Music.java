@@ -64,7 +64,7 @@ public class Music extends SubsystemBase {
 
             System.out.println("Song " + number);
             System.out.println("Selected song is " + song);
-        });
+        }).ignoringDisable(true);
     }
 
     public Command playCommand() {
@@ -73,7 +73,7 @@ public class Music extends SubsystemBase {
             for (Orchestra o : orchestras) {
                 o.play();
             }
-        });
+        }).ignoringDisable(true);
     }
 
     public Command stopCommand() {
@@ -82,7 +82,7 @@ public class Music extends SubsystemBase {
             for (Orchestra o : orchestras) {
                 o.stop();
             }
-        });
+        }).ignoringDisable(true);
     }
 
     public Command pauseCommand() {
@@ -91,7 +91,7 @@ public class Music extends SubsystemBase {
             for (Orchestra o : orchestras) {
                 o.pause();
             }
-        });
+        }).ignoringDisable(true);
     }
 
 }

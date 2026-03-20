@@ -426,4 +426,12 @@ public class ShotCalculator extends SubsystemBase {
         return DistanceTargetPosition;
     }
 
+    public Angle alignTrenchAngle(Drivetrain drivetrain) {
+        double robotAngle = drivetrain.drivetrain.getRotation().getDegrees();
+        double target = (-90.0 < robotAngle && robotAngle < 90.0) ? 180.0 : 0.0;
+        Angle t = Units.Degrees.of(target);
+        
+        return t;
+    }
+
 }

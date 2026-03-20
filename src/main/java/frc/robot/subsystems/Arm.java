@@ -352,10 +352,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
         return startEnd(() -> {
             leftMotor.setVoltage(voltageSupplier.get().in(Volts));
-            rightMotor.setVoltage(voltageSupplier.get().in(Volts));
         }, () -> {
             leftMotor.stopMotor();
-            rightMotor.stopMotor();
         }).withName("Intake.setVoltageCommand");
     }
 }
