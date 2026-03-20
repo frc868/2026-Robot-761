@@ -1,5 +1,10 @@
 package frc.robot;
 
+import static frc.robot.Constants.BLUE_LEFT;
+import static frc.robot.Constants.BLUE_RIGHT;
+import static frc.robot.Constants.RED_LEFT;
+import static frc.robot.Constants.RED_RIGHT;
+
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -13,6 +18,18 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class RobotCommands {
+        public static Command printShootPosesCommand() {
+                return Commands.run(() -> {
+                        System.out.println("==== SHOOT POSES ====");
+
+                        System.out.println("RED_RIGHT: " + RED_RIGHT);
+                        System.out.println("RED_LEFT: " + RED_LEFT);
+                        System.out.println("BLUE_RIGHT: " + BLUE_RIGHT);
+                        System.out.println("BLUE_LEFT: " + BLUE_LEFT);
+
+                        System.out.println("=====================");
+                });
+        }
 
         /**
          * Runs everything needed except feeder for shooting using shot calculated
@@ -114,12 +131,13 @@ public class RobotCommands {
         // return drivetrain.driveToPoseCommand(() -> shootPose);
         // }
 
-        public static Command alignShootCommand(Drivetrain drivetrain) {
-                Pose2d shootPose = findNearestPosition(drivetrain, Constants.SHOOT_POSITION_LEFT.SHOOT_POS,
-                                Constants.SHOOT_POSITION_RIGHT.SHOOT_POS);
+        // public static Command alignShootCommand(Drivetrain drivetrain) {
+        // Pose2d shootPose = findNearestPosition(drivetrain,
+        // Constants.SHOOT_POSITION_LEFT.SHOOT_POS,
+        // Constants.SHOOT_POSITION_RIGHT.SHOOT_POS);
 
-                return drivetrain.driveToPoseCommand(() -> shootPose);
-        }
+        // return drivetrain.driveToPoseCommand(() -> shootPose);
+        // }
 
         public static Command runHopperCommand(Hopper hopper) {
                 return Commands.sequence(
@@ -137,8 +155,8 @@ public class RobotCommands {
                 double distToPose1 = currentPose.getTranslation().getDistance(pose1.getTranslation());
                 double distToPose2 = currentPose.getTranslation().getDistance(pose2.getTranslation());
                 if (distToPose1 <= distToPose2) {
-                                        System.out.println(distToPose1);
-                                        System.out.println(distToPose2);
+                        System.out.println(distToPose1);
+                        System.out.println(distToPose2);
 
                         return pose1;
                 } else {

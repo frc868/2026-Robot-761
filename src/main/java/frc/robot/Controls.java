@@ -58,7 +58,7 @@ public class Controls {
                 // joystick.redButton().toggleOnTrue(RobotCommands.prepShootBasicCommand(shooter,
                 // hopper, intake));
                 joystick.redButton().toggleOnTrue(
-                                drivetrain.driveToPoseCommand(() -> Constants.SHOOT_POSITION_RIGHT.SHOOT_POS));
+                                drivetrain.driveToPoseCommand(() -> RED_RIGHT));
 
                 // joystick.blackThumbButton().onTrue(
                 // drivetrain.driveToPoseCommand(
@@ -80,13 +80,12 @@ public class Controls {
                 joystick.centerTopHatDown().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(4)));
 
                 // BREAK
-                joystick.centerBottomHatUp().toggleOnTrue(RobotCommands.alignShootCommand(drivetrain));
+                // joystick.centerBottomHatUp().toggleOnTrue(RobotCommands.alignShootCommand(drivetrain));
 
                 joystick.centerBottomHatDown()
                                 .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
                 // BREAK
 
-                // joystick.bottomHatRight().whileTrue(RobotCommands.alignTrenchCommand(drivetrain));
                 joystick.bottomHatRight()
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> shotCalculator.alignTrenchAngle(drivetrain)));
@@ -196,9 +195,10 @@ public class Controls {
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
 
-                joystick.redButton().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(45)));
-                joystick.blackThumbButton().whileTrue(drivetrain.disableControlledRotateCommand());
-                joystick.pinkieButton().whileTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(150)));
+                joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(() -> BLUE_LEFT));
+                joystick.blackThumbButton().whileTrue(drivetrain.driveToPoseCommand(() -> BLUE_RIGHT));
+                joystick.pinkieButton().whileTrue(drivetrain.driveToPoseCommand(() -> RED_LEFT));
+                joystick.triggerSoftPress().whileTrue(drivetrain.driveToPoseCommand(() -> RED_RIGHT));
 
         }
 }

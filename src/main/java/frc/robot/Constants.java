@@ -42,52 +42,33 @@ public class Constants {
                                 new Rotation3d());
         }
 
-        public static final Pose2d SHOOT_POSITION_RIGHT_BASE = new Pose2d(
+        public static final Pose2d RED_RIGHT = new Pose2d(
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),
-                        new Rotation2d(Units.Degrees.of(-142.67)));
+                        new Rotation2d(Units.Degrees.of(-139.67)));
 
-        // public static final Pose2d SHOOT_POSITION_LEFT2 =
-        // Utils.shouldFlipValueToRed()
-        // ? Reflector.reflectPose2d(
-        // SHOOT_POSITION_RIGHT_BASE,
-        // Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters))
-        // : SHOOT_POSITION_RIGHT_BASE;
-        // public static final Pose2d SHOOT_POSITION_RIGHT2 =
-        // RobotCommands.reflectPose2dWidth(
-        // SHOOT_POSITION_LEFT2,
-        // Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
+        public static final Pose2d RED_LEFT = new Pose2d(
+                        Units.Meters.of(14.5),
+                        Units.Meters.of(1.9),
+                        new Rotation2d(Units.Degrees.of(-138.67 - 90)));
 
-        public static class SHOOT_POSITION_LEFT {
-                public static final Translation2d SHOOT_XY = new Translation2d(Units.Meters.of(14.5),
-                                Units.Meters.of(1.9));
-                public static final Rotation2d SHOOT_THETA = new Rotation2d(Units.Degrees.of(-138.67 - 90));
-                public static final Pose2d SHOOT_POS = new Pose2d(SHOOT_XY, SHOOT_THETA);
-        }
+        // public static final Pose2d RED_RIGHT = new Pose2d(
+        //                 Units.Meters.of(14.3),
+        //                 Units.Meters.of(5.8),
+        //                 new Rotation2d(Units.Degrees.of(-139.67)));
 
-        public static class SHOOT_POSITION_RIGHT {
-                public static final Translation2d SHOOT_XY = new Translation2d(Units.Meters.of(14.3),
-                                Units.Meters.of(5.8));
-                public static final Rotation2d SHOOT_THETA = new Rotation2d(Units.Degrees.of(-139.67));
-                public static final Pose2d SHOOT_POS = new Pose2d(SHOOT_XY, SHOOT_THETA);
-        }
+        // public static final Pose2d RED_LEFT = Reflector.reflectWidthPose2d(
+        //                 RED_RIGHT, Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
 
-        // public static final Pose2d SHOOT_POSITION_LEFT = Utils.shouldFlipValueToRed()
-        // ? new Pose2d(Units.Meters.of(14.3), Units.Meters.of(5.8),
-        // new Rotation2d(Units.Degrees.of(-142.67)))
-        // : Reflector.reflectPose2d(
-        // new Pose2d(Units.Meters.of(14.3), Units.Meters.of(5.8),
-        // new Rotation2d(Units.Degrees.of(-142.67))),
-        // Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters));
+        // Blue Right (mirror across length)
+        public static final Pose2d BLUE_RIGHT = Reflector.reflectPose2d(
+                        RED_RIGHT,
+                        Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters));
 
-        // public static final Pose2d SHOOT_POSITION_RIGHT =
-        // Utils.shouldFlipValueToRed()
-        // ? Reflector.reflectPose2d(
-        // new Pose2d(Units.Meters.of(14.3), Units.Meters.of(2.16),
-        // new Rotation2d(Units.Degrees.of(140))),
-        // Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters))
-        // : new Pose2d(Units.Meters.of(14.3), Units.Meters.of(2.16),
-        // new Rotation2d(Units.Degrees.of(140)));
+        // Blue Left (mirror both)
+        public static final Pose2d BLUE_LEFT = Reflector.reflectWidthPose2d(
+                        BLUE_RIGHT,
+                        Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
 
         // BLUE SIDE ONLY CURRENTLY
         public static final Pose2d CLIMB_LEFT_POSITION = new Pose2d(

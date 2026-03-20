@@ -334,10 +334,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         // TODO FIGURE WHY THIS HERE
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
         private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
+        @Log(groups = "modules")
+        private Pose2d driveToPose;
 
         /** Initialize the drivetrain */
         public Drivetrain() {
-                driveController.setTolerance(0.05,      0.05);
+                driveController.setTolerance(0.1,      0.1);
 
                 rotationController.setTolerance(0.05,
                                 0.05);
@@ -493,6 +495,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         @Override
         public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
                 return runOnce(() -> {
+                        Pose2d driveToPose = poseSupplier.get();
                         Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
                         Translation2d targetPosition = poseSupplier.get().getTranslation();
 
