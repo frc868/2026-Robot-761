@@ -69,10 +69,10 @@ public class Constants {
                     FIELD_WIDTH_METERS
               ); // blue left (mirror both)
 
-        // public static final Pose2d RED_RIGHT = new Pose2d(
-        //                 Units.Meters.of(14.3),
-        //                 Units.Meters.of(5.8),
-        //                 new Rotation2d(Units.Degrees.of(-139.67)));
+        public static final Pose2d RED_RIGHT = new Pose2d(
+                        Units.Meters.of(14.3),
+                        Units.Meters.of(5.8),
+                        new Rotation2d(Units.Degrees.of(-139.67)));
 
         // public static final Pose2d RED_LEFT = Reflector.reflectWidthPose2d(
         //                 RED_RIGHT, Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));

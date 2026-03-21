@@ -105,15 +105,13 @@ public class Controls {
                                                 () -> -joystick.getY(),
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
-
-                joystick.redButton().whileTrue(
+                                                
+                joystick.redButton().toggleOnTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
                 joystick.blackThumbButton()
-                                .whileTrue(drivetrain.controlledRotateCommand(
+                                .onTrue(drivetrain.controlledRotateCommand(
                                                 () -> shotCalculator.alignTrenchAngle(drivetrain)));
-
-                                                
 
         }
 
