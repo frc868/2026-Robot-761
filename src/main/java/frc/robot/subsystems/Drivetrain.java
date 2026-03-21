@@ -356,7 +356,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Update simulation specific variables every 20ms */
         @Override
         public void simulationPeriodic() {
-                DriverStationSim.setAllianceStationId(AllianceStationID.Red1);
+                DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
 
                 SwerveModulePosition[] currentPositions = drivetrain.getModulePositions();
                 SwerveModulePosition[] deltas = new SwerveModulePosition[4];

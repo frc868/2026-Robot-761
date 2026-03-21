@@ -69,9 +69,23 @@ public class Controls {
                 joystick.bottomHatRight()
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> shotCalculator.alignTrenchAngle(drivetrain)));
-
                 joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
                                 * 12)));
+                joystick.bottomHatUp()
+                                .whileTrue(drivetrain.controlledRotateCommand(
+                                                () -> Units.Degrees.of(180)));
+                joystick.bottomHatDown()
+                                .whileTrue(drivetrain.controlledRotateCommand(
+                                                () -> Units.Degrees.of(0)));
+
+                joystick.bottomHatButton().whileTrue(
+                                Commands.sequence(
+                                                arm.setVoltageCommand(() -> Units.Volts.of(6))
+                                                                .withTimeout(0.35),
+
+                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
+                                                                .withTimeout(1))
+                                                .repeatedly());
 
         }
 
@@ -105,7 +119,7 @@ public class Controls {
                                                 () -> -joystick.getY(),
                                                 () -> -joystick.getX(),
                                                 () -> -joystick.getTwist()));
-                                                
+
                 joystick.redButton().toggleOnTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
