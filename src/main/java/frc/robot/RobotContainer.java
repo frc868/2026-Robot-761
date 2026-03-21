@@ -88,14 +88,14 @@ public class RobotContainer {
 
   public void configureAuto() {
     try {
-      AutoManager.getInstance().addRoutine(
-          Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      // AutoManager.getInstance().addRoutine(
+      //     Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
 
       AutoManager.getInstance().addRoutine(
-          Autos.staticShoot(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+          Autos.PRIMARY(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
               shotCalculator));
 
-      AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
+      // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
 
       // AutoManager.getInstance().addRoutine(
       // Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
