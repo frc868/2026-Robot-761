@@ -3,18 +3,8 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.Arm.Constants.CRUISE_VELOCITY;
-import static frc.robot.subsystems.Arm.Constants.LINKAGE_OFFSET;
-import static frc.robot.subsystems.Feeder.Constants.MAX_ACCELERATION;
-import static frc.robot.subsystems.Pivot.Constants.CAN_ID;
-import static frc.robot.subsystems.Pivot.Constants.CURRENT_LIMIT;
-import static frc.robot.subsystems.Pivot.Constants.GEAR_RATIO;
-import static frc.robot.subsystems.Pivot.Constants.INVERTED_VALUE;
-import static frc.robot.subsystems.Pivot.Constants.LINKAGE_OFFSET;
-import static frc.robot.subsystems.Pivot.Constants.MAX_ACCELERATION;
-import static frc.robot.subsystems.Pivot.Constants.MAX_VELOCITY;
-import static frc.robot.subsystems.Pivot.Constants.TOLERANCE;
-import static frc.robot.subsystems.Pivot.Constants.UNITS_LINKAGE_OFFSET;
+
+import static frc.robot.subsystems.Pivot.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -22,14 +12,12 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;

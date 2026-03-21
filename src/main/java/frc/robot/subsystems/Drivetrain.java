@@ -46,6 +46,7 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -60,7 +61,6 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -69,6 +69,7 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -82,7 +83,6 @@ import frc.robot.subsystems.Drivetrain.Constants.BackRight;
 import frc.robot.subsystems.Drivetrain.Constants.FrontLeft;
 import frc.robot.subsystems.Drivetrain.Constants.FrontRight;
 
-import static frc.robot.Constants.*;
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
 @LoggedObject
@@ -91,12 +91,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final class Constants {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
-                        //OLD VALUES
+                        // OLD VALUES
                         SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
                         SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
+                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.60644 : 2.4; //.14609 error maybe
                         SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
                         // SYSID VALUES
                         // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.32466 : 0.12;
@@ -106,15 +106,15 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.62837 : 2.4;
                         // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.059055 : 0.3;
 
-                        //OLD VALUES
-                        //TRY HIGHER KP
+                        // OLD VALUES
+                        // TRY HIGHER KP
                         SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
                         SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
-                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.4 : 0.4; //old 1.2
+                        SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.4 : 0.4; // old 1.2
                         SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0 : 0.0;
                         SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0 : 0.0;
-                        //SYSID VALUES
+                        // SYSID VALUES
                         // SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 2.6102 : 1000.0;
                         // SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.4 : 0.0;
                         // SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.2 : 0.4;
@@ -334,12 +334,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         // TODO FIGURE WHY THIS HERE
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
         private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
-        @Log(groups = "modules")
-        private Pose2d driveToPose;
 
         /** Initialize the drivetrain */
         public Drivetrain() {
-                driveController.setTolerance(0.1,      0.1);
+                driveController.setTolerance(0.1, 0.1);
 
                 rotationController.setTolerance(0.05,
                                 0.05);
@@ -358,6 +356,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Update simulation specific variables every 20ms */
         @Override
         public void simulationPeriodic() {
+                DriverStationSim.setAllianceStationId(AllianceStationID.Red1);
+
                 SwerveModulePosition[] currentPositions = drivetrain.getModulePositions();
                 SwerveModulePosition[] deltas = new SwerveModulePosition[4];
 
@@ -439,8 +439,17 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * .75;
 
+                        // if (isControlledRotationEnabled) {
+                        // thetaSpeed =
+                        // rotationController.calculate(drivetrain.getRotation().getRadians());
+                        // }
                         if (isControlledRotationEnabled) {
-                                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+                                if (rotationController.atGoal()) {
+                                        isControlledRotationEnabled = false;
+                                } else {
+                                        thetaSpeed = rotationController
+                                                        .calculate(drivetrain.getRotation().getRadians());
+                                }
                         }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);
@@ -495,7 +504,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         @Override
         public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
                 return runOnce(() -> {
-                        Pose2d driveToPose = poseSupplier.get();
                         Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
                         Translation2d targetPosition = poseSupplier.get().getTranslation();
 

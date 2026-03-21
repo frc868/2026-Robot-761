@@ -49,6 +49,8 @@ public class RobotContainer {
   ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
   @Log(groups = "subsystems")
   Vision vision = new Vision();
+  @Log
+  MatchTimer matchTimer = new MatchTimer();
 
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();
@@ -73,11 +75,11 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
-    // autoClimber, intake, hopper, feeder,
-    // shotCalculator, music);
-    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-        autoClimber, intake, hopper, feeder, shotCalculator, music);
+    Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
+        autoClimber, intake, hopper, feeder,
+        shotCalculator, music);
+    // Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
+    // autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, music, shotCalculator);
@@ -86,11 +88,14 @@ public class RobotContainer {
 
   public void configureAuto() {
     try {
+      // AutoManager.getInstance().addRoutine(
+      //     Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+
       AutoManager.getInstance().addRoutine(
-          Autos.Test(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-      AutoManager.getInstance().addRoutine(
-          Autos.PRIMARY(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
-      AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
+          Autos.PRIMARY(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+              shotCalculator));
+
+      // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
 
       // AutoManager.getInstance().addRoutine(
       // Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
