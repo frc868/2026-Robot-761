@@ -66,19 +66,22 @@ public class Controls {
                 joystick.centerBottomHatDown()
                                 .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
                 // BREAK
-                joystick.bottomHatButton().toggleOnTrue(intake.runRollersCommand());
-                joystick.bottomHatUp().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(180)));
-                joystick.bottomHatRight().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(90)));
-                joystick.bottomHatDown().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(0)));
-                joystick.bottomHatLeft().onTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(270)));
+                // joystick.bottomHatButton().toggleOnTrue(intake.runRollersCommand());
+                // joystick.bottomHatUp().onTrue(drivetrain.controlledRotateCommand(() ->
+                // Units.Degrees.of(180)));
+                // joystick.bottomHatRight().onTrue(drivetrain.controlledRotateCommand(() ->
+                // Units.Degrees.of(90)));
+                // joystick.bottomHatDown().onTrue(drivetrain.controlledRotateCommand(() ->
+                // Units.Degrees.of(0)));
+                // joystick.bottomHatLeft().onTrue(drivetrain.controlledRotateCommand(() ->
+                // Units.Degrees.of(270)));
 
-                // joystick.bottomHatRight()
-                // .whileTrue(drivetrain.controlledRotateCommand(
-                // () -> shotCalculator.alignTrenchAngle(drivetrain)));
+                joystick.bottomHatRight()
+                                .whileTrue(drivetrain.controlledRotateCommand(
+                                                () -> shotCalculator.alignTrenchAngle(drivetrain)));
 
-                // joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() ->
-                // Units.Volts.of(1
-                // * 12)));
+                joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
+                                * 12)));
 
         }
 
@@ -115,6 +118,10 @@ public class Controls {
 
                 joystick.redButton().whileTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
+
+                joystick.blackThumbButton()
+                                .whileTrue(drivetrain.controlledRotateCommand(
+                                                () -> shotCalculator.alignTrenchAngle(drivetrain)));
 
         }
 
