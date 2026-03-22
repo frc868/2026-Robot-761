@@ -7,6 +7,8 @@ import java.util.function.Supplier;
 import com.techhounds.houndutil.houndlib.Utils;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -48,21 +50,20 @@ public class RobotCommands {
                                                                 hopper.setOverridenSpeedCommand(() -> 0.0)
                                                                                 .withTimeout(0.1))
                                                                 .repeatedly(),
-                                            RobotCommands.bobIntake(arm).withTimeout(1.25).repeatedly())
-                );
+                                                RobotCommands.bobIntake(arm).withTimeout(1.25).repeatedly()));
 
         }
 
         public static Command bobIntake(Arm arm) {
                 return Commands.sequence(
-                                                arm.setVoltageCommand(() -> Units.Volts.of(4))
-                                                                .withTimeout(0.35), //old .25
+                                arm.setVoltageCommand(() -> Units.Volts.of(4))
+                                                .withTimeout(0.35), // old .25
 
-                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                                                                .withTimeout(0.7),
-                                                                
-                                                arm.setVoltageCommand(() -> Units.Volts.of(0))
-                                                                .withTimeout(0.3)
+                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
+                                                .withTimeout(0.7),
+
+                                arm.setVoltageCommand(() -> Units.Volts.of(0))
+                                                .withTimeout(0.3)
                                                 .repeatedly());
         }
 
@@ -115,6 +116,30 @@ public class RobotCommands {
                 Pose2d chosenPose = (distToPose1 <= distToPose2) ? pose1 : pose2;
 
                 return chosenPose;
+        }
+
+        public static Pose2d getClosestPointOnShootingArc(Pose2d robotPose) {
+                // Convert hub pose to 2D
+                Translation2d hub = new Translation2d(
+                                Constants.FIELD_CONSTANTS.BLUE_HUB_POSE.getX(),
+                                Constants.FIELD_CONSTANTS.BLUE_HUB_POSE.getY());
+
+                // Use one of your preset points to define the radius
+                double radius = hub.getDistance(Constants.BLUE_RIGHT.getTranslation());
+
+                // Vector from hub to robot
+                Translation2d robotToHub = robotPose.getTranslation().minus(hub);
+
+                // Normalize and scale to arc radius
+                Translation2d projected = robotToHub
+                                .div(robotToHub.getNorm()) // normalize
+                                .times(radius) // scale to arc
+                                .plus(hub); // move back to field coords
+
+                // Make robot face the hub
+                Rotation2d heading = hub.minus(projected).getAngle();
+
+                return new Pose2d(projected, heading);
         }
 
 }

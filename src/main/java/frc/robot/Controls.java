@@ -37,8 +37,8 @@ public class Controls {
                 joystick.redButton().whileTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
-                joystick.blackThumbButton().toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder,
-                                hopper, intake, arm));
+                joystick.blackThumbButton().whileTrue(drivetrain.driveToPoseCommand(()->
+                                RobotCommands.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 

@@ -45,6 +45,66 @@ public class Autos {
         // ES = EndShoot
         // H = HumanPlayer
         // D = Depot
+        public static AutoRoutine RIGHTADVANCED(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+                        Climber climber,
+                        AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        ShotCalculator shotCalculator)
+                        throws IOException, ParseException {
+                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 0);
+                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 1);
+                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 2);
+                PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 3);
+
+                Pose2d STPose = one.getStartingHolonomicPose().get();
+
+                Command command = Commands.sequence(
+                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5), // intake out
+                                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm).withTimeout(5),
+                                arm.setVoltageCommand(() -> Units.Volts.of(3)).withTimeout(0.6), // intake in
+                                drivetrain.followPathCommand(one),
+                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5), // intake out
+                                drivetrain.followPathCommand(two),
+                                Commands.deadline(
+                                                drivetrain.followPathCommand(three),
+                                                intake.setVoltageCommand(() -> Units.Volts.of(12))),
+                                drivetrain.followPathCommand(four)
+
+                );
+                return new AutoRoutine("RIGHTADVANCED", command,
+                                List.of(one, two, three, four),
+                                STPose);
+        }
+
+        public static AutoRoutine LEFTADVANCED(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+                        Climber climber,
+                        AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        ShotCalculator shotCalculator)
+                        throws IOException, ParseException {
+                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 0);
+                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
+                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2);
+                PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 3);
+
+                Pose2d STPose = one.getStartingHolonomicPose().get();
+
+                Command command = Commands.sequence(
+                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5), // intake out
+                                RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm).withTimeout(5),
+                                arm.setVoltageCommand(() -> Units.Volts.of(3)).withTimeout(0.6), // intake in
+                                drivetrain.followPathCommand(one),
+                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5), // intake out
+                                drivetrain.followPathCommand(two),
+                                Commands.deadline(
+                                                drivetrain.followPathCommand(three),
+                                                intake.setVoltageCommand(() -> Units.Volts.of(12))),
+                                drivetrain.followPathCommand(four)
+
+                );
+                return new AutoRoutine("LEFTADVANCED", command,
+                                List.of(one, two, three, four),
+                                STPose);
+        }
+
         public static AutoRoutine LEFT(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Climber climber,
                         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator)
@@ -94,39 +154,40 @@ public class Autos {
         }
 
         // public static AutoRoutine BUMP(Drivetrain drivetrain, Shooter shooter,
-                //         Pivot pivot, Arm arm, Climber climber,
-                //         AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-                //         ShotCalculator shotCalculator)
-                //         throws IOException, ParseException {
-                // PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("BUMP", 0);
-                // PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("BUMP", 1);
-                // PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("BUMP", 2);
+        // Pivot pivot, Arm arm, Climber climber,
+        // AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+        // ShotCalculator shotCalculator)
+        // throws IOException, ParseException {
+        // PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("BUMP", 0);
+        // PathPlannerPath SS_ES = PathPlannerPath.fromChoreoTrajectory("BUMP", 1);
+        // PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("BUMP", 2);
 
-                // Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
+        // Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
 
-                // Supplier<ShotCalculator.ShotData> shotSupplier = () -> shotCalculator.getLatestShotData();
+        // Supplier<ShotCalculator.ShotData> shotSupplier = () ->
+        // shotCalculator.getLatestShotData();
 
-                // Gets end pose of path
-                // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
-                //                 1);
+        // Gets end pose of path
+        // Pose2d SS_ES_ENDPOSE = SS_ES.getPathPoses().get(SS_ES.getPathPoses().size() -
+        // 1);
 
-        //         Command command = Commands.sequence(
-        //                         arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.5),
-        //                         Commands.parallel(
+        // Command command = Commands.sequence(
+        // arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.5),
+        // Commands.parallel(
 
-        //                                         drivetrain.followPathCommand(ST_SS),
-        //                                         intake.runRollersCommand()).withTimeout(2.5),
-        //                         drivetrain.followPathCommand(SS_ES),
+        // drivetrain.followPathCommand(ST_SS),
+        // intake.runRollersCommand()).withTimeout(2.5),
+        // drivetrain.followPathCommand(SS_ES),
 
-        //                         drivetrain.driveToPoseCommand(() -> Constants.SHOOT_RIGHT),
-        //                         RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake,
-        //                                         arm).withTimeout(5),
-        //                         drivetrain.followPathCommand(three)
+        // drivetrain.driveToPoseCommand(() -> Constants.SHOOT_RIGHT),
+        // RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake,
+        // arm).withTimeout(5),
+        // drivetrain.followPathCommand(three)
 
-        //         );
-        //         return new AutoRoutine("BUMP", command,
-        //                         List.of(ST_SS, SS_ES, three),
-        //                         STPose);
+        // );
+        // return new AutoRoutine("BUMP", command,
+        // List.of(ST_SS, SS_ES, three),
+        // STPose);
         // }
 
         // public static AutoRoutine Test(Drivetrain drivetrain, Shooter shooter, Pivot
