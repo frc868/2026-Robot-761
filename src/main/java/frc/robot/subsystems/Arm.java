@@ -356,4 +356,5 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             leftMotor.stopMotor();
         }).withName("Intake.setVoltageCommand");
     }
+
 }

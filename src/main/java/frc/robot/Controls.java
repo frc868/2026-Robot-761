@@ -52,9 +52,9 @@ public class Controls {
                                 hopper.setVoltageCommand(() -> Units.Volts.of(-5))));
 
                 joystick.centerTopHatUp()
-                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(6)).withTimeout(0.5));
+                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(6)).withTimeout(0.6));
                 joystick.centerTopHatDown()
-                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5));
+                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(-4)).withTimeout(0.37));
 
                 // BREAK
 
@@ -78,13 +78,16 @@ public class Controls {
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> Units.Degrees.of(0)));
 
-                joystick.bottomHatButton().whileTrue(
+                joystick.bottomHatButton().toggleOnTrue(
                                 Commands.sequence(
-                                                arm.setVoltageCommand(() -> Units.Volts.of(6))
-                                                                .withTimeout(0.35),
+                                                arm.setVoltageCommand(() -> Units.Volts.of(4))
+                                                                .withTimeout(0.45),
 
                                                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                                                                .withTimeout(1))
+                                                                .withTimeout(0.7),
+                                                                
+                                                arm.setVoltageCommand(() -> Units.Volts.of(0))
+                                                                .withTimeout(0.3))
                                                 .repeatedly());
 
         }
@@ -94,6 +97,9 @@ public class Controls {
                         Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator, Music music) {
                 CommandXboxController controller = new CommandXboxController(port);
+
+
+
 
                 controller.a().onTrue(music.playCommand());
                 controller.leftBumper().onTrue(music.incrementSongCommand(-1));

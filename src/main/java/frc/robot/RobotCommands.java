@@ -1,6 +1,5 @@
 package frc.robot;
 
-
 import static frc.robot.subsystems.Shooter.Constants.RIGHT_CAN_ID;
 
 import java.util.function.Supplier;
@@ -50,10 +49,12 @@ public class RobotCommands {
                                                                                 .withTimeout(0.1))
                                                                 .repeatedly(),
                                                 Commands.sequence(
-                                                                arm.setVoltageCommand(() -> Units.Volts.of(6))
-                                                                                .withTimeout(0.35),
-                                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                                                                                .withTimeout(1))
+                                                                arm.setVoltageCommand(() -> Units.Volts.of(0))
+                                                                                .withTimeout(0.55),
+
+                                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.0 * 12))
+                                                                                .withTimeout(1),
+                                                                arm.setVoltageCommand(()->Units.Volts.of(0)).withTimeout(1))
                                                                 .repeatedly())
 
                 );
@@ -100,7 +101,6 @@ public class RobotCommands {
 
                 Pose2d pose1 = Constants.SHOOT_LEFT;
                 Pose2d pose2 = Constants.SHOOT_RIGHT;
-
 
                 Pose2d currentPose = drivetrain.drivetrain.getPose();
 
