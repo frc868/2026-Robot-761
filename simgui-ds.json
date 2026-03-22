@@ -101,6 +101,9 @@
   ],
   "robotJoysticks": [
     {
+      "guid": "0300000044330000cb80000000000000"
+    },
+    {
       "guid": "Keyboard0"
     }
   ]

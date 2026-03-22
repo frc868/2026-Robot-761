@@ -63,7 +63,7 @@ public class RobotContainer {
     DataLogManager.logNetworkTables(true);
     DriverStation.startDataLog(DataLogManager.getLog());
     DataLogManager.start();
-    SignalLogger.enableAutoLogging(true); // TURN BACK WHEN DONE WITH SYSID TESTING
+    SignalLogger.enableAutoLogging(false); // TURN BACK WHEN DONE WITH SYSID TESTING
 
     vision.setSimPoseSupplier(drivetrain.drivetrain::getSimPose);
     vision.setPoseEstimator(drivetrain.drivetrain.getPoseEstimator());
@@ -76,10 +76,10 @@ public class RobotContainer {
 
   private void configureBindings() {
     // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
-    //     autoClimber, intake, hopper, feeder,
-    //     shotCalculator, music);
+    // autoClimber, intake, hopper, feeder,
+    // shotCalculator, music);
     Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-    autoClimber, intake, hopper, feeder, shotCalculator, music);
+        autoClimber, intake, hopper, feeder, shotCalculator, music);
 
     Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
         autoClimber, intake, hopper, feeder, music, shotCalculator);
@@ -89,10 +89,14 @@ public class RobotContainer {
   public void configureAuto() {
     try {
       // AutoManager.getInstance().addRoutine(
-      //     Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder, shotCalculator));
+      // Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
+      // hopper, feeder, shotCalculator));
 
       AutoManager.getInstance().addRoutine(
-          Autos.PRIMARY(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+          Autos.LEFT(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+              shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.RIGHT(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
               shotCalculator));
 
       // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));

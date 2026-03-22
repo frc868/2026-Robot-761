@@ -335,6 +335,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
         private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
 
+        @Log
+        Pose2d goalPose = Pose2d.kZero;
+        
         /** Initialize the drivetrain */
         public Drivetrain() {
                 driveController.setTolerance(0.1, 0.1);
@@ -504,6 +507,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         @Override
         public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
                 return runOnce(() -> {
+                        goalPose = poseSupplier.get();
                         Translation2d currentPosition = drivetrain.getPrecisePose().getTranslation();
                         Translation2d targetPosition = poseSupplier.get().getTranslation();
 

@@ -48,17 +48,22 @@ public class RobotCommands {
                                                                 hopper.setOverridenSpeedCommand(() -> 0.0)
                                                                                 .withTimeout(0.1))
                                                                 .repeatedly(),
-                                                Commands.sequence(
-                                                                arm.setVoltageCommand(() -> Units.Volts.of(0))
-                                                                                .withTimeout(0.55),
-
-                                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.0 * 12))
-                                                                                .withTimeout(1),
-                                                                arm.setVoltageCommand(()->Units.Volts.of(0)).withTimeout(1))
-                                                                .repeatedly())
-
+                                            RobotCommands.bobIntake(arm).withTimeout(1.25).repeatedly())
                 );
 
+        }
+
+        public static Command bobIntake(Arm arm) {
+                return Commands.sequence(
+                                                arm.setVoltageCommand(() -> Units.Volts.of(4))
+                                                                .withTimeout(0.35), //old .25
+
+                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
+                                                                .withTimeout(0.7),
+                                                                
+                                                arm.setVoltageCommand(() -> Units.Volts.of(0))
+                                                                .withTimeout(0.3)
+                                                .repeatedly());
         }
 
         /**
@@ -99,8 +104,8 @@ public class RobotCommands {
 
         public static Pose2d alignStaticShoot(Drivetrain drivetrain) {
 
-                Pose2d pose1 = Constants.SHOOT_LEFT;
-                Pose2d pose2 = Constants.SHOOT_RIGHT;
+                Pose2d pose1 = Constants.BLUE_LEFT;
+                Pose2d pose2 = Constants.BLUE_RIGHT;
 
                 Pose2d currentPose = drivetrain.drivetrain.getPose();
 
@@ -111,4 +116,5 @@ public class RobotCommands {
 
                 return chosenPose;
         }
+
 }

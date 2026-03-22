@@ -34,7 +34,7 @@ public class Controls {
                                 () -> -joystick.getX(),
                                 () -> shotCalculator.angleTargetPosition()));
 
-                joystick.redButton().toggleOnTrue(
+                joystick.redButton().whileTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
                 joystick.blackThumbButton().toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder,
@@ -43,7 +43,8 @@ public class Controls {
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
                 // BREAK
-                joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand());
+
+                joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
 
                 // BREAK
                 joystick.centerTopHatLeft().toggleOnTrue(Commands.parallel(
@@ -52,16 +53,15 @@ public class Controls {
                                 hopper.setVoltageCommand(() -> Units.Volts.of(-5))));
 
                 joystick.centerTopHatUp()
-                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(6)).withTimeout(0.6));
+                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(2)).withTimeout(0.6)); // OLD 6
                 joystick.centerTopHatDown()
-                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(-4)).withTimeout(0.37));
+                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37)); // OLD
+                                                                                                                  // -4
 
                 // BREAK
 
                 // BELOW CAN BE PUT SOMEWHERE ELSE
-                joystick.centerBottomHatLeft().toggleOnTrue(shooter.setOverridenSpeedCommand(() -> 0.5));
-                joystick.centerBottomHatUp().toggleOnTrue(feeder.setOverridenSpeedCommand(() -> 0.5));
-                joystick.centerBottomHatRight().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.5));
+                joystick.centerBottomHatRight().whileTrue(intake.setOverridenSpeedCommand(() -> -0.5));
 
                 joystick.centerBottomHatDown()
                                 .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
@@ -71,24 +71,8 @@ public class Controls {
                                                 () -> shotCalculator.alignTrenchAngle(drivetrain)));
                 joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
                                 * 12)));
-                joystick.bottomHatUp()
-                                .whileTrue(drivetrain.controlledRotateCommand(
-                                                () -> Units.Degrees.of(180)));
-                joystick.bottomHatDown()
-                                .whileTrue(drivetrain.controlledRotateCommand(
-                                                () -> Units.Degrees.of(0)));
 
-                joystick.bottomHatButton().toggleOnTrue(
-                                Commands.sequence(
-                                                arm.setVoltageCommand(() -> Units.Volts.of(4))
-                                                                .withTimeout(0.45),
-
-                                                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                                                                .withTimeout(0.7),
-                                                                
-                                                arm.setVoltageCommand(() -> Units.Volts.of(0))
-                                                                .withTimeout(0.3))
-                                                .repeatedly());
+                joystick.bottomHatButton().onTrue(RobotCommands.bobIntake(arm));
 
         }
 
@@ -98,15 +82,12 @@ public class Controls {
                         ShotCalculator shotCalculator, Music music) {
                 CommandXboxController controller = new CommandXboxController(port);
 
-
-
-
                 controller.a().onTrue(music.playCommand());
                 controller.leftBumper().onTrue(music.incrementSongCommand(-1));
                 controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
-                controller.leftTrigger().whileTrue(arm.setOverridenSpeedCommand(() -> 0.6));
-                controller.rightTrigger().whileTrue(arm.setOverridenSpeedCommand(() -> -0.6));
+                controller.leftTrigger().whileTrue(arm.setOverridenSpeedCommand(() -> 0.4));
+                controller.rightTrigger().whileTrue(arm.setOverridenSpeedCommand(() -> -0.4));
 
                 controller.b().onTrue(drivetrain.resetGyroCommand());
 

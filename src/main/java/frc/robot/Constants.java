@@ -42,51 +42,53 @@ public class Constants {
                                 new Rotation3d());
         }
 
-            // Base pose on the red right side
-    private static final Pose2d RED_RIGHT_BASE = new Pose2d(
-            Units.Meters.of(14.3),
-            Units.Meters.of(5.8),
-            new Rotation2d(Units.Degrees.of(-139.67))
-    );
-
-    private static final double FIELD_WIDTH_METERS = FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters);
-    private static final double FIELD_LENGTH_METERS = FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters);
-
-    /**
-     * Right shooting position for current alliance
-     */
-    public static final Pose2d SHOOT_RIGHT = Utils.shouldFlipValueToRed()
-            ? RED_RIGHT_BASE // red alliance
-            : Reflector.reflectPose2d(RED_RIGHT_BASE, FIELD_LENGTH_METERS); // blue alliance (mirror length)
-
-    /**
-     * Left shooting position for current alliance
-     */
-    public static final Pose2d SHOOT_LEFT = Utils.shouldFlipValueToRed()
-            ? Reflector.reflectWidthPose2d(RED_RIGHT_BASE, FIELD_WIDTH_METERS) // red left
-            : Reflector.reflectWidthPose2d(
-                    Reflector.reflectPose2d(RED_RIGHT_BASE, FIELD_LENGTH_METERS),
-                    FIELD_WIDTH_METERS
-              ); // blue left (mirror both)
-
-        public static final Pose2d RED_RIGHT = new Pose2d(
+        // Base pose on the red right side
+        private static final Pose2d RED_RIGHT_BASE = new Pose2d(
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),
                         new Rotation2d(Units.Degrees.of(-139.67)));
 
+        private static final double FIELD_WIDTH_METERS = FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters);
+        private static final double FIELD_LENGTH_METERS = FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters);
+
+        /**
+         * Right shooting position for current alliance
+         */
+        public static final Pose2d SHOOT_RIGHT = Utils.shouldFlipValueToRed()
+                        ? RED_RIGHT_BASE // red alliance
+                        : Reflector.reflectPose2d(RED_RIGHT_BASE, FIELD_LENGTH_METERS); // blue alliance (mirror length)
+
+        /**
+         * Left shooting position for current alliance
+         */
+        public static final Pose2d SHOOT_LEFT = Utils.shouldFlipValueToRed()
+                        ? Reflector.reflectWidthPose2d(RED_RIGHT_BASE, FIELD_WIDTH_METERS) // red left
+                        : Reflector.reflectWidthPose2d(
+                                        Reflector.reflectPose2d(RED_RIGHT_BASE, FIELD_LENGTH_METERS),
+                                        FIELD_WIDTH_METERS); // blue left (mirror both)
+
+        // public static final Pose2d RED_RIGHT = new Pose2d(
+        // Units.Meters.of(14.3),
+        // Units.Meters.of(5.8),
+        // new Rotation2d(Units.Degrees.of(-139.67)));
+
+        // public static final Pose2d RED_LEFT = new Pose2d(
+        // Units.Meters.of(14.5),
+        // Units.Meters.of(1.9),
+        // new Rotation2d(Units.Degrees.of(-138.67 - 90)));
+
         // public static final Pose2d RED_LEFT = Reflector.reflectWidthPose2d(
-        //                 RED_RIGHT, Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
+        // RED_RIGHT, Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
 
-        // // Blue Right (mirror across length)
-        // public static final Pose2d BLUE_RIGHT = Reflector.reflectPose2d(
-        //                 RED_RIGHT,
-        //                 Constants.FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters));
+        public static final Pose2d BLUE_RIGHT = new Pose2d(
+                        Units.Meters.of(2.214),
+                        Units.Meters.of(5.8),
+                        new Rotation2d(Units.Degrees.of(-40.33)));
 
-        // // Blue Left (mirror both)
-        // public static final Pose2d BLUE_LEFT = Reflector.reflectWidthPose2d(
-        //                 BLUE_RIGHT,
-        //                 Constants.FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters));
-
+        public static final Pose2d BLUE_LEFT = new Pose2d(
+                        Units.Meters.of(2.214),
+                        Units.Meters.of(2.2692),
+                        new Rotation2d(Units.Degrees.of(40.33)));
         // BLUE SIDE ONLY CURRENTLY
         public static final Pose2d CLIMB_LEFT_POSITION = new Pose2d(
                         Units.Meters.of(1.12750599999999), Units.Meters.of(4.62518125000001),
@@ -100,10 +102,5 @@ public class Constants {
         // Units.Meters.of(14.3),
         // Units.Meters.of(5.8),
         // new Rotation2d(Units.Degrees.of(-139.67)));
-
-        // public static final Pose2d RED_LEFT = new Pose2d(
-        // Units.Meters.of(14.5),
-        // Units.Meters.of(1.9),
-        // new Rotation2d(Units.Degrees.of(-138.67 - 90)));
 
 }
