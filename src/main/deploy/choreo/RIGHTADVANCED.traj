@@ -3,11 +3,11 @@
  "version":3,
  "snapshot":{
   "waypoints":[
-    {"x":4.286448955535889, "y":0.7292612791061401, "heading":1.5184364492350666, "intervals":26, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":5.971855640411377, "y":0.7292612791061401, "heading":1.5707963267948966, "intervals":24, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":7.621608734130859, "y":1.1851396560668943, "heading":0.0, "intervals":74, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
-    {"x":7.554805278778076, "y":3.4319875240325928, "heading":0.0, "intervals":39, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
-    {"x":5.684929847717285, "y":2.56093692779541, "heading":0.0, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":4.286448955535889, "y":0.7292612791061401, "heading":1.5184364492350666, "intervals":26, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":5.971855640411377, "y":0.7292612791061401, "heading":1.5707963267948966, "intervals":24, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":7.621608734130859, "y":1.1851396560668943, "heading":0.0, "intervals":74, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":7.554805278778076, "y":3.4319875240325928, "heading":0.0, "intervals":39, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":5.684929847717285, "y":2.56093692779541, "heading":0.0, "intervals":40, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
@@ -19,11 +19,11 @@
  },
  "params":{
   "waypoints":[
-    {"x":{"exp":"4.286448955535889 m", "val":4.286448955535889}, "y":{"exp":"0.7292612791061401 m", "val":0.7292612791061401}, "heading":{"exp":"87 deg", "val":1.5184364492350666}, "intervals":26, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"5.971855640411377 m", "val":5.971855640411377}, "y":{"exp":"0.7292612791061401 m", "val":0.7292612791061401}, "heading":{"exp":"90 deg", "val":1.5707963267948966}, "intervals":24, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"7.621608734130859 m", "val":7.621608734130859}, "y":{"exp":"1.1851396560668945 m", "val":1.1851396560668943}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":74, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
-    {"x":{"exp":"7.554805278778076 m", "val":7.554805278778076}, "y":{"exp":"3.4319875240325928 m", "val":3.4319875240325928}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":39, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
-    {"x":{"exp":"5.684929847717285 m", "val":5.684929847717285}, "y":{"exp":"2.56093692779541 m", "val":2.56093692779541}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"4.286448955535889 m", "val":4.286448955535889}, "y":{"exp":"0.7292612791061401 m", "val":0.7292612791061401}, "heading":{"exp":"87 deg", "val":1.5184364492350666}, "intervals":26, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"5.971855640411377 m", "val":5.971855640411377}, "y":{"exp":"0.7292612791061401 m", "val":0.7292612791061401}, "heading":{"exp":"90 deg", "val":1.5707963267948966}, "intervals":24, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"7.621608734130859 m", "val":7.621608734130859}, "y":{"exp":"1.1851396560668945 m", "val":1.1851396560668943}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":74, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":{"exp":"7.554805278778076 m", "val":7.554805278778076}, "y":{"exp":"3.4319875240325928 m", "val":3.4319875240325928}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":39, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
+    {"x":{"exp":"5.684929847717285 m", "val":5.684929847717285}, "y":{"exp":"2.56093692779541 m", "val":2.56093692779541}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":40, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
@@ -227,7 +227,7 @@
     {"t":6.14543, "x":5.69305, "y":2.56601, "heading":0.00843, "vx":-0.26694, "vy":-0.16656, "omega":-0.18488, "ax":4.38858, "ay":2.73536, "alpha":3.04127, "fx":[53.12657,72.198,77.22173,66.18807], "fy":[60.91158,36.23908,23.9111,46.43788]},
     {"t":6.17585, "x":5.68696, "y":2.5622, "heading":0.00281, "vx":-0.13344, "vy":-0.08335, "omega":-0.09237, "ax":4.38651, "ay":2.73994, "alpha":3.03634, "fx":[53.09168,72.07768,77.22078,66.21749], "fy":[60.95011,36.49528,23.93126,46.40375]},
     {"t":6.20627, "x":5.68493, "y":2.56094, "heading":0.0, "vx":0.0, "vy":0.0, "omega":0.0, "ax":0.0, "ay":0.0, "alpha":0.0, "fx":[0.0,0.0,0.0,0.0], "fy":[0.0,0.0,0.0,0.0]}],
-  "splits":[0]
+  "splits":[0,26,50,124]
  },
  "events":[]
 }

@@ -98,6 +98,12 @@ public class RobotContainer {
       AutoManager.getInstance().addRoutine(
           Autos.RIGHT(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
               shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.LEFTADVANCED(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+              shotCalculator));
+      AutoManager.getInstance().addRoutine(
+          Autos.RIGHTADVANCED(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+              shotCalculator));
 
       // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
 
