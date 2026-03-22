@@ -43,7 +43,7 @@ public class Constants {
         }
 
         // Base pose on the red right side
-        private static final Pose2d RED_RIGHT_BASE = new Pose2d(
+        public static final Pose2d RED_RIGHT_BASE = new Pose2d(
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),
                         new Rotation2d(Units.Degrees.of(-139.67)));

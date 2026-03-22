@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import com.techhounds.houndutil.houndlib.Utils;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
@@ -105,9 +106,10 @@ public class RobotCommands {
 
         public static Pose2d alignStaticShoot(Drivetrain drivetrain) {
 
-                Pose2d pose1 = Constants.BLUE_LEFT;
-                Pose2d pose2 = Constants.BLUE_RIGHT;
+                boolean isRed = Utils.shouldFlipValueToRed();
 
+                Pose2d pose1 = isRed ? Constants.SHOOT_LEFT : Constants.BLUE_LEFT;
+                Pose2d pose2 = isRed ? Constants.SHOOT_RIGHT : Constants.BLUE_RIGHT;
                 Pose2d currentPose = drivetrain.drivetrain.getPose();
 
                 double distToPose1 = currentPose.getTranslation().getDistance(pose1.getTranslation());
@@ -120,13 +122,21 @@ public class RobotCommands {
 
         public static Pose2d getClosestPointOnShootingArc(Pose2d robotPose) {
                 // Convert hub pose to 2D
+
+                Pose3d hubPose = Utils.shouldFlipValueToRed()
+                                ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
+                                : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
+
                 Translation2d hub = new Translation2d(
-                                Constants.FIELD_CONSTANTS.BLUE_HUB_POSE.getX(),
-                                Constants.FIELD_CONSTANTS.BLUE_HUB_POSE.getY());
+                                hubPose.getX(),
+                                hubPose.getY());
 
                 // Use one of your preset points to define the radius
-                double radius = hub.getDistance(Constants.BLUE_RIGHT.getTranslation());
+                Translation2d referencePoint = Utils.shouldFlipValueToRed()
+                                ? Constants.RED_RIGHT_BASE.getTranslation()
+                                : Constants.BLUE_RIGHT.getTranslation();
 
+                double radius = hub.getDistance(referencePoint);
                 // Vector from hub to robot
                 Translation2d robotToHub = robotPose.getTranslation().minus(hub);
 
