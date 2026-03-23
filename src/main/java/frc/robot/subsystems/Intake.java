@@ -12,6 +12,7 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -19,6 +20,7 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Intake.Constants.*;
+import frc.robot.subsystems.Pivot.Constants.Position;
 
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
@@ -36,7 +38,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
         public static final class INTAKE_MOTOR {
             private static final int CAN_ID = 9;
-            private static final double CURRENT_LIMIT = 40;
+            private static final double CURRENT_LIMIT = 50;
             private static final InvertedValue INVERTED = InvertedValue.CounterClockwise_Positive;
         }
     }
@@ -64,23 +66,16 @@ public class Intake extends SubsystemBase implements BaseIntake {
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(motorConfig);
-        music.addInstrument(motor, 3
-        );
+        music.addInstrument(motor, 3);
     }
 
+    public void setVoltage(Voltage voltage) {
+        motor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
+    }
 
-    /**
-     * Runs intake at voltage -12 to 12
-     * 
-     * @param voltageSupplier
-     * @return
-     */
-    public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {
-        return startEnd(() -> {
-            motor.setVoltage(voltageSupplier.get().in(Volts));
-        }, () -> {
-            stop();
-        }).withName("Intake.setVoltageCommand");
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> motor.stopMotor());
     }
 
     public Command runRollersCommand() {
@@ -100,7 +95,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");
-    }   
+    }
 
     /**
      * Sets the motor voltage to 0
@@ -118,18 +113,5 @@ public class Intake extends SubsystemBase implements BaseIntake {
         }).withName("Intake.stopRollersCommand");
     }
 
-    /**
-     * 
-     * @param speed [-1,1] input as speed
-     * @return
-     */
-    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(
-                () -> {
-                    double value = MathUtil.applyDeadband(speed.get(), 0.05) * 12;
-                    motor.setVoltage(value);
-                },
-                () -> stop())
-                .withName("Feeder.setOverridenSpeedCommand");
-    }
+
 }

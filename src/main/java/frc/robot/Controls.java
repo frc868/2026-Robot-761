@@ -37,11 +37,12 @@ public class Controls {
                 joystick.redButton().whileTrue(
                                 drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
-                joystick.blackThumbButton().whileTrue(drivetrain.driveToPoseCommand(()->
-                                RobotCommands.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
+                joystick.blackThumbButton().whileTrue(drivetrain.driveToPoseCommand(
+                                () -> RobotCommands.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
-
+                joystick.triggerSoftPress()
+                                .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
                 // BREAK
 
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -69,8 +70,7 @@ public class Controls {
                 joystick.bottomHatRight()
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> shotCalculator.alignTrenchAngle(drivetrain)));
-                joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1
-                                * 12)));
+                joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 1.0));
 
                 joystick.bottomHatButton().onTrue(RobotCommands.bobIntake(arm));
 
