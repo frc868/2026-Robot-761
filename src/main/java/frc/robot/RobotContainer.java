@@ -31,10 +31,6 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   Arm arm = new Arm(music);
   @Log(groups = "subsystems")
-  Climber climber = new Climber();
-  @Log(groups = "subsystems")
-  AutoClimber autoClimber = new AutoClimber(music);
-  @Log(groups = "subsystems")
   Intake intake = new Intake(music);
   @Log(groups = "subsystems")
   Hopper hopper = new Hopper(music);
@@ -44,7 +40,7 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   LEDs leds = new LEDs(drivetrain);
   @Log(groups = "subsystems")
-  HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, climber, leds);
+  HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, leds);
   @Log(groups = "subsystems")
   ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
   @Log(groups = "subsystems")
@@ -75,47 +71,28 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    // Controls.configureControlsSim(0, drivetrain, shooter, pivot, arm, climber,
-    // autoClimber, intake, hopper, feeder,
-    // shotCalculator, music);
-    Controls.configureControls(0, drivetrain, shooter, pivot, arm, climber,
-        autoClimber, intake, hopper, feeder, shotCalculator, music);
 
-    Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, climber,
-        autoClimber, intake, hopper, feeder, music, shotCalculator);
+    Controls.configureControls(0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
+
+    Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, shotCalculator);
 
   }
 
   public void configureAuto() {
     try {
-      // AutoManager.getInstance().addRoutine(
-      // Autos.BUMP(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
-      // hopper, feeder, shotCalculator));
 
       AutoManager.getInstance().addRoutine(
-          Autos.LEFT(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+          Autos.LEFT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               shotCalculator));
       AutoManager.getInstance().addRoutine(
-          Autos.RIGHT(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+          Autos.RIGHT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               shotCalculator));
       AutoManager.getInstance().addRoutine(
-          Autos.LEFTADVANCED(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+          Autos.LEFTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               shotCalculator));
       AutoManager.getInstance().addRoutine(
-          Autos.RIGHTADVANCED(drivetrain, shooter, pivot, arm, climber, autoClimber, intake, hopper, feeder,
+          Autos.RIGHTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               shotCalculator));
-
-      // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
-
-      // AutoManager.getInstance().addRoutine(
-      // Autos.HSCl(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
-      // hopper, feeder, shotCalculator));
-      // AutoManager.getInstance().addRoutine(
-      // Autos.SC(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
-      // hopper, feeder, shotCalculator));
-      // AutoManager.getInstance().addRoutine(
-      // Autos.DSCr(drivetrain, shooter, pivot, arm, climber, autoClimber, intake,
-      // hopper, feeder, shotCalculator));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

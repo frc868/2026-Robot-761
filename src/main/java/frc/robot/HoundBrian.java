@@ -21,8 +21,7 @@ public class HoundBrian {
         @Log
         private final DigitalInput testButton = new DigitalInput(2);
 
-        public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, Climber climber, LEDs leds) {
-
+        public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, LEDs leds) {
 
                 new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                                 drivetrain.resetGyroCommand().ignoringDisable(true));

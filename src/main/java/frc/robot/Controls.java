@@ -16,7 +16,7 @@ import static frc.robot.subsystems.Pivot.*;
 public class Controls {
 
         public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator, Music music) {
 
                 CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
@@ -76,25 +76,8 @@ public class Controls {
 
         }
 
-        public static void configureControlsOperator(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
-                        Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Music music) {
-                CommandXboxController controller = new CommandXboxController(port);
-
-                controller.a().onTrue(music.playCommand());
-                controller.leftBumper().onTrue(music.incrementSongCommand(-1));
-                controller.rightBumper().onTrue(music.incrementSongCommand(1));
-
-                controller.leftTrigger().whileTrue(arm.setOverridenSpeedCommand(() -> 0.4));
-                controller.rightTrigger().whileTrue(arm.setOverridenSpeedCommand(() -> -0.4));
-
-                controller.b().onTrue(drivetrain.resetGyroCommand());
-
-        }
-
         public static void configureControlsSim(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        Intake intake, Hopper hopper, Feeder feeder,
                         ShotCalculator shotCalculator, Music music) {
 
                 CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
@@ -117,14 +100,13 @@ public class Controls {
         }
 
         public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
-                        Climber climber, AutoClimber autoClimber, Intake intake, Hopper hopper, Feeder feeder,
+                        Intake intake, Hopper hopper, Feeder feeder,
                         Music music, ShotCalculator shotCalculator) {
                 CommandXboxController controller = new CommandXboxController(port);
 
                 controller.a().whileTrue(drivetrain.wheelLockCommand());
                 controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
-                controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)
-                ); // down
+                controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
 
                 // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
