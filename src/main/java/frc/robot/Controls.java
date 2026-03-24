@@ -37,12 +37,16 @@ public class Controls {
                 joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
                                 () -> RobotCommands.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
 
-                joystick.blackThumbButton().whileTrue(
-                                drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
-
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
+
+                joystick.blackThumbButton().toggleOnTrue(
+                                drivetrain.controlledRotateCommand(() -> RobotCommands.autoAlignTrench(drivetrain)));
+
                 joystick.triggerSoftPress()
-                                .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
+                                .whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45)));
+                joystick.triggerHardPress()
+                                .whileTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
+
                 // BREAK
 
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -54,10 +58,10 @@ public class Controls {
                                 hopper.setVoltageCommand(() -> Units.Volts.of(-5))));
 
                 joystick.centerTopHatUp()
-                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(2)).withTimeout(0.6)); // OLD 6
+                                .onTrue(RobotCommands.retractIntakeCommand(arm));
+
                 joystick.centerTopHatDown()
-                                .toggleOnTrue(arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37)); // OLD
-                                                                                                                  // -4
+                                .onTrue(RobotCommands.retractIntakeCommand(arm));
 
                 // BREAK
 

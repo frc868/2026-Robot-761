@@ -2,6 +2,7 @@ package frc.robot;
 
 import java.util.function.Supplier;
 
+import com.techhounds.houndutil.houndlib.Rectangle2d;
 import com.techhounds.houndutil.houndlib.Utils;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -9,6 +10,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
@@ -56,7 +58,7 @@ public class RobotCommands {
         public static Command bobIntake(Arm arm) {
                 return Commands.sequence(
                                 arm.setVoltageCommand(() -> Units.Volts.of(4))
-                                                .withTimeout(0.35), // old .25
+                                                .withTimeout(0.45), // old .35
 
                                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
                                                 .withTimeout(0.7),
@@ -85,21 +87,6 @@ public class RobotCommands {
                                                 hopper.setOverridenSpeedCommand(() -> 0.6).withTimeout(1))
                                                 .repeatedly());
 
-        }
-
-        public static Pose2d findNearestPosition(Drivetrain drivetrain, Pose2d pose1, Pose2d pose2) {
-                Pose2d currentPose = drivetrain.drivetrain.getPose();
-
-                double distToPose1 = currentPose.getTranslation().getDistance(pose1.getTranslation());
-                double distToPose2 = currentPose.getTranslation().getDistance(pose2.getTranslation());
-                if (distToPose1 <= distToPose2) {
-                        System.out.println(distToPose1);
-                        System.out.println(distToPose2);
-
-                        return pose1;
-                } else {
-                        return pose2;
-                }
         }
 
         public static Pose2d alignStaticShoot(Drivetrain drivetrain) {
@@ -148,6 +135,50 @@ public class RobotCommands {
                 Rotation2d heading = hub.minus(projected).getAngle();
 
                 return new Pose2d(projected, heading);
+        }
+
+        public static Command deployIntakeCommand(Arm arm) {
+                return arm.setVoltageCommand(() -> Units.Volts.of(2))
+                                .withTimeout(0.6);
+        }
+
+        public static Command retractIntakeCommand(Arm arm) {
+                return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37);
+        }
+
+        public static Angle autoAlignTrench(Drivetrain drivetrain) {
+                Pose2d robotPosition = drivetrain.drivetrain.getPose();
+                Angle targetAngle = null;
+
+                if (isInAnyTrench(robotPosition)) {
+                        targetAngle = RobotCommands.alignTrenchAngle(drivetrain);
+                }
+
+                return targetAngle;
+
+        }
+
+        public static boolean isInAnyTrench(Pose2d pose) {
+                return Constants.TRENCH_1.isInRect(pose)
+                                || Constants.TRENCH_2.isInRect(pose)
+                                || Constants.TRENCH_3.isInRect(pose)
+                                || Constants.TRENCH_4.isInRect(pose);
+        }
+
+        public static Angle alignTrenchAngle(Drivetrain drivetrain) {
+                double robotAngle = drivetrain.drivetrain.getRawYaw().in(Units.Degrees);
+
+                double distTo0 = Math.abs(robotAngle - 0.0);
+                double distTo180 = Math.abs(robotAngle - 180.0);
+
+                System.out.println(distTo0);
+                System.out.println(distTo180);
+
+                if (distTo0 <= distTo180) {
+                        return Units.Degrees.of(0.0);
+                } else {
+                        return Units.Degrees.of(180.0);
+                }
         }
 
 }

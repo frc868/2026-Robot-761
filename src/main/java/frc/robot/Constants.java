@@ -2,8 +2,8 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Inches;
 
-
 import com.techhounds.houndutil.houndauto.Reflector;
+import com.techhounds.houndutil.houndlib.Rectangle2d;
 import com.techhounds.houndutil.houndlib.Utils;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -43,8 +43,43 @@ public class Constants {
                                 new Rotation3d());
         }
 
+        public static final Rectangle2d BASE_TRENCH = new Rectangle2d(
+                        new Pose2d(8.5, 3.0, Rotation2d.kZero),
+                        new Pose2d(5.5, 1.0, Rotation2d.kZero)
 
-        
+        );
+
+        private static Pose2d flipX(Pose2d pose) {
+                return new Pose2d(
+                                FIELD_CONSTANTS.FIELD_LENGTH_METERS - pose.getX(),
+                                pose.getY(),
+                                pose.getRotation().rotateBy(Rotation2d.fromDegrees(180)));
+        }
+
+        private static Pose2d flipY(Pose2d pose) {
+                return new Pose2d(
+                                pose.getX(),
+                                FIELD_CONSTANTS.FIELD_WIDTH_METERS - pose.getY(),
+                                pose.getRotation().unaryMinus());
+        }
+
+        public static final Rectangle2d TRENCH_1 = BASE_TRENCH;
+
+        public static final Rectangle2d TRENCH_2 = new Rectangle2d(
+                        flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero)),
+                        flipX(new Pose2d(5.5, 1.0, Rotation2d.kZero)));
+
+        public static final Rectangle2d TRENCH_3 = new Rectangle2d(
+                        flipY(new Pose2d(8.5, 3.0, Rotation2d.kZero)),
+                        flipY(new Pose2d(5.5, 1.0, Rotation2d.kZero)));
+
+        public static final Rectangle2d TRENCH_4 = new Rectangle2d(
+                        flipY(flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero))),
+                        flipY(flipX(new Pose2d(5.5, 1.0, Rotation2d.kZero))));
+
+
+
+                        
         public static final Pose2d RED_RIGHT_BASE = new Pose2d(
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),
