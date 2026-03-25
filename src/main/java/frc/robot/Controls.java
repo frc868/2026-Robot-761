@@ -108,12 +108,14 @@ public class Controls {
         // controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
         // controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
 
-        controller.y().toggleOnTrue(intake.runRollersCommand());
-        controller.a().toggleOnTrue(intake.reverseRollersCommand());
+        controller.y().toggleOnTrue(intake.setVoltageCommand(()->Units.Volts.of(1)));
+        
+        // controller.a().toggleOnTrue(intake.reverseRollersCommand());
 
         controller.b().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 1.0));
-        controller.x().toggleOnTrue(intake.setOverridenSpeedCommand(() -> -1.0));
+        controller.x().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.5));
 
+       controller.a().whileTrue(intake.setOverridenSpeedCommand(()->controller.getRightY() * 12));
         // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
         // controller.getLeftY()));
         // controller.a().whileTrue(

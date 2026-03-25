@@ -25,17 +25,6 @@ import static frc.robot.subsystems.Intake.Constants.*;
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        public static enum VOLTAGE {
-            FORWARD(Volts.of(12.0)),
-            REVERSE(Volts.of(-5.0));
-
-            public final Voltage value;
-
-            private VOLTAGE(Voltage value) {
-                this.value = value;
-            }
-        }
-
         private static final double CURRENT_LIMIT = 50;
 
         public static final int LEFT_CAN_ID = 9;
@@ -62,13 +51,13 @@ public class Intake extends SubsystemBase implements BaseIntake {
         leftMotor.setNeutralMode(NeutralModeValue.Coast);
         rightMotor.setNeutralMode(NeutralModeValue.Coast);
 
-        leftConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-        leftConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
-        leftConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-
         leftConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
         leftConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
         leftConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+
+        rightConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        rightConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
+        rightConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
@@ -78,14 +67,30 @@ public class Intake extends SubsystemBase implements BaseIntake {
     }
 
     public void setVoltage(Voltage voltage) {
-        leftMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
-        rightMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
+        leftMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts),
+                -12, 12)));
+        rightMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts),
+                -12, 12)));
 
     }
 
+    public Command setVoltageCommand(Supplier<Voltage> voltage) {
+        return startEnd(() -> {
+            System.out.println("Running rollers");
+            leftMotor.setControl(voltageRequest.withOutput(voltage.get()));
+            rightMotor.setControl(voltageRequest.withOutput(voltage.get()));
+        }, () -> {
+            stop();
+        }).withName("Feeder.runRollersCommand");
+    }
+
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> leftMotor.stopMotor());
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> {
+                    leftMotor.stopMotor();
+                    rightMotor.stopMotor();
+                });
     }
 
     public Command runRollersCommand() {
@@ -103,7 +108,9 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            leftMotor.setVoltage(-12);
+            leftMotor.setVoltage(-6);
+            rightMotor.setVoltage(-6);
+
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");
