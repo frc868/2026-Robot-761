@@ -34,11 +34,11 @@ public class Controls {
                                 () -> -joystick.getX(),
                                 () -> shotCalculator.angleTargetPosition()));
 
-                joystick.redButton().whileTrue(
-                                drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
-
-                joystick.blackThumbButton().whileTrue(drivetrain.driveToPoseCommand(
+                joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
                                 () -> RobotCommands.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
+
+                joystick.blackThumbButton().whileTrue(
+                                drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
 
                 joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
                 joystick.triggerSoftPress()
@@ -121,6 +121,11 @@ public class Controls {
                         Music music, ShotCalculator shotCalculator) {
                 CommandXboxController controller = new CommandXboxController(port);
 
+                controller.a().whileTrue(drivetrain.wheelLockCommand());
+                controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
+                controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)
+                ); // down
+
                 // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
                 // controller.a().whileTrue(
@@ -135,9 +140,9 @@ public class Controls {
                 // controller.rightBumper().whileTrue(arm.setOverridenSpeedCommand(() -> -0.6));
 
                 // MUSIC
-                controller.a().onTrue(music.playCommand());
-                controller.leftBumper().onTrue(music.incrementSongCommand(-1));
-                controller.rightBumper().onTrue(music.incrementSongCommand(1));
+                // controller.a().onTrue(music.playCommand());
+                // controller.leftBumper().onTrue(music.incrementSongCommand(-1));
+                // controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
                 // ANGLE ADJUST CONTROL
                 // controller.x().onTrue(
