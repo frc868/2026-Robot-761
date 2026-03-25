@@ -139,12 +139,12 @@ public class RobotCommands {
                 return new Pose2d(projected, heading);
         }
 
-        public static Command deployIntakeCommand(Arm arm) {
+        public static Command retractIntakeCommand(Arm arm) {
                 return arm.setVoltageCommand(() -> Units.Volts.of(2))
                                 .withTimeout(0.6);
         }
 
-        public static Command retractIntakeCommand(Arm arm) {
+        public static Command deployIntakeCommand(Arm arm) {
                 return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37);
         }
 

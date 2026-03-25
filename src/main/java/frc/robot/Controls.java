@@ -103,11 +103,16 @@ public class Controls {
             Intake intake, Hopper hopper, Feeder feeder,
             Music music, ShotCalculator shotCalculator) {
         CommandXboxController controller = new CommandXboxController(port);
-        //MATCH CONTROLS
+        // MATCH CONTROLS
         // controller.a().whileTrue(drivetrain.wheelLockCommand());
         // controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
         // controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
 
+        controller.y().toggleOnTrue(intake.runRollersCommand());
+        controller.a().toggleOnTrue(intake.reverseRollersCommand());
+
+        controller.b().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 1.0));
+        controller.x().toggleOnTrue(intake.setOverridenSpeedCommand(() -> -1.0));
 
         // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
         // controller.getLeftY()));

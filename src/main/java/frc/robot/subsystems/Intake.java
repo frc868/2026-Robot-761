@@ -1,93 +1,86 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Volts;
-
 import java.util.function.Supplier;
 
-import com.ctre.phoenix6.StatusSignal;
+import static edu.wpi.first.units.Units.Volts;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.units.measure.Voltage;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.VoltageOut;
+import com.techhounds.houndutil.houndlib.Utils;
+import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import static frc.robot.subsystems.Shooter.Constants.*;
+import static frc.robot.subsystems.Intake.Constants.*;
 
 @LoggedObject
-public class Intake extends SubsystemBase {
+public class Intake extends SubsystemBase implements BaseIntake {
+    public final class Constants {
 
-    public static final class Constants {
+        public static enum VOLTAGE {
+            FORWARD(Volts.of(12.0)),
+            REVERSE(Volts.of(-5.0));
+
+            public final Voltage value;
+
+            private VOLTAGE(Voltage value) {
+                this.value = value;
+            }
+        }
+
+        private static final double CURRENT_LIMIT = 50;
 
         public static final int LEFT_CAN_ID = 9;
         public static final int RIGHT_CAN_ID = 17;
-
-        public static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
-        public static final double GEAR_RATIO = 1.0; // TODO
-        public static final double CURRENT_LIMIT = 50.0;
-
     }
 
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
-
     @Log
-    private TalonFX leftMotor = new TalonFX(LEFT_CAN_ID, "canivore");
-
+    private TalonFX leftMotor = new TalonFX(LEFT_CAN_ID);
     @Log
-    private TalonFX rightMotor = new TalonFX(RIGHT_CAN_ID, "canivore");
+    private TalonFX rightMotor = new TalonFX(RIGHT_CAN_ID);
 
-    private final StatusSignal<AngularVelocity> velocitySignal;
-    private final StatusSignal<AngularAcceleration> accelerationSignal;
-    private final StatusSignal<Voltage> voltageSignal;
+    private TalonFXConfiguration leftConfig = new TalonFXConfiguration();
+    private TalonFXConfiguration rightConfig = new TalonFXConfiguration();
+
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
     public Intake(Music music) {
-        TalonFXConfiguration motorsConfig = new TalonFXConfiguration();
 
-        motorsConfig.MotorOutput
-                .withNeutralMode(NeutralModeValue.Coast)
-                .withInverted(INVERTED);
+        SignalManager.register("rio", leftMotor.getPosition(), leftMotor.getVelocity(),
+                leftMotor.getAcceleration(), leftMotor.getMotorVoltage());
+        SignalManager.register("rio", rightMotor.getPosition(), rightMotor.getVelocity(),
+                rightMotor.getAcceleration(), rightMotor.getMotorVoltage());
 
-        motorsConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        leftMotor.setNeutralMode(NeutralModeValue.Coast);
+        rightMotor.setNeutralMode(NeutralModeValue.Coast);
 
-        motorsConfig.CurrentLimits
-                .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
-                .withStatorCurrentLimitEnable(true);
+        leftConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        leftConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
+        leftConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
-        leftMotor = new TalonFX(LEFT_CAN_ID, "canivore");
-        leftMotor.getConfigurator().apply(motorsConfig);
+        leftConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        leftConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
+        leftConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
-        rightMotor = new TalonFX(RIGHT_CAN_ID, "canivore");
-        rightMotor.getConfigurator().apply(motorsConfig);
+        leftMotor.getConfigurator().apply(leftConfig);
+        rightMotor.getConfigurator().apply(rightConfig);
 
-        rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
-
-        velocitySignal = leftMotor.getVelocity();
-        accelerationSignal = leftMotor.getAcceleration();
-        voltageSignal = leftMotor.getMotorVoltage();
-
-        SignalManager.register("canivore", velocitySignal, accelerationSignal, voltageSignal);
-
-        music.addInstrument(leftMotor, 6);
-        music.addInstrument(rightMotor, 7);
+        music.addInstrument(leftMotor, 3);
 
     }
 
     public void setVoltage(Voltage voltage) {
         leftMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
-    }
+        rightMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
 
-    public void stop() {
-        leftMotor.stopMotor();
     }
 
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
@@ -98,19 +91,40 @@ public class Intake extends SubsystemBase {
     public Command runRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            leftMotor.setControl(voltageRequest.withOutput(12));
+            leftMotor.setVoltage(12);
+            rightMotor.setVoltage(12);
+
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
     }
 
+    @Override
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            leftMotor.setControl(voltageRequest.withOutput(-6));
+            leftMotor.setVoltage(-12);
         }, () -> {
             stop();
-        }).withName("Intake.runRollersCommand");
+        }).withName("Intake.reverseRollersCommand");
+    }
+
+    /**
+     * Sets the motor voltage to 0
+     * 
+     * @return The command
+     */
+    public void stop() {
+        leftMotor.stopMotor();
+        rightMotor.stopMotor();
+
+    }
+
+    @Override
+    public Command stopRollersCommand() {
+        return run(() -> {
+            stop();
+        }).withName("Intake.stopRollersCommand");
     }
 
 }
