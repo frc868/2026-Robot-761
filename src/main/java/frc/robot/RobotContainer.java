@@ -16,6 +16,7 @@ import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.*;
 
@@ -71,15 +72,23 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
+    if (RobotBase.isReal()) {
+      Controls.configureControls(
+          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
+    } else {
+      Controls.configureControlsSim(
+          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
+    }
 
-    Controls.configureControls(0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
-
-    Controls.configureControlsXbox(1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, shotCalculator);
-
+    Controls.configureControlsXbox(
+        1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, shotCalculator);
   }
 
   public void configureAuto() {
     try {
+      AutoManager.getInstance().addRoutine(
+          Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
+              shotCalculator));
 
       AutoManager.getInstance().addRoutine(
           Autos.LEFT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,

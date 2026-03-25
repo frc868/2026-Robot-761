@@ -5,28 +5,18 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import com.pathplanner.lib.path.PathPlannerPath;
-import com.pathplanner.lib.util.GeometryUtil;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
-import com.techhounds.houndutil.houndauto.Reflector;
-import com.techhounds.houndutil.houndlib.DoubleContainer;
-import com.techhounds.houndutil.houndlib.Utils;
+
 
 import org.json.simple.parser.ParseException;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants.*;
 import frc.robot.subsystems.*;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.Rotations;
-import static frc.robot.subsystems.Arm.Constants.*;
 
 public class Autos {
     // LeftNeutral2x

@@ -2,7 +2,6 @@ package frc.robot;
 
 import java.util.function.Supplier;
 
-import com.techhounds.houndutil.houndlib.Rectangle2d;
 import com.techhounds.houndutil.houndlib.Utils;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -32,30 +31,33 @@ public class RobotCommands {
         public static Command shootSequenceCommand(Shooter shooter, Feeder feeder, Hopper hopper, Intake intake,
                         Arm arm) {
                 return Commands.sequence(
-                                Commands.parallel(
-                                                shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
-                                                intake.runRollersCommand()).withTimeout(0.35),
+                                // Commands.parallel(
+                                // shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
+                                // intake.runRollersCommand()).withTimeout(0.35),
 
                                 Commands.parallel(
-                                                feeder.setOverridenSpeedCommand(() -> -0.1),
-                                                shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED))
-                                                .withTimeout(0.25),
+                                                feeder.setOverridenSpeedCommand(() -> -0.1).withTimeout(0.25)),
 
                                 Commands.parallel(
                                                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                                                 intake.runRollersCommand(),
                                                 feeder.setOverridenSpeedCommand(() -> 0.5),
-                                                Commands.sequence(
-                                                                hopper.setOverridenSpeedCommand(() -> 0.7)
-                                                                                .withTimeout(.75),
-                                                                hopper.setOverridenSpeedCommand(() -> 0.0)
-                                                                                .withTimeout(0.1))
-                                                                .repeatedly(),
-                                                RobotCommands.bobIntake(arm).withTimeout(1.25).repeatedly()));
+                                                RobotCommands.runHopperCommand(hopper).withTimeout(1.25).repeatedly(),
+                                                RobotCommands.bobIntakeCommand(arm).withTimeout(1.25).repeatedly()));
 
         }
 
-        public static Command bobIntake(Arm arm) {
+        public static Command runHopperCommand(Hopper hopper) {
+                return Commands.sequence(
+                                hopper.setVoltageCommand(() -> Units.Volts.of(6))
+                                                .withTimeout(0.5),
+
+                                hopper.setVoltageCommand(() -> Units.Volts.of(6))
+                                                .withTimeout(0.5)
+                                                .repeatedly());
+        }
+
+        public static Command bobIntakeCommand(Arm arm) {
                 return Commands.sequence(
                                 arm.setVoltageCommand(() -> Units.Volts.of(4))
                                                 .withTimeout(0.45), // old .35
@@ -144,18 +146,6 @@ public class RobotCommands {
 
         public static Command retractIntakeCommand(Arm arm) {
                 return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37);
-        }
-
-        public static Angle autoAlignTrench(Drivetrain drivetrain) {
-                Pose2d robotPosition = drivetrain.drivetrain.getPose();
-                Angle targetAngle = null;
-
-                if (isInAnyTrench(robotPosition)) {
-                        targetAngle = RobotCommands.alignTrenchAngle(drivetrain);
-                }
-
-                return targetAngle;
-
         }
 
         public static boolean isInAnyTrench(Pose2d pose) {

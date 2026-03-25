@@ -20,9 +20,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static frc.robot.subsystems.ShotCalculator.Constants.*;
-import static frc.robot.Constants.FIELD_CONSTANTS.*;
 // @SuppressWarnings("unused")
 
 @LoggedObject
@@ -232,7 +230,6 @@ public class ShotCalculator extends SubsystemBase {
         AngularVelocity newVelocity = computeVelocity(targetDistance, newAngle, time);
 
         // convert actual shoot angle to motor angle to account for linkage
-        newAngle = pivot.convertLaunchToMotor(newAngle);
 
         return new ShotData(newAngle, newVelocity, theta);
     }

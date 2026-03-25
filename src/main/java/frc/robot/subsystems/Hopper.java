@@ -67,7 +67,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register("canivore", voltageSignal);
-        music.addInstrument(motor, 4);
+        music.addInstrument(motor, 5);
 
     }
 
