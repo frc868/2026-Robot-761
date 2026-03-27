@@ -10,11 +10,14 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class RobotCommands {
+
         public static Command alignTrenchCommand(Drivetrain drivetrain) {
                 return drivetrain.controlledRotateCommand(() -> {
                         // double rotation = drivetrain.drivetrain.getRotation().getDegrees();
@@ -149,10 +152,7 @@ public class RobotCommands {
         }
 
         public static boolean isInAnyTrench(Pose2d pose) {
-                return Constants.TRENCH_1.isInRect(pose)
-                                || Constants.TRENCH_2.isInRect(pose)
-                                || Constants.TRENCH_3.isInRect(pose)
-                                || Constants.TRENCH_4.isInRect(pose);
+                return Constants.RED_RIGHT_TRENCH.isInRect(pose);
         }
 
         public static Angle alignTrenchAngle(Drivetrain drivetrain) {
@@ -161,14 +161,59 @@ public class RobotCommands {
                 double distTo0 = Math.abs(robotAngle - 0.0);
                 double distTo180 = Math.abs(robotAngle - 180.0);
 
-                System.out.println(distTo0);
-                System.out.println(distTo180);
-
                 if (distTo0 <= distTo180) {
                         return Units.Degrees.of(0.0);
                 } else {
                         return Units.Degrees.of(180.0);
                 }
+        }
+
+        public AngularVelocity findTargetVelocity(Drivetrain drivetrain) {
+                Distance distance = distanceHub(drivetrain);
+
+                AngularVelocity targetVelocity;
+
+                double d = distance.in(Units.Meters);
+
+                // placeholder coefficients (tune these later)
+                double a = 0.0;
+                double b = 1.0;
+                double c = 0.0;
+
+                targetVelocity = Units.RotationsPerSecond.of(a * d * d + b * d + c);
+
+                return targetVelocity;
+        }
+
+        public Angle findTargetAngle(Drivetrain drivetrain) {
+                Distance distance = distanceHub(drivetrain);
+
+                Angle targetAngle;
+
+                double d = distance.in(Units.Meters);
+
+                // placeholder coefficients (tune these later)
+                double a = 0.0;
+                double b = 1.0;
+                double c = 0.0;
+
+                targetAngle = Units.Degrees.of(a * d * d + b * d + c);
+
+                return targetAngle;
+        }
+
+        public Distance distanceHub(Drivetrain drivetrain) {
+                Pose2d robotPosition = drivetrain.drivetrain.getPose();
+                Translation2d hubPosition = new Translation2d(
+                                Constants.FIELD_CONSTANTS.RED_HUB_POSE.getX(),
+                                Constants.FIELD_CONSTANTS.RED_HUB_POSE.getY());
+
+                double dx = Math.abs(hubPosition.getX() - robotPosition.getX());
+                double dy = Math.abs(hubPosition.getY() - robotPosition.getY());
+
+                double distanceTargetPosition = Math.hypot(dx, dy);
+
+                return Units.Meters.of(distanceTargetPosition);
         }
 
 }

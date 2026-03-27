@@ -2,6 +2,8 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Inches;
 
+import java.util.List;
+
 import com.techhounds.houndutil.houndauto.Reflector;
 import com.techhounds.houndutil.houndlib.Rectangle2d;
 import com.techhounds.houndutil.houndlib.Utils;
@@ -43,12 +45,6 @@ public class Constants {
                                 new Rotation3d());
         }
 
-        public static final Rectangle2d BASE_TRENCH = new Rectangle2d(
-                        new Pose2d(8.5, 3.0, Rotation2d.kZero),
-                        new Pose2d(5.5, 1.0, Rotation2d.kZero)
-
-        );
-
         private static Pose2d flipX(Pose2d pose) {
                 return new Pose2d(
                                 FIELD_CONSTANTS.FIELD_LENGTH_METERS - pose.getX(),
@@ -62,8 +58,12 @@ public class Constants {
                                 FIELD_CONSTANTS.FIELD_WIDTH_METERS - pose.getY(),
                                 pose.getRotation().unaryMinus());
         }
+public static final Pose2d TRENCH_START = new Pose2d(10.8108, 6.7849, Rotation2d.kZero);
+public static final Pose2d TRENCH_END = new Pose2d(13.0815, 8.0196, Rotation2d.kZero);
 
-        public static final Rectangle2d TRENCH_1 = BASE_TRENCH;
+// Use the (Pose2d, Pose2d) constructor
+public static final Rectangle2d RED_RIGHT_TRENCH = new Rectangle2d(TRENCH_END, TRENCH_START);
+
 
         public static final Rectangle2d TRENCH_2 = new Rectangle2d(
                         flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero)),
@@ -77,9 +77,6 @@ public class Constants {
                         flipY(flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero))),
                         flipY(flipX(new Pose2d(5.5, 1.0, Rotation2d.kZero))));
 
-
-
-                        
         public static final Pose2d RED_RIGHT_BASE = new Pose2d(
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),

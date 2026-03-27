@@ -30,11 +30,6 @@ public class HoundBrian {
                                 .and(DriverStation::isDisabled)
                                 .onTrue(Commands.runOnce(() -> System.out.println("Trigger activated")));
 
-                new Trigger(testButton::get).negate()
-                                .and(DriverStation::isDisabled)
-                                .onTrue(drivetrain.wheelLockCommand().ignoringDisable(true)
-                                                .alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK)
-                                                                .withTimeout(0.5)));
 
         }
 }

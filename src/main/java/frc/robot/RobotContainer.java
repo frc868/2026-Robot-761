@@ -80,7 +80,7 @@ public class RobotContainer {
           0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
     }
 
-    Controls.configureControlsXbox(
+    Controls.configureControlsXbox(   
         1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, shotCalculator);
   }
 
@@ -89,7 +89,6 @@ public class RobotContainer {
       AutoManager.getInstance().addRoutine(
           Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               shotCalculator));
-
       AutoManager.getInstance().addRoutine(
           Autos.LEFT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               shotCalculator));

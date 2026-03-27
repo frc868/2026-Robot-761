@@ -428,9 +428,6 @@ public class ShotCalculator extends SubsystemBase {
         double distTo0 = Math.abs(robotAngle - 0.0);
         double distTo180 = Math.abs(robotAngle - 180.0);
 
-        System.out.println(distTo0);
-        System.out.println(distTo180);
-
         if (distTo0 <= distTo180) {
             return Units.Degrees.of(0.0);
         } else {
