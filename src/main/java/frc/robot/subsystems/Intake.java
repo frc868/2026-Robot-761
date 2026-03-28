@@ -95,7 +95,6 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     public Command runRollersCommand() {
         return startEnd(() -> {
-            System.out.println("Running rollers");
             leftMotor.setVoltage(12*0.6);
             rightMotor.setVoltage(12*0.6);
 

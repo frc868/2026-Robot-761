@@ -38,38 +38,40 @@ public class RobotCommands {
                                 // shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                                 // intake.runRollersCommand()).withTimeout(0.35),
 
-                                Commands.parallel(
-                                                feeder.setOverridenSpeedCommand(() -> -0.5).withTimeout(0.35)),
+                                // Commands.parallel(
+                                //                 feeder.setOverridenSpeedCommand(() -> -0.5).withTimeout(0.35)),
 
                                 Commands.parallel(
                                                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                                                 intake.runRollersCommand(),
                                                 feeder.setOverridenSpeedCommand(() -> 0.5),
                                                 RobotCommands.runHopperCommand(hopper).withTimeout(1.0).repeatedly(),
-                                                RobotCommands.bobIntakeCommand(arm).withTimeout(1.45).repeatedly()));
+                                                RobotCommands.bobIntakeCommand(arm).withTimeout(1.55).repeatedly()));
 
         }
 
         public static Command runHopperCommand(Hopper hopper) {
                 return Commands.sequence(
-                                hopper.setVoltageCommand(() -> Units.Volts.of(6))
+                                hopper.setVoltageCommand(() -> Units.Volts.of(3))
                                                 .withTimeout(0.9),
 
-                                hopper.setVoltageCommand(() -> Units.Volts.of(-6))
+                                hopper.setVoltageCommand(() -> Units.Volts.of(-3 ))
                                                 .withTimeout(0.1)
                                                 .repeatedly());
         }
 
+        //.145
+        
         public static Command bobIntakeCommand(Arm arm) {
                 return Commands.sequence(
-                                arm.setVoltageCommand(() -> Units.Volts.of(4))
-                                                .withTimeout(0.45), // old .35
+                                arm.setVoltageCommand(() -> Units.Volts.of(6))
+                                                .withTimeout(0.55), // old .35
 
                                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                                                .withTimeout(0.7),
+                                                .withTimeout(0.6),
 
                                 arm.setVoltageCommand(() -> Units.Volts.of(0))
-                                                .withTimeout(0.3)
+                                                .withTimeout(0.4)
                                                 .repeatedly());
         }
 
@@ -143,10 +145,13 @@ public class RobotCommands {
         }
 
         public static Command retractIntakeCommand(Arm arm) {
-                return arm.setVoltageCommand(() -> Units.Volts.of(4))
-                                .withTimeout(0.6);
+                return arm.setVoltageCommand(() -> Units.Volts.of(8))
+                                .withTimeout(0.75);
         }
 
+
+
+        
         public static Command deployIntakeCommand(Arm arm) {
                 return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37);
         }

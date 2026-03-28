@@ -40,7 +40,7 @@ public class Controls {
                                 drivetrain.controlledRotateCommand(() -> RobotCommands.alignTrenchAngle(drivetrain)));
 
                 joystick.triggerSoftPress()
-                                .whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45)));
+                                .whileTrue(shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED));
 
                 joystick.triggerSoftPress()
                                 .whileTrue(feeder.setOverridenSpeedCommand(() -> -0.5));
@@ -70,6 +70,7 @@ public class Controls {
 
                 // BREAK
                 joystick.bottomHatRight()
+
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> RobotCommands.alignTrenchAngle(drivetrain)));
 
@@ -108,11 +109,12 @@ public class Controls {
                         Intake intake, Hopper hopper, Feeder feeder,
                         Music music, ShotCalculator shotCalculator) {
                 CommandXboxController controller = new CommandXboxController(port);
+
                 // MATCH CONTROLS
                 // controller.a().whileTrue(drivetrain.wheelLockCommand());
                 controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
                 controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
-
+                
                 // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
                 // controller.a().whileTrue(
