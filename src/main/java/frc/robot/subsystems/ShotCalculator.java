@@ -50,11 +50,9 @@ public class ShotCalculator extends SubsystemBase {
     // Add all subsystems needed for shot calculating
     private final Drivetrain drivetrain;
     // Typically only drivetrain would be here, but need angleadjust cuz of linkage
-    private final Pivot pivot;
 
-    public ShotCalculator(Drivetrain drivetrain, Pivot pivot) {
+    public ShotCalculator(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
-        this.pivot = pivot;
     }
 
     @Log

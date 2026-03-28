@@ -1,6 +1,5 @@
 package frc.robot;
 
-import static frc.robot.subsystems.ShotCalculator.Constants.HUB_POSE;
 
 import com.techhounds.houndutil.houndlib.Utils;
 
@@ -10,7 +9,6 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -21,12 +19,10 @@ public class Superstructure {
     private final Shooter shooter;
     private final Arm arm;
     private final Pivot pivot;
-
     private final Intake intake;
     private final Hopper hopper;
     private final Feeder feeder;
 
-    
     Superstructure(Drivetrain drivetrain, Shooter shooter, Arm arm, Pivot pivot, Intake intake, Hopper hopper,
             Feeder feeder) {
 
@@ -39,21 +35,30 @@ public class Superstructure {
         this.feeder = feeder;
     }
 
-    
     public Command alignTrenchCommand() {
         return drivetrain.controlledRotateCommand(() -> {
-            // double rotation = drivetrain.drivetrain.getRotation().getDegrees();
             double rotation = drivetrain.drivetrain.getRawYaw().in(Units.Degrees);
 
             double target = (-90.0 < rotation && rotation < 90.0) ? 180.0 : 0.0;
-
-            // System.out.println("Rot: " + rotation + " -> Target: " + target);
 
             return Units.Degrees.of(target);
         });
     }
 
-    
+    public Command shootAnywhereCommand() {
+        return Commands.parallel(
+                drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
+                intake.runRollersCommand(),
+                feeder.setOverridenSpeedCommand(() -> 0.5),
+                runHopperCommand().withTimeout(1.0).repeatedly(),
+                bobIntakeCommand().withTimeout(1.55).repeatedly());
+    }
+
     public Command shootSequenceCommand() {
         return Commands.parallel(
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
@@ -68,8 +73,7 @@ public class Superstructure {
         return Commands.sequence(
                 hopper.setVoltageCommand(() -> Units.Volts.of(3))
                         .withTimeout(0.9),
-
-                hopper.setVoltageCommand(() -> Units.Volts.of(3))
+                hopper.setVoltageCommand(() -> Units.Volts.of(-3))
                         .withTimeout(0.1)
                         .repeatedly());
     }
@@ -81,9 +85,8 @@ public class Superstructure {
 
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
                         .withTimeout(0.6),
-
-                arm.setVoltageCommand(() -> Units.Volts.of(0))
-                        .withTimeout(0.4)
+                // if this braeaks then make it setvoltage instead
+                Commands.waitSeconds(0.4)
                         .repeatedly());
     }
 
@@ -103,12 +106,10 @@ public class Superstructure {
         return chosenPose;
     }
 
-    public Pose2d getClosestPointOnShootingArc(Pose2d robotPose) {
-        // Convert hub pose to 2D
+    public Pose2d getClosestPointOnShootingArc() {
 
-        Pose3d hubPose = Utils.shouldFlipValueToRed()
-                ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
-                : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
+        Pose2d robotPose = drivetrain.drivetrain.getPose();
+        Pose3d hubPose = getHubPose();
 
         Translation2d hub = new Translation2d(
                 hubPose.getX(),
@@ -144,47 +145,8 @@ public class Superstructure {
         return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37);
     }
 
-    public Command shootAnywhereCommand() {
-        return Commands.parallel(
-                drivetrain.controlledRotateCommand(() -> angleTargetPosition()),
-                shooter.spinAtVelocityCommand(
-                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
-                                getHubDistance())),
-                pivot.moveToArbitraryPositionCommand(
-                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
-    }
-
     public boolean isInAnyTrench(Pose2d pose) {
         return Constants.RED_RIGHT_TRENCH.isInRect(pose);
-    }
-
-    public Distance distanceTargetPosition(Drivetrain drivetrain) {
-        Pose2d robotPosition = drivetrain.drivetrain.getPose();
-        Translation2d targetPosition = new Translation2d(
-                Constants.FIELD_CONSTANTS.HUB_POSE.getX(),
-                Constants.FIELD_CONSTANTS.HUB_POSE.getY());
-
-        double dx = Math.abs(targetPosition.getX() - robotPosition.getX());
-        double dy = Math.abs(targetPosition.getY() - robotPosition.getY());
-
-        double deltaD = Math.hypot(dy, dx);
-        Distance DistanceTargetPosition = Units.Meters.of(deltaD);
-
-        return DistanceTargetPosition;
-    }
-
-    public Angle angleTargetPosition() {
-        Pose2d robotPosition = drivetrain.drivetrain.getPose();
-        Pose3d hubPose = getHubPose();
-        Translation2d targetPosition = new Translation2d(hubPose.getX(), hubPose.getY());
-
-        double dx = targetPosition.getX() - robotPosition.getX();
-        double dy = targetPosition.getY() - robotPosition.getY();
-
-        double deltaD = Math.atan2(dy, dx) + Math.PI;
-        System.out.println(deltaD);
-
-        return Units.Radians.of(deltaD);
     }
 
     public Angle alignTrenchAngle() {
@@ -202,16 +164,27 @@ public class Superstructure {
 
     public Distance getHubDistance() {
         Pose2d robotPosition = drivetrain.drivetrain.getPose();
-        Translation2d hubPosition = new Translation2d(
-                Constants.FIELD_CONSTANTS.RED_HUB_POSE.getX(),
-                Constants.FIELD_CONSTANTS.RED_HUB_POSE.getY());
+        Pose3d hubPose = getHubPose();
 
-        double dx = Math.abs(hubPosition.getX() - robotPosition.getX());
-        double dy = Math.abs(hubPosition.getY() - robotPosition.getY());
+        double dx = Math.abs(hubPose.getX() - robotPosition.getX());
+        double dy = Math.abs(hubPose.getY() - robotPosition.getY());
 
         double distanceTargetPosition = Math.hypot(dx, dy);
 
         return Units.Meters.of(distanceTargetPosition);
+    }
+
+    public Angle getFaceHubAngle() {
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
+        Pose3d hubPose = getHubPose();
+
+        double dx = hubPose.getX() - robotPosition.getX();
+        double dy = hubPose.getY() - robotPosition.getY();
+
+        double deltaD = Math.atan2(dy, dx) + Math.PI;
+        System.out.println(deltaD);
+
+        return Units.Radians.of(deltaD);
     }
 
     public Pose3d getHubPose() {

@@ -43,7 +43,7 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, leds);
   @Log(groups = "subsystems")
-  ShotCalculator shotCalculator = new ShotCalculator(drivetrain, pivot);
+  ShotCalculator shotCalculator = new ShotCalculator(drivetrain);
   @Log(groups = "subsystems")
   Vision vision = new Vision();
   @Log
@@ -76,33 +76,30 @@ public class RobotContainer {
   private void configureBindings() {
     if (RobotBase.isReal()) {
       Controls.configureControls(
-          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music, superstructure);
+          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
     } else {
       Controls.configureControlsSim(
-          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music, superstructure);
+          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
     }
 
-    Controls.configureControlsXbox(   
-        1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, shotCalculator);
+    Controls.configureControlsXbox(
+        1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
   }
 
   public void configureAuto() {
     try {
       AutoManager.getInstance().addRoutine(
           Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator, superstructure));
+              superstructure));
       AutoManager.getInstance().addRoutine(
-          Autos.LEFT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator, superstructure));
-      AutoManager.getInstance().addRoutine(
-          Autos.RIGHT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator, superstructure));
+          Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
+              superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.LEFTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator, superstructure));
+              superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.RIGHTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator, superstructure));
+              superstructure));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

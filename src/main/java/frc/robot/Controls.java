@@ -1,6 +1,5 @@
 package frc.robot;
 
-import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
@@ -14,7 +13,7 @@ public class Controls {
 
     public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator, Music music, Superstructure superstructure) {
+            Music music, Superstructure superstructure) {
 
         CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
 
@@ -25,10 +24,10 @@ public class Controls {
                         () -> -joystick.getTwist()));
         // Experiental
         joystick.centerTopHatButton().whileTrue(
-                drivetrain.controlledRotateCommand(() -> superstructure.angleTargetPosition()));
+                drivetrain.controlledRotateCommand(() -> superstructure.getFaceHubAngle()));
 
         joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
-                () -> superstructure.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
+                () -> superstructure.getClosestPointOnShootingArc()));
 
         joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
@@ -80,7 +79,7 @@ public class Controls {
 
     public static void configureControlsSim(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator, Music music, Superstructure superstructure) {
+            Music music, Superstructure superstructure) {
 
         CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
 
@@ -91,7 +90,7 @@ public class Controls {
                         () -> -joystick.getTwist()));
 
         joystick.redButton().toggleOnTrue(
-                drivetrain.controlledRotateCommand(() -> superstructure.angleTargetPosition()));
+                drivetrain.controlledRotateCommand(() -> superstructure.getFaceHubAngle()));
 
         joystick.blackThumbButton().toggleOnTrue(
                 drivetrain.driveToPoseCommand(() -> superstructure.alignStaticShoot()));
@@ -103,7 +102,7 @@ public class Controls {
 
     public static void configureControlsXbox(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
-            Music music, ShotCalculator shotCalculator) {
+            Music music, Superstructure superstructure) {
         CommandXboxController controller = new CommandXboxController(port);
 
         // controller.a().whileTrue(

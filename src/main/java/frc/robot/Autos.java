@@ -2,7 +2,6 @@ package frc.robot;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.function.Supplier;
 
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
@@ -31,7 +30,7 @@ public class Autos {
 
         public static AutoRoutine RightNeutral2x(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
                         Intake intake, Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Superstructure superstructure)
+                        Superstructure superstructure)
                         throws IOException, ParseException {
 
                 PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("RightNeutral2x", 0);
@@ -81,7 +80,7 @@ public class Autos {
 
         public static AutoRoutine LeftNeutral2x(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
                         Intake intake, Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Superstructure superstructure)
+                        Superstructure superstructure)
                         throws IOException, ParseException {
 
                 PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LeftCycle1", 0);
@@ -125,40 +124,49 @@ public class Autos {
 
         public static AutoRoutine RIGHTADVANCED(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
                         Intake intake, Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Superstructure superstructure)
+                        Superstructure superstructure)
                         throws IOException, ParseException {
-                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 0);
-                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 1);
-                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 2);
-                PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("RIGHTADVANCED", 3);
+                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 0);
+                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
+                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2);
+                PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 3);
+                PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 4);
+
+                one.mirrorPath();
+                two.mirrorPath();
+                three.mirrorPath();
+                four.mirrorPath();
+                five.mirrorPath();
 
                 Pose2d STPose = one.getStartingHolonomicPose().get();
 
                 Command command = Commands.sequence(
-                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5), // intake out
-                                superstructure.shootSequenceCommand()
-                                                .withTimeout(5),
-                                arm.setVoltageCommand(() -> Units.Volts.of(4)).withTimeout(0.6), // intake in
                                 drivetrain.followPathCommand(one),
                                 Commands.parallel(
                                                 drivetrain.followPathCommand(two),
-                                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5)), // intake
-                                                                                                                   // out
+                                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5)),
+                                                                                                                   
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(three),
                                                 intake.setOverridenSpeedCommand(() -> 1.0)),
+
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(four),
-                                                intake.setOverridenSpeedCommand(() -> 1.0)));
+                                                intake.setOverridenSpeedCommand(() -> 1.0)),
+
+                                drivetrain.followPathCommand(five),
+                                drivetrain.driveToPoseCommand(() -> superstructure.alignStaticShoot())
+                                                .withTimeout(3),
+                                superstructure.shootSequenceCommand());
 
                 return new AutoRoutine("RIGHTADVANCED", command,
-                                List.of(one, two, three, four),
+                                List.of(one, two, three, four, five),
                                 STPose);
         }
 
         public static AutoRoutine LEFTADVANCED(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
                         Intake intake, Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Superstructure superstructure)
+                        Superstructure superstructure)
                         throws IOException, ParseException {
                 PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 0);
                 PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
@@ -194,38 +202,20 @@ public class Autos {
                                 STPose);
         }
 
-        public static AutoRoutine LEFT(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Intake intake,
+        public static AutoRoutine StaticShoot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+                        Intake intake,
                         Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Superstructure superstructure)
+                        Superstructure superstructure)
                         throws IOException, ParseException {
-                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("LEFT", 0);
+                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("StaticShoot", 0);
 
                 Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
 
                 Command command = Commands.sequence(
-                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5),
+                                superstructure.deployIntakeCommand(),
                                 superstructure.shootSequenceCommand().withTimeout(5)
-
                 );
-                return new AutoRoutine("LEFT", command,
-                                List.of(ST_SS),
-                                STPose);
-        }
-
-        public static AutoRoutine RIGHT(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm, Intake intake,
-                        Hopper hopper, Feeder feeder,
-                        ShotCalculator shotCalculator, Superstructure superstructure)
-                        throws IOException, ParseException {
-                PathPlannerPath ST_SS = PathPlannerPath.fromChoreoTrajectory("RIGHT", 0);
-
-                Pose2d STPose = ST_SS.getStartingHolonomicPose().get();
-
-                Command command = Commands.sequence(
-                                arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5),
-                                superstructure.shootSequenceCommand().withTimeout(5)
-
-                );
-                return new AutoRoutine("RIGHT", command,
+                return new AutoRoutine("StaticShoot", command,
                                 List.of(ST_SS),
                                 STPose);
         }
