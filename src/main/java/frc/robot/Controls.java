@@ -41,11 +41,16 @@ public class Controls {
 
                 joystick.triggerSoftPress()
                                 .whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45)));
+
+                joystick.triggerSoftPress()
+                                .whileTrue(feeder.setOverridenSpeedCommand(() -> -0.5));
                 joystick.triggerHardPress()
                                 .whileTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
+
+                joystick.topRightHatUp().onTrue(drivetrain.disableControlledRotateCommand());
 
                 // BREAK
                 joystick.centerTopHatLeft().toggleOnTrue(Commands.parallel(
@@ -57,7 +62,7 @@ public class Controls {
                                 .onTrue(RobotCommands.retractIntakeCommand(arm));
 
                 joystick.centerTopHatDown()
-                                .onTrue(RobotCommands.retractIntakeCommand(arm));
+                                .onTrue(RobotCommands.deployIntakeCommand(arm));
 
                 // BREAK
                 joystick.centerBottomHatDown()
@@ -68,7 +73,7 @@ public class Controls {
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> RobotCommands.alignTrenchAngle(drivetrain)));
 
-                joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 1.0));
+                joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.6));
 
                 joystick.bottomHatButton().onTrue(RobotCommands.bobIntakeCommand(arm));
 
@@ -105,17 +110,9 @@ public class Controls {
                 CommandXboxController controller = new CommandXboxController(port);
                 // MATCH CONTROLS
                 // controller.a().whileTrue(drivetrain.wheelLockCommand());
-                // controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
-                // controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
+                controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
+                controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
 
-                controller.y().toggleOnTrue(intake.setVoltageCommand(() -> Units.Volts.of(1)));
-
-                // controller.a().toggleOnTrue(intake.reverseRollersCommand());
-
-                controller.b().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 1.0));
-                controller.x().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.5));
-
-                controller.a().whileTrue(intake.setOverridenSpeedCommand(() -> controller.getRightY() * 12));
                 // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
                 // controller.a().whileTrue(

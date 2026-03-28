@@ -39,24 +39,24 @@ public class RobotCommands {
                                 // intake.runRollersCommand()).withTimeout(0.35),
 
                                 Commands.parallel(
-                                                feeder.setOverridenSpeedCommand(() -> -0.1).withTimeout(0.25)),
+                                                feeder.setOverridenSpeedCommand(() -> -0.5).withTimeout(0.35)),
 
                                 Commands.parallel(
                                                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                                                 intake.runRollersCommand(),
                                                 feeder.setOverridenSpeedCommand(() -> 0.5),
-                                                RobotCommands.runHopperCommand(hopper).withTimeout(1.25).repeatedly(),
-                                                RobotCommands.bobIntakeCommand(arm).withTimeout(1.25).repeatedly()));
+                                                RobotCommands.runHopperCommand(hopper).withTimeout(1.0).repeatedly(),
+                                                RobotCommands.bobIntakeCommand(arm).withTimeout(1.45).repeatedly()));
 
         }
 
         public static Command runHopperCommand(Hopper hopper) {
                 return Commands.sequence(
                                 hopper.setVoltageCommand(() -> Units.Volts.of(6))
-                                                .withTimeout(0.5),
+                                                .withTimeout(0.9),
 
-                                hopper.setVoltageCommand(() -> Units.Volts.of(6))
-                                                .withTimeout(0.5)
+                                hopper.setVoltageCommand(() -> Units.Volts.of(-6))
+                                                .withTimeout(0.1)
                                                 .repeatedly());
         }
 
@@ -143,7 +143,7 @@ public class RobotCommands {
         }
 
         public static Command retractIntakeCommand(Arm arm) {
-                return arm.setVoltageCommand(() -> Units.Volts.of(2))
+                return arm.setVoltageCommand(() -> Units.Volts.of(4))
                                 .withTimeout(0.6);
         }
 
