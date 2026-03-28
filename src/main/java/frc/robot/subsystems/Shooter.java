@@ -1,6 +1,5 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Feet;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
@@ -88,8 +87,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            DISTANCE_TO_RPS.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
-            DISTANCE_TO_RPS.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
+            DISTANCE_TO_RPS.put(Meters.of(0.0), RotationsPerSecond.of(0.0));
+            DISTANCE_TO_RPS.put(Meters.of(2.97 ), RotationsPerSecond.of(45.0));
 
         }
     }

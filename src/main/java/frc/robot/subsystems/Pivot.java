@@ -1,11 +1,16 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Feet;
+import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import static frc.robot.subsystems.Pivot.Constants.*;
 
+import java.util.Comparator;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
@@ -25,12 +30,11 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -81,8 +85,15 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         public static final double CRUISE_VELOCITY = 5;
         public static final double ACCELERATION = 2.5;
-        public static final double JERK = 1;
 
+        public static final TreeMap<Distance, Angle> DISTANCE_TO_ANGLE = new TreeMap<>(
+                Comparator.comparingDouble(d -> d.in(Meters)));
+
+        static {
+            DISTANCE_TO_ANGLE.put(Meters.of(2.97), Degrees.of(-70.0));
+            DISTANCE_TO_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            DISTANCE_TO_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+        }
     }
 
     @Log
@@ -119,7 +130,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     /** Method for applying configs to pivot motor */
     public Pivot(Music music) {
-        motor.getClosedLoopReference().setUpdateFrequency(50);
 
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
@@ -137,7 +147,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO);
         motorConfigs.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
         motorConfigs.MotionMagic.MotionMagicAcceleration = ACCELERATION;
-        motorConfigs.MotionMagic.MotionMagicJerk = JERK;
 
         motor.getConfigurator().apply(motorConfigs);
 

@@ -2,8 +2,6 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Inches;
 
-import java.util.List;
-
 import com.techhounds.houndutil.houndauto.Reflector;
 import com.techhounds.houndutil.houndlib.Rectangle2d;
 import com.techhounds.houndutil.houndlib.Utils;
@@ -43,6 +41,9 @@ public class Constants {
                 public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84),
                                 Inches.of(72.0),
                                 new Rotation3d());
+                public static final Pose3d HUB_POSE = Utils.shouldFlipValueToRed()
+                                ? RED_HUB_POSE
+                                : BLUE_HUB_POSE;
         }
 
         private static Pose2d flipX(Pose2d pose) {
@@ -58,12 +59,12 @@ public class Constants {
                                 FIELD_CONSTANTS.FIELD_WIDTH_METERS - pose.getY(),
                                 pose.getRotation().unaryMinus());
         }
-public static final Pose2d TRENCH_START = new Pose2d(10.8108, 6.7849, Rotation2d.kZero);
-public static final Pose2d TRENCH_END = new Pose2d(13.0815, 8.0196, Rotation2d.kZero);
 
-// Use the (Pose2d, Pose2d) constructor
-public static final Rectangle2d RED_RIGHT_TRENCH = new Rectangle2d(TRENCH_END, TRENCH_START);
+        public static final Pose2d TRENCH_START = new Pose2d(10.8108, 6.7849, Rotation2d.kZero);
+        public static final Pose2d TRENCH_END = new Pose2d(13.0815, 8.0196, Rotation2d.kZero);
 
+        // Use the (Pose2d, Pose2d) constructor
+        public static final Rectangle2d RED_RIGHT_TRENCH = new Rectangle2d(TRENCH_END, TRENCH_START);
 
         public static final Rectangle2d TRENCH_2 = new Rectangle2d(
                         flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero)),
