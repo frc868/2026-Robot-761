@@ -49,6 +49,8 @@ public class RobotContainer {
   @Log
   MatchTimer matchTimer = new MatchTimer();
 
+  Superstructure superstructure = new Superstructure(drivetrain, shooter, arm, pivot, intake, hopper, feeder);
+
   @SendableLog
   CommandScheduler scheduler = CommandScheduler.getInstance();
 
@@ -74,10 +76,10 @@ public class RobotContainer {
   private void configureBindings() {
     if (RobotBase.isReal()) {
       Controls.configureControls(
-          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
+          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music, superstructure);
     } else {
       Controls.configureControlsSim(
-          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music);
+          0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, shotCalculator, music, superstructure);
     }
 
     Controls.configureControlsXbox(   
@@ -88,19 +90,19 @@ public class RobotContainer {
     try {
       AutoManager.getInstance().addRoutine(
           Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator));
+              shotCalculator, superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.LEFT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator));
+              shotCalculator, superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.RIGHT(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator));
+              shotCalculator, superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.LEFTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator));
+              shotCalculator, superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.RIGHTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              shotCalculator));
+              shotCalculator, superstructure));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

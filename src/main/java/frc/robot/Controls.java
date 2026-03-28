@@ -14,7 +14,7 @@ public class Controls {
 
     public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator, Music music) {
+            ShotCalculator shotCalculator, Music music, Superstructure superstructure) {
 
         CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
 
@@ -25,15 +25,15 @@ public class Controls {
                         () -> -joystick.getTwist()));
         // Experiental
         joystick.centerTopHatButton().whileTrue(
-                drivetrain.controlledRotateCommand(() -> RobotCommands.angleTargetPosition(drivetrain)));
+                drivetrain.controlledRotateCommand(() -> superstructure.angleTargetPosition()));
 
         joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
-                () -> RobotCommands.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
+                () -> superstructure.getClosestPointOnShootingArc(drivetrain.drivetrain.getPose())));
 
         joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
         joystick.blackThumbButton().toggleOnTrue(
-                drivetrain.controlledRotateCommand(() -> RobotCommands.alignTrenchAngle(drivetrain)));
+                drivetrain.controlledRotateCommand(() -> superstructure.alignTrenchAngle()));
 
         joystick.triggerSoftPress()
                 .whileTrue(shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED));
@@ -41,7 +41,7 @@ public class Controls {
         joystick.triggerSoftPress()
                 .whileTrue(feeder.setOverridenSpeedCommand(() -> -0.5));
         joystick.triggerHardPress()
-                .whileTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
+                .whileTrue(superstructure.shootSequenceCommand());
 
         // BREAK
         joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -49,7 +49,7 @@ public class Controls {
         joystick.topRightHatUp().onTrue(drivetrain.disableControlledRotateCommand());
 
         // BREAK
-        joystick.centerTopHatRight().whileTrue(RobotCommands.shootAnywhereCommand(drivetrain, shooter, pivot));
+        joystick.centerTopHatRight().whileTrue(superstructure.shootAnywhereCommand());
 
         joystick.centerTopHatLeft().toggleOnTrue(Commands.parallel(
                 intake.reverseRollersCommand(),
@@ -57,30 +57,30 @@ public class Controls {
                 hopper.setVoltageCommand(() -> Units.Volts.of(-5))));
 
         joystick.centerTopHatUp()
-                .onTrue(RobotCommands.retractIntakeCommand(arm));
+                .onTrue(superstructure.retractIntakeCommand());
 
         joystick.centerTopHatDown()
-                .onTrue(RobotCommands.deployIntakeCommand(arm));
+                .onTrue(superstructure.deployIntakeCommand());
 
         // BREAK
         joystick.centerBottomHatDown()
-                .toggleOnTrue(RobotCommands.shootSequenceCommand(shooter, feeder, hopper, intake, arm));
+                .toggleOnTrue(superstructure.shootSequenceCommand());
 
         // BREAK
         joystick.bottomHatRight()
 
                 .whileTrue(drivetrain.controlledRotateCommand(
-                        () -> RobotCommands.alignTrenchAngle(drivetrain)));
+                        () -> superstructure.alignTrenchAngle()));
 
         joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.6));
 
-        joystick.bottomHatButton().onTrue(RobotCommands.bobIntakeCommand(arm));
+        joystick.bottomHatButton().onTrue(superstructure.bobIntakeCommand());
 
     }
 
     public static void configureControlsSim(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
-            ShotCalculator shotCalculator, Music music) {
+            ShotCalculator shotCalculator, Music music, Superstructure superstructure) {
 
         CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
 
@@ -91,13 +91,13 @@ public class Controls {
                         () -> -joystick.getTwist()));
 
         joystick.redButton().toggleOnTrue(
-                drivetrain.controlledRotateCommand(() -> RobotCommands.angleTargetPosition(drivetrain)));
+                drivetrain.controlledRotateCommand(() -> superstructure.angleTargetPosition()));
 
         joystick.blackThumbButton().toggleOnTrue(
-                drivetrain.driveToPoseCommand(() -> RobotCommands.alignStaticShoot(drivetrain)));
+                drivetrain.driveToPoseCommand(() -> superstructure.alignStaticShoot()));
 
         joystick.pinkieButton().whileTrue(
-                drivetrain.controlledRotateCommand(() -> RobotCommands.alignTrenchAngle(drivetrain)));
+                drivetrain.controlledRotateCommand(() -> superstructure.alignTrenchAngle()));
 
     }
 
