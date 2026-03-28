@@ -17,19 +17,24 @@ public class HoundBrian {
         @Log
         private final DigitalInput drivetrainButton = new DigitalInput(0);
         @Log
-        private final DigitalInput climberButton = new DigitalInput(1);
+        private final DigitalInput pivotButton = new DigitalInput(1);
         @Log
         private final DigitalInput testButton = new DigitalInput(2);
+        @Log
+        private final DigitalInput coastSwitch = new DigitalInput(6);
 
         public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, LEDs leds) {
 
                 new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                                 drivetrain.resetGyroCommand().ignoringDisable(true));
 
-                new Trigger(testButton::get).negate()
-                                .and(DriverStation::isDisabled)
-                                .onTrue(Commands.runOnce(() -> System.out.println("Trigger activated")));
+                new Trigger(pivotButton::get).negate().and(DriverStation::isDisabled).onTrue(
+                                pivot.resetPositionCommand().ignoringDisable(true));
 
-
+                new Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
+                                Commands.parallel(
+                                                drivetrain.coastMotorsCommand(),
+                                                pivot.coastMotorsCommand(),
+                                                arm.coastMotorsCommand()).ignoringDisable(true));
         }
 }

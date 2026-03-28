@@ -110,11 +110,19 @@ public class Controls {
                         Music music, ShotCalculator shotCalculator) {
                 CommandXboxController controller = new CommandXboxController(port);
 
+                // controller.a().whileTrue(
+                //                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_RPS
+                //                                 .get(shotCalculator.distanceTargetPosition())));
+                                                
+                // controller.a().whileTru
+                // e(shooter.spinAtVelocityCommand(()->Shooter.Constants.NORMAL_SPEED));
+                // controller.b().whileTrue(shooter.setOverridenSpeedCommand(()->controller.getLeftY()/12));
+
                 // MATCH CONTROLS
-                // controller.a().whileTrue(drivetrain.wheelLockCommand());
-                controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
-                controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
-                
+                // // controller.a().whileTrue(drivetrain.wheelLockCommand());
+                // controller.x().whileTrue(arm.setOverridenSpeedCommand(() -> 0.3)); // up
+                // controller.y().whileTrue(arm.setOverridenSpeedCommand(() -> -0.3)); // down
+
                 // intake.setDefaultCommand(intake.setOverridenSpeedCommand(() ->
                 // controller.getLeftY()));
                 // controller.a().whileTrue(
@@ -134,17 +142,17 @@ public class Controls {
                 // controller.rightBumper().onTrue(music.incrementSongCommand(1));
 
                 // ANGLE ADJUST CONTROL
-                // controller.x().onTrue(
 
-                // controller.b().whileTrue(pivot.setOverridenSpeedCommand(() ->
-                // controller.getRightY()/6));
-                // controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
-                // Units.Degrees.of(64.75)));
-                // controller.b().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
-                // Units.Degrees.of(75)));
-                // controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() ->
-                // Units.Degrees.of(87)));
+                controller.leftBumper().onTrue(pivot.resetPositionCommand().ignoringDisable(true));
+                controller.rightBumper().whileTrue(pivot.setOverridenSpeedCommand(() -> 0.2));
 
+                controller.x().whileTrue(pivot.setOverridenSpeedCommand(() -> controller.getRightY() * 1.5));
+
+                controller.a().whileTrue(pivot.moveToArbitraryPositionCommand(()->Pivot.Constants.Position.MIN.value));
+                controller.b().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(-20)));
+                controller.y().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(controller.getLeftY() * -23)));
+                
+                controller.povLeft().whileTrue(pivot.moveToCurrentGoalCommand());
                 // HOPPER VOLTAGE TESTING
 
                 // ANGLE ADJUST TESTING

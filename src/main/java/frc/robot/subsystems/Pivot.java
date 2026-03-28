@@ -19,13 +19,14 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -34,9 +35,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Pivot.Constants.FEEDFORWARD;
-import frc.robot.subsystems.Pivot.Constants.MM;
-import frc.robot.subsystems.Pivot.Constants.MOTIONMAGIC;
+
 import frc.robot.subsystems.Pivot.Constants.Position;
 
 @LoggedObject
@@ -62,11 +61,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         /** Enum for pivot positions */
         public static enum Position {
             MIN(64.75 - 90),
-            MAX(87 - 90),
-            MOTOR_MIN(5.75),
-            MOTOR_MAX(51.25);
-            // MIN(0),
-            // MAX(87 - 64.75);
+            MAX(87 - 90);
 
             public final Angle value;
 
@@ -75,24 +70,19 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             }
         }
 
-        public static final class FEEDFORWARD {
-            public static final double kG = 0; // 1.35 original
-            public static final double kS = 0.55;
-            public static final double kV = 7;
-            public static final double kA = 0.22;
-        }
+        public static final double kG = 0; // 1.35 original
+        public static final double kS = 0.55;
+        public static final double kV = 4.75;
+        public static final double kA = 0.22;
 
-        public static final class MM {
-            public static final double kP = 100;
-            public static final double kI = 0;
-            public static final double kD = 0;
-        }
+        public static final double kP = 100;
+        public static final double kI = 0;
+        public static final double kD = 0;
 
-        public static final class MOTIONMAGIC {
-            public static final double CRUISE_VELOCITY = 5;
-            public static final double ACCELERATION = 2.5;
-            public static final double JERK = 1;
-        }
+        public static final double CRUISE_VELOCITY = 5;
+        public static final double ACCELERATION = 2.5;
+        public static final double JERK = 1;
+
     }
 
     @Log
@@ -108,7 +98,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     @Log
     private Angle goalPosition = Position.MIN.value;
     @Log
-    private Angle trueGoalPosition = goalPosition;
+    private Angle motorPosition;
+    @Log
+    private Angle linkagePosition;
 
     private final StatusSignal<Angle> positionSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -132,20 +124,20 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         motorConfigs.MotorOutput.Inverted = INVERTED_VALUE;
         motorConfigs.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT;
 
-        motorConfigs.Slot0.kS = FEEDFORWARD.kS;
-        motorConfigs.Slot0.kG = FEEDFORWARD.kG;
-        motorConfigs.Slot0.kV = FEEDFORWARD.kV;
-        motorConfigs.Slot0.kA = FEEDFORWARD.kA;
-        motorConfigs.Slot0.kP = MM.kP;
-        motorConfigs.Slot0.kI = MM.kI;
-        motorConfigs.Slot0.kD = MM.kD;
+        motorConfigs.Slot0.kS = kS;
+        motorConfigs.Slot0.kG = kG;
+        motorConfigs.Slot0.kV = kV;
+        motorConfigs.Slot0.kA = kA;
+        motorConfigs.Slot0.kP = kP;
+        motorConfigs.Slot0.kI = kI;
+        motorConfigs.Slot0.kD = kD;
         motorConfigs.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
-        motorConfigs.Slot0.GravityArmPositionOffset = 0.0;
+
         // the 360 makes 1 mechanism unit 1 degree
-        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO) * 0.488;
-        motorConfigs.MotionMagic.MotionMagicCruiseVelocity = MOTIONMAGIC.CRUISE_VELOCITY;
-        motorConfigs.MotionMagic.MotionMagicAcceleration = MOTIONMAGIC.ACCELERATION;
-        motorConfigs.MotionMagic.MotionMagicJerk = MOTIONMAGIC.JERK;
+        motorConfigs.Feedback.SensorToMechanismRatio = (GEAR_RATIO);
+        motorConfigs.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
+        motorConfigs.MotionMagic.MotionMagicAcceleration = ACCELERATION;
+        motorConfigs.MotionMagic.MotionMagicJerk = JERK;
 
         motor.getConfigurator().apply(motorConfigs);
 
@@ -159,7 +151,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         SignalManager.register("canivore", positionSignal, velocitySignal,
                 accelerationSignal, voltageSignal);
 
+        setDefaultCommand(moveToCurrentGoalCommand());
+
         music.addInstrument(motor, 8);
+
     }
 
     /** Safety check for running commands */
@@ -171,27 +166,39 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     }
 
     @Override
+    @Log
     public Angle getPosition() {
-        return positionSignal.getValue();
+        return (positionSignal.getValue());
+    }
+
+    @Log
+    public Angle getLinkagePosition() {
+        return convertMotorToLinkage(positionSignal.getValue());
+    }
+
+    @Log
+    public Angle getLinkageGoalPosition() {
+        return convertMotorToLinkage(goalPosition);
     }
 
     @Override
     public void resetPosition() {
-        motor.setPosition((Position.MIN.value));
+        motor.setPosition((convertLinkageToMotor(Position.MIN.value)));
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
+        double clamped = MathUtil.clamp(voltage.in(Volts), -12, 12);
         motor.setControl(
-                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
-                        getPosition(), Position.MIN.value, Position.MAX.value)));
+                voltageRequest.withOutput(Volts.of(clamped)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
+
             motor.setControl(positionRequest
-                    .withPosition(Utils.applySoftStops(goalPosition, Position.MIN.value, Position.MAX.value)));
+                    .withPosition(convertLinkageToMotor(goalPosition)));
         }).withName("pivot.moveToCurrentGoal");
     }
 
@@ -229,9 +236,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(
-                () -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> setVoltage(Volts.of(0))).withName("pivot.setOverridenSpeed");
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> motor.stopMotor());
     }
 
     /**
@@ -258,32 +264,22 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     // Functions to convert between the angle of tha launcher and
     // the angle of its motor based on the linkage (and vise-versa)
-    public Angle convertLaunchToMotor(Angle angle) {
-        double a = angle.in(Units.Radians);
-        // Magic numbers to fit this sinusoidal function to the linkage
+    public Angle convertLinkageToMotor(Angle angle) {
+        double a = angle.in(Units.Degrees);
 
-        // return 0.0331275 * x * x - 3.01911 * x + 56.98809;
-        double calculatedAngle = -0.0331275 * (Math.pow(a, 2)) + 3.01911 * a + 56.98809;
+        double calculatedAngle = 0.0319349 * (Math.pow(a, 2)) + 2.71651 * a - 0.421524;
         Angle motorAngle = Units.Degrees.of(calculatedAngle);
 
         return motorAngle;
     }
 
-    public Angle convertMotorToLaunch(Angle angle) {
+    public Angle convertMotorToLinkage(Angle angle) {
         double a = angle.in(Units.Degrees);
-        // Fits to the domain of the inverse function
-        // (this isn't really nessacary but i'd recommend keeping it)
 
-        // Again this is a cool magic number sinusoidal function for the linkage
-        // y=-0.00389173x^{2}+0.662823x+64.82714
-        double calculatedAngle = -0.00389173 * (Math.pow(a, 2)) + 0.662823 * a + 64.82714;
+        double calculatedAngle = -42.53199 + Math.sqrt(31.31370 * a + 1822.17006);
         Angle pivotAngle = Units.Degrees.of(calculatedAngle);
 
         return pivotAngle;
     }
 
-    public void periodic() {
-        trueGoalPosition = convertMotorToLaunch(goalPosition);
-
-    }
 }

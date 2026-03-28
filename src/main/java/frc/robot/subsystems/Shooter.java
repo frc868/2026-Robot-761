@@ -69,29 +69,27 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         // 6.57309 rps for 1 voltage
         // .1521
-        public static final double kS = RobotBase.isReal() ? 0.0 : 0.02;
+        public static final double kS = RobotBase.isReal() ? 0.275 : 0.02;
 
         public static final double kV = RobotBase.isReal() ? 0.1541 : 0.115;
         public static final double kA = RobotBase.isReal() ? 0.18233 : 0.004;
 
-        public static final double kP = RobotBase.isReal() ? 0.0 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 0.6 : 0.18;
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 
         public static final double MAX_ACCELERATION = 4000.0;
-        public static final double JERK = 10.0;
-
         public static final AngularVelocity IDLE_SPEED = Units.RotationsPerSecond.of(5);
         public static final AngularVelocity TOLERANCE = Units.RotationsPerSecond.of(0.5);
         public static final AngularVelocity NORMAL_SPEED = Units.RotationsPerSecond.of(45);
 
-        public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
+        public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_RPS = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
+            DISTANCE_TO_RPS.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
+            DISTANCE_TO_RPS.put(Feet.of(0.0), RotationsPerSecond.of(0.0));
 
         }
     }
