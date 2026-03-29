@@ -75,6 +75,7 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
@@ -96,7 +97,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
                         SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4; //.14609 error maybe
+                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4; // .14609 error maybe
                         SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
                         // SYSID VALUES
                         // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.32466 : 0.12;
@@ -243,6 +244,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                 SWERVE_MODULE_LOCATIONS);
         }
 
+        /** Whether the shooter has reached its goal velocity */
+        public final Trigger isAtGoal;
         private final CANBus CANBus = new CANBus("canivore");
         // private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CANBus);
 
@@ -337,7 +340,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Log
         Pose2d goalPose = Pose2d.kZero;
-        
+
         /** Initialize the drivetrain */
         public Drivetrain() {
                 driveController.setTolerance(0.1, 0.1);
@@ -345,6 +348,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 rotationController.setTolerance(0.05,
                                 0.05);
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
+
+                isAtGoal = new Trigger(() -> rotationControllerAtGoal());
 
         }
 
@@ -647,5 +652,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 return new ChassisAccelerations(drivetrain.getFieldRelativeSpeeds(), lastFieldRelativeChassisSpeeds,
                                 0.02);
         }
+
+        public boolean rotationControllerAtGoal() {
+                return rotationController.atGoal();
+
+        }
+
 
 }

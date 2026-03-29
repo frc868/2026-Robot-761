@@ -1,7 +1,7 @@
 package frc.robot;
 
-
 import com.techhounds.houndutil.houndlib.Utils;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -12,6 +12,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.*;
 
 public class Superstructure {
@@ -23,6 +24,9 @@ public class Superstructure {
     private final Hopper hopper;
     private final Feeder feeder;
 
+    @Log
+    public final Trigger isReadyToShoot;
+
     Superstructure(Drivetrain drivetrain, Shooter shooter, Arm arm, Pivot pivot, Intake intake, Hopper hopper,
             Feeder feeder) {
 
@@ -33,6 +37,9 @@ public class Superstructure {
         this.intake = intake;
         this.hopper = hopper;
         this.feeder = feeder;
+
+        isReadyToShoot = drivetrain.isAtGoal;
+
     }
 
     public Command alignTrenchCommand() {
@@ -47,6 +54,8 @@ public class Superstructure {
 
     public Command shootAnywhereCommand() {
         return Commands.parallel(
+                // Only run feeder if rotation controller is at goal
+
                 drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
                 shooter.spinAtVelocityCommand(
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(
@@ -61,9 +70,12 @@ public class Superstructure {
 
     public Command shootSequenceCommand() {
         return Commands.parallel(
+                Commands.sequence(
+                        Commands.waitUntil(isReadyToShoot),
+                        feeder.setOverridenSpeedCommand(() -> 0.5)),
+
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                 intake.runRollersCommand(),
-                feeder.setOverridenSpeedCommand(() -> 0.5),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
                 bobIntakeCommand().withTimeout(1.55).repeatedly());
 
