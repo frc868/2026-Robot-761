@@ -54,17 +54,16 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
 
-        public static final double LINKAGE_RATIO = 1.0; // TODO
+        public static final double LINKAGE_RATIO = 1.03248; // TODO
         public static final double GEAR_RATIO = 23.0;
         public static final Angle TOLERANCE = Degrees.of(3);
-        public static final Angle LINKAGE_OFFSET = Units.Degrees.of(0.0);
 
-        public static final double kG = 0.56;
+        public static final double kG = 0.94;
         public static final double kS = 0;
-        public static final double kV = 2.25;
+        public static final double kV = 6.25;
         public static final double kA = 0.11;
 
-        public static final double kP = 0;
+        public static final double kP = 100;
         public static final double kI = 0;
         public static final double kD = 0;
 
@@ -85,9 +84,9 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         }
 
         public static enum Position {
-            STOW(2),
-            MIDDLE(20),
-            DEPLOY(112);
+            STOW(108),
+            MIDDLE(0),
+            DEPLOY(0);
 
             public final Angle value;
 
@@ -162,7 +161,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         motorConfig.MotionMagic.MotionMagicAcceleration = ACCELERATION;
         motorConfig.MotionMagic.MotionMagicJerk = JERK;
 
-        motorConfig.Feedback.SensorToMechanismRatio = (GEAR_RATIO); // TODO FIX
+        motorConfig.Feedback.SensorToMechanismRatio = (GEAR_RATIO / LINKAGE_RATIO); // TODO FIX
 
         leftMotor.getConfigurator().apply(motorConfig);
         rightMotor.getConfigurator().apply(motorConfig);
@@ -192,7 +191,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                                             RotationsPerSecond));
                         },
                         this));
-        // setDefaultCommand(moveToCurrentGoalCommand());
+        setDefaultCommand(moveToCurrentGoalCommand());
 
         music.addInstrument(leftMotor, 2);
         music.addInstrument(rightMotor, 3);
@@ -221,15 +220,14 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     @Override
     public void setVoltage(Voltage voltage) {
         leftMotor.setControl(
-                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
-                        getPosition(), Position.STOW.value, Position.DEPLOY.value)));
+                voltageRequest.withOutput(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12))));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
             leftMotor.setControl(motionMagicVoltageRequest
-                    .withPosition(Utils.applySoftStops(goalPosition, Position.STOW.value, Position.DEPLOY.value)));
+                    .withPosition((goalPosition)));
         }).withName("shooterHood.moveToCurrentGoal");
     }
 
@@ -298,33 +296,6 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
-    }
-
-    // Functions to convert between the angle of tha launcher and
-    // the angle of its motor based on the linkage (and vise-versa)
-    public Angle convertLaunchToMotor(Angle angle) {
-        double a = angle.in(Units.Radians);
-        // Magic numbers to fit this sinusoidal function to the linkage
-        double interior = (a - LINKAGE_OFFSET.in(Units.Radians) - 1.18445) / 0.442743;
-
-        // Makes sure that the asin doesn't cause an error
-        interior = MathUtil.clamp(interior, -1, 1);
-        Angle motorAngle = Units.Radians.of(Math.asin(interior) / 1.097268);
-
-        return motorAngle;
-    }
-
-    public Angle convertMotorToLaunch(Angle angle) {
-        double a = angle.in(Units.Radians);
-        // Fits to the domain of the inverse function
-        // (this isn't really nessacary but i'd recommend keeping it)
-        a = MathUtil.clamp(a, -1.431, 1.431);
-
-        // Again this is a cool magic number sinusoidal function for the linkage
-        double calculatedA = 0.442743 * Math.sin(1.097268 * a) + 1.18445 + LINKAGE_OFFSET.in(Units.Radians);
-        Angle pivotAngle = Units.Radians.of(calculatedA);
-
-        return pivotAngle;
     }
 
     /**

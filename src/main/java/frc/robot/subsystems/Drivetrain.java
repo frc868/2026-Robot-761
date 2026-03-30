@@ -655,7 +655,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         public boolean rotationControllerAtGoal() {
                 return rotationController.atGoal();
-
         }
 
 

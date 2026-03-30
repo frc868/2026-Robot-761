@@ -18,7 +18,7 @@ public class HoundBrian {
         @Log
         private final DigitalInput pivotButton = new DigitalInput(1);
         @Log
-        private final DigitalInput testButton = new DigitalInput(2);
+        private final DigitalInput armButton = new DigitalInput(2);
         @Log
         private final DigitalInput coastSwitch = new DigitalInput(6);
 
@@ -29,6 +29,9 @@ public class HoundBrian {
 
                 new Trigger(pivotButton::get).negate().and(DriverStation::isDisabled).onTrue(
                                 pivot.resetPositionCommand().ignoringDisable(true));
+
+                new Trigger(armButton::get).negate().and(DriverStation::isDisabled).onTrue(
+                                arm.resetPositionCommand().ignoringDisable(true));
 
                 new Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
                                 Commands.parallel(

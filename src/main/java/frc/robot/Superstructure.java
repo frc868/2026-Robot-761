@@ -70,10 +70,8 @@ public class Superstructure {
 
     public Command shootSequenceCommand() {
         return Commands.parallel(
-                Commands.sequence(
-                        Commands.waitUntil(isReadyToShoot),
-                        feeder.setOverridenSpeedCommand(() -> 0.5)),
-
+                        // Commands.waitUntil(isReadyToShoot),
+                        feeder.setOverridenSpeedCommand(() -> 0.5),
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                 intake.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
@@ -83,7 +81,7 @@ public class Superstructure {
 
     public Command runHopperCommand() {
         return Commands.sequence(
-                hopper.setVoltageCommand(() -> Units.Volts.of(3))
+                hopper.setVoltageCommand(() -> Units.Volts.of(3)) //SHOULD BE 8 CONTIUOUS
                         .withTimeout(0.9),
                 hopper.setVoltageCommand(() -> Units.Volts.of(-3))
                         .withTimeout(0.1)

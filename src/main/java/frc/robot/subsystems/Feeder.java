@@ -149,7 +149,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                         },
                         this));
 
-                        music.addInstrument(motor, 4);
+        music.addInstrument(motor, 4);
     }
 
     public void stop() {
@@ -182,7 +182,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
         return runEnd(
                 () -> {
                     double value = MathUtil.applyDeadband(speed.get(), 0.05);
-                    motor.setControl(voltageRequest.withOutput(value *12));
+                    motor.setControl(voltageRequest.withOutput(value * 12));
                 },
                 () -> stop())
                 .withName("Feeder.setOverridenSpeedCommand");
@@ -195,15 +195,13 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                     motor.setNeutralMode(NeutralModeValue.Coast);
                 }).finallyDo((d) -> {
                     motor.setNeutralMode(NeutralModeValue.Brake);
-                    // interuption behavior doesnt let the subsystem move if another command wants
-                    // it to
+
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
                 .withName("elevator.coastMotors");
     }
 
     public Command setVoltageCommand(Supplier<Voltage> voltage) {
         return startEnd(() -> {
-            System.out.println("Running rollers");
             motor.setControl(voltageRequest.withOutput(voltage.get()));
 
         }, () -> {
