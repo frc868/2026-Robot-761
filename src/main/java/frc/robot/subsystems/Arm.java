@@ -191,7 +191,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                                             RotationsPerSecond));
                         },
                         this));
-        setDefaultCommand(moveToCurrentGoalCommand());
+        // setDefaultCommand(moveToCurrentGoalCommand());
 
         music.addInstrument(leftMotor, 2);
         music.addInstrument(rightMotor, 3);

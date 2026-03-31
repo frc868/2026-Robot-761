@@ -38,8 +38,12 @@ public class Controls {
 
                 joystick.triggerSoftPress()
                                 .whileTrue(feeder.setOverridenSpeedCommand(() -> -0.5));
+
                 joystick.triggerHardPress()
                                 .whileTrue(superstructure.shootSequenceCommand());
+
+                joystick.triggerSoftPress().toggleOnFalse(intake.runRollersCommand());
+                
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -104,6 +108,14 @@ public class Controls {
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
 
+
+                controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-20)));
+                controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-3)));
+                controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-15)));
+                controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-10)));
+
+                // shooter.setDefaultCommand(shooter.setOverridenSpeedCommand(()->controller.getLeftY()));
+
                 // controller.a().whileTrue(
                 // shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_RPS
                 // .get(shotCalculator.distanceTargetPosition())));
@@ -137,7 +149,7 @@ public class Controls {
 
                 // ANGLE ADJUST CONTROL
 
-                controller.leftBumper().onTrue(arm.resetPositionCommand().ignoringDisable(true));
+                // controller.leftBumper().onTrue(arm.resetPositionCommand().ignoringDisable(true));
 
                 // controller.x().whileTrue(arm.setVoltageCommand(() ->
                 // Units.Volts.of(-controller.getRightY() * 12)));
@@ -154,9 +166,8 @@ public class Controls {
 
                 // arm.setDefaultCommand(arm.setVoltageCommand(()->Units.Volts.of(controller.getLeftY())));
 
-                controller.b().whileTrue(arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(50)));
+                // controller.b().whileTrue(arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(50)));
 
-        
                 // controller.a().whileTrue(arm.moveToArbitraryPositionCommand(() ->
                 // Units.Degrees.of(0)));
                 controller.povLeft().whileTrue(arm.moveToCurrentGoalCommand());

@@ -81,9 +81,9 @@ public class Superstructure {
 
     public Command runHopperCommand() {
         return Commands.sequence(
-                hopper.setVoltageCommand(() -> Units.Volts.of(3)) //SHOULD BE 8 CONTIUOUS
+                hopper.setVoltageCommand(() -> Units.Volts.of(7))
                         .withTimeout(0.9),
-                hopper.setVoltageCommand(() -> Units.Volts.of(-3))
+                hopper.setVoltageCommand(() -> Units.Volts.of(7))
                         .withTimeout(0.1)
                         .repeatedly());
     }
@@ -191,7 +191,7 @@ public class Superstructure {
         double dx = hubPose.getX() - robotPosition.getX();
         double dy = hubPose.getY() - robotPosition.getY();
 
-        double deltaD = Math.atan2(dy, dx) + Math.PI;
+        double deltaD = Math.atan2(dy, dx);
         System.out.println(deltaD);
 
         return Units.Radians.of(deltaD);

@@ -90,9 +90,24 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
                 Comparator.comparingDouble(d -> d.in(Meters)));
 
         static {
-            DISTANCE_TO_ANGLE.put(Meters.of(2.97), Degrees.of(-70.0));
-            DISTANCE_TO_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
-            DISTANCE_TO_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            DISTANCE_TO_ANGLE.put(Meters.of(0), Degrees.of(90 - 88.57));
+            DISTANCE_TO_ANGLE.put(Meters.of(0.25), Degrees.of(90 - 87.14));
+            DISTANCE_TO_ANGLE.put(Meters.of(0.5), Degrees.of(90 - 85.70));
+            DISTANCE_TO_ANGLE.put(Meters.of(0.75), Degrees.of(90 - 84.27));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.00), Degrees.of(90 - 82.84));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.25), Degrees.of(90 - 81.41));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.5), Degrees.of(90 - 79.97));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.75), Degrees.of(90 - 78.54));
+            DISTANCE_TO_ANGLE.put(Meters.of(2), Degrees.of(90 - 77.11));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.25), Degrees.of(90 - 75.68));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.5), Degrees.of(90 - 74.24));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.75), Degrees.of(90 - 72.81));
+            DISTANCE_TO_ANGLE.put(Meters.of(3), Degrees.of(90 - 71.38));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.25), Degrees.of(90 - 69.95));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.5), Degrees.of(90 - 68.51));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.75), Degrees.of(90 - 67.08));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.00), Degrees.of(90 - 65.65));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.25), Degrees.of(64.90 - 75));
         }
     }
 
