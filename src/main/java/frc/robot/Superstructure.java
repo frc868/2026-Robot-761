@@ -90,7 +90,7 @@ public class Superstructure {
 
     public Command bobIntakeCommand() {
         return Commands.sequence(
-                arm.setVoltageCommand(() -> Units.Volts.of(6))
+                arm.setVoltageCommand(() -> Units.Volts.of(9))
                         .withTimeout(0.55), // old .35
 
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
