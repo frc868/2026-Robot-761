@@ -58,10 +58,11 @@ public class Autos {
 
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(three),
-                                                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45))),
+                                                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45)),
+                                                feeder.reverseRollersCommand()),
 
                                 superstructure.shootSequenceCommand()
-                                                .withTimeout(5),
+                                                .withTimeout(3),
 
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(four),

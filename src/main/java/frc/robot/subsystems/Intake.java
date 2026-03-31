@@ -94,8 +94,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     public Command runRollersCommand() {
         return startEnd(() -> {
-            leftMotor.setVoltage(12*0.6);
-            rightMotor.setVoltage(12*0.6);
+            leftMotor.setControl(voltageRequest.withOutput(6));
+            rightMotor.setControl(voltageRequest.withOutput(6));
 
         }, () -> {
             stop();
@@ -106,9 +106,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
     public Command reverseRollersCommand() {
         return startEnd(() -> {
             System.out.println("Running rollers");
-            leftMotor.setVoltage(-6);
-            rightMotor.setVoltage(-6);
-
+            leftMotor.setControl(voltageRequest.withOutput(-6));
+            rightMotor.setControl(voltageRequest.withOutput(-6));
         }, () -> {
             stop();
         }).withName("Intake.reverseRollersCommand");

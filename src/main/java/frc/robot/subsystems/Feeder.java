@@ -209,6 +209,22 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
         }).withName("Feeder.runRollersCommand");
     }
 
+    public Command runRollersCommand() {
+        return startEnd(() -> {
+            motor.setControl(voltageRequest.withOutput(12 * 0.5));
+        }, () -> {
+            stop();
+        }).withName("Intake.runRollersCommand");
+    }
+
+    public Command reverseRollersCommand() {
+        return startEnd(() -> {
+            motor.setControl(voltageRequest.withOutput(12 * -0.5));
+        }, () -> {
+            stop();
+        }).withName("Intake.reverseRollersCommand");
+    }
+
     /**
      * A command to run the WPILib System Identification routine quasistatically in
      * the desired direction

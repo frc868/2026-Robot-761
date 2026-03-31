@@ -1,7 +1,6 @@
 package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.Feet;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
@@ -28,6 +27,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
@@ -111,6 +111,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         }
     }
 
+    public static TunableDouble pivotTestingAngleDegrees = new TunableDouble(
+            "pivotTestingAngleDegrees",
+            Pivot.Constants.Position.MIN.value.in(Degrees));
+
     @Log
     private final TalonFX motor = new TalonFX(CAN_ID, "canivore");
     private final TalonFXConfiguration motorConfigs = new TalonFXConfiguration();
@@ -179,6 +183,11 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         music.addInstrument(motor, 8);
 
+    }
+
+    @Override
+    public void periodic() {
+        pivotTestingAngleDegrees.get();
     }
 
     /** Safety check for running commands */

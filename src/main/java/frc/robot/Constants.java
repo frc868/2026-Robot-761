@@ -17,6 +17,12 @@ public class Constants {
         // 147.67
         // 14.300
         // 5.8
+        public static final class Shooter_Offsets {
+
+                public static final Distance SHOOTERX_OFFSET = Units.Inches.of(7.9013);
+                public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0.4375);
+                public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
+        }
 
         public static final class Controls {
                 public static final double DRIVE_SLEW = 3.0;
@@ -60,24 +66,37 @@ public class Constants {
                                 pose.getRotation().unaryMinus());
         }
 
-        public static final Pose2d TRENCH_START = new Pose2d(10.8108, 6.7849, Rotation2d.kZero);
-        public static final Pose2d TRENCH_END = new Pose2d(13.0815, 8.0196, Rotation2d.kZero);
+        // ---- TRENCH CONSTANTS (HARDCODED) ----
+        // Assumes FIELD_LENGTH = 16.54175 m
+        // Assumes FIELD_WIDTH = 8.0137 m
 
-        // Use the (Pose2d, Pose2d) constructor
-        public static final Rectangle2d RED_RIGHT_TRENCH = new Rectangle2d(TRENCH_END, TRENCH_START);
+        // ---- TRENCH CONSTANTS (HARDCODED + EXPANDED INSIDE) ----
+        // Expansion: 0.25 m toward field interior
 
-        public static final Rectangle2d TRENCH_2 = new Rectangle2d(
-                        flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero)),
-                        flipX(new Pose2d(5.5, 1.0, Rotation2d.kZero)));
+        // RED RIGHT TRENCH
+        public static final Rectangle2d RED_RIGHT_TRENCH = new Rectangle2d(
+                        new Pose2d(13.0815, 8.0196, Rotation2d.kZero), // top-left stays same
+                        new Pose2d(10.8108 - 0.25, 6.7849 - 0.25, Rotation2d.kZero) // bottom-right expanded toward
+                                                                                    // inside
+        );
 
-        public static final Rectangle2d TRENCH_3 = new Rectangle2d(
-                        flipY(new Pose2d(8.5, 3.0, Rotation2d.kZero)),
-                        flipY(new Pose2d(5.5, 1.0, Rotation2d.kZero)));
+        // RED LEFT TRENCH (mirror across Y)
+        public static final Rectangle2d RED_LEFT_TRENCH = new Rectangle2d(
+                        new Pose2d(13.0815, 1.2288 + 0.25, Rotation2d.kZero), // top-left Y expanded toward center
+                        new Pose2d(10.8108 - 0.25, 0.0, Rotation2d.kZero) // bottom-right X expanded, Y stays
+        );
 
-        public static final Rectangle2d TRENCH_4 = new Rectangle2d(
-                        flipY(flipX(new Pose2d(8.5, 3.0, Rotation2d.kZero))),
-                        flipY(flipX(new Pose2d(5.5, 1.0, Rotation2d.kZero))));
+        // BLUE RIGHT TRENCH (mirror across X)
+        public static final Rectangle2d BLUE_RIGHT_TRENCH = new Rectangle2d(
+                        new Pose2d(5.73095 + 0.25, 8.0196, Rotation2d.kZero), // top-left X expanded toward center
+                        new Pose2d(3.46025, 6.7849 - 0.25, Rotation2d.kZero) // bottom-right Y expanded toward center
+        );
 
+        // BLUE LEFT TRENCH (mirror both X + Y)
+        public static final Rectangle2d BLUE_LEFT_TRENCH = new Rectangle2d(
+                        new Pose2d(5.73095 + 0.25, 1.2288 + 0.25, Rotation2d.kZero), // top-left X/Y expanded inside
+                        new Pose2d(3.46025, 0.0, Rotation2d.kZero) // bottom-right stays
+        );
         public static final Pose2d RED_RIGHT_BASE = new Pose2d(
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),

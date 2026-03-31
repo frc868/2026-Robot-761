@@ -381,34 +381,41 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 lastModulePositions = currentPositions;
         }
 
-        public Command sotmCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
-                        Supplier<Angle> theta) {
+        public Command turboDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
+                        DoubleSupplier thetaSpeedSupplier) {
 
                 // Initiate speed limiter ojects from SlewRateLimiter
-                SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.DRIVE_SLEW);
-                SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.STEER_SLEW);
-
                 // Add a lambda making local variables related to the values
                 return run(() -> {
                         double xSpeed = xSpeedSupplier.getAsDouble();
                         double ySpeed = ySpeedSupplier.getAsDouble();
+                        double thetaSpeed = thetaSpeedSupplier.getAsDouble();
 
                         xSpeed = MathUtil.applyDeadband(xSpeed, Controls.DEADBAND);
                         ySpeed = MathUtil.applyDeadband(ySpeed, Controls.DEADBAND);
+                        thetaSpeed = MathUtil.applyDeadband(thetaSpeed, Controls.DEADBAND);
 
                         xSpeed = Math.copySign(Math.pow(xSpeed, Controls.CURVE), xSpeed);
                         ySpeed = Math.copySign(Math.pow(ySpeed, Controls.CURVE), ySpeed);
-
-                        xSpeed = xSpeedLimiter.calculate(xSpeed);
-                        ySpeed = ySpeedLimiter.calculate(ySpeed);
+                        thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.CURVE), thetaSpeed);
 
                         // Values will show as between -1.0 and 1.0, so multiply by max driving velocity
                         // so values will be in m/s
                         xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+                        thetaSpeed *= 100;
 
-                        rotationController.setGoal(theta.get().in(Radians) + Math.PI);
-                        double thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+                        if (isControlledRotationEnabled) {
+                                thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+                        }
+                        // if (isControlledRotationEnabled) {
+                        // if (rotationController.atGoal()) {
+                        // isControlledRotationEnabled = false;
+                        // } else {
+                        // thetaSpeed = rotationController
+                        // .calculate(drivetrain.getRotation().getRadians());
+                        // }
+                        // }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);
                 }).withName("drivetrain.teleopDrive");
@@ -447,18 +454,17 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
                         thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * .75;
 
-                        if (isControlledRotationEnabled) {
-                        thetaSpeed =
-                        rotationController.calculate(drivetrain.getRotation().getRadians());
-                        }
                         // if (isControlledRotationEnabled) {
-                        //         if (rotationController.atGoal()) {
-                        //                 isControlledRotationEnabled = false;
-                        //         } else {
-                        //                 thetaSpeed = rotationController
-                        //                                 .calculate(drivetrain.getRotation().getRadians());
-                        //         }
+                        //         thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
                         // }
+                        if (isControlledRotationEnabled) {
+                        if (rotationController.atGoal()) {
+                        isControlledRotationEnabled = false;
+                        } else {
+                        thetaSpeed = rotationController
+                        .calculate(drivetrain.getRotation().getRadians());
+                        }
+                        }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);
                 }).withName("drivetrain.teleopDrive");
@@ -656,6 +662,5 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public boolean rotationControllerAtGoal() {
                 return rotationController.atGoal();
         }
-
 
 }

@@ -48,7 +48,8 @@ public class RobotContainer {
   Vision vision = new Vision();
   @Log
   MatchTimer matchTimer = new MatchTimer();
-
+  
+  @Log
   Superstructure superstructure = new Superstructure(drivetrain, shooter, arm, pivot, intake, hopper, feeder);
 
   @SendableLog

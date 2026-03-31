@@ -27,6 +27,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
@@ -88,10 +89,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         static {
             // Tested
             DISTANCE_TO_RPS.put(Meters.of(0.0), RotationsPerSecond.of(45.0));
-            DISTANCE_TO_RPS.put(Meters.of(2.97 ), RotationsPerSecond.of(45.0));
+            DISTANCE_TO_RPS.put(Meters.of(2.97), RotationsPerSecond.of(45.0));
 
         }
+
     }
+
+    public static TunableDouble shooterTestingVelocityRPS = new TunableDouble("shooterTestingVelocityRPS",
+            10.0);
 
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
             .withUseTimesync(true);
@@ -179,6 +184,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         music.addInstrument(leftMotor, 0);
         music.addInstrument(rightMotor, 1);
 
+    }
+
+    @Override
+    public void periodic() {
+        shooterTestingVelocityRPS.get();
     }
 
     /** Update simulation specific stuff */
