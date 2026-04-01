@@ -74,7 +74,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kV = RobotBase.isReal() ? 0.1541 : 0.115;
         public static final double kA = RobotBase.isReal() ? 0.18233 : 0.004;
 
-        public static final double kP = RobotBase.isReal() ? 0.6 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 0.4 : 0.18;
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 
@@ -94,7 +94,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
 
     }
-
+    
     public static TunableDouble shooterTestingVelocityRPS = new TunableDouble("shooterTestingVelocityRPS",
             10.0);
 

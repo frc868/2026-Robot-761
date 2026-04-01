@@ -23,6 +23,7 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -30,6 +31,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -39,7 +41,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
+import frc.robot.Superstructure;
 import frc.robot.subsystems.Pivot.Constants.Position;
 
 @LoggedObject
@@ -86,9 +88,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double CRUISE_VELOCITY = 5;
         public static final double ACCELERATION = 2.5;
 
-        public static final TreeMap<Distance, Angle> DISTANCE_TO_ANGLE = new TreeMap<>(
-                Comparator.comparingDouble(d -> d.in(Meters)));
-
+        public static final InterpolatingTreeMap<Distance, Angle> DISTANCE_TO_ANGLE = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Degrees.of(Utils.interpolate(a.in(Degrees), b.in(Degrees), t)));
         static {
             DISTANCE_TO_ANGLE.put(Meters.of(0), Degrees.of(90 - 88.57));
             DISTANCE_TO_ANGLE.put(Meters.of(0.25), Degrees.of(90 - 87.14));
@@ -110,7 +112,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
             DISTANCE_TO_ANGLE.put(Meters.of(4.25), Degrees.of(64.90 - 75));
         }
     }
-
+    
     public static TunableDouble pivotTestingAngleDegrees = new TunableDouble(
             "pivotTestingAngleDegrees",
             Pivot.Constants.Position.MIN.value.in(Degrees));
@@ -179,7 +181,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         SignalManager.register("canivore", positionSignal, velocitySignal,
                 accelerationSignal, voltageSignal);
 
-        setDefaultCommand(moveToCurrentGoalCommand());
+        // setDefaultCommand(moveToCurrentGoalCommand());
 
         music.addInstrument(motor, 8);
 
@@ -314,5 +316,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         return pivotAngle;
     }
+
+
 
 }

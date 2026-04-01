@@ -72,7 +72,7 @@ public class Superstructure {
                 intake.runRollersCommand(),
                 feeder.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
-                bobIntakeCommand().withTimeout(1.55).repeatedly());
+                bobIntakeCommand().withTimeout(1.5).repeatedly());
     }
 
     public Command shootSequenceCommand() {
@@ -82,7 +82,7 @@ public class Superstructure {
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                 intake.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
-                bobIntakeCommand().withTimeout(1.55).repeatedly());
+                bobIntakeCommand().withTimeout(1.5).repeatedly());
 
     }
 
@@ -97,8 +97,8 @@ public class Superstructure {
 
     public Command bobIntakeCommand() {
         return Commands.sequence(
-                arm.setVoltageCommand(() -> Units.Volts.of(9))
-                        .withTimeout(0.55), // old .35
+                arm.setVoltageCommand(() -> Units.Volts.of(6))
+                        .withTimeout(0.5), // old .35
 
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
                         .withTimeout(0.6),
@@ -218,4 +218,32 @@ public class Superstructure {
         return hubPose;
     }
 
+    public Angle getShootAngle() {
+        Distance d = getHubDistance();
+        double a = 12.255 - 8.012 * d.in(Units.Meters);
+        return Units.Degrees.of(a);
+    }
+
+    // public Angle getThetaSotm(){
+
+    //    Distance d = getHubDistance();
+    //    Time time = getTime();
+    //    Translation2d drivetrainVelocity= drivetrain.drivetrain.getFieldRelativeSpeeds();
+    //    //velocity of robot as vector
+    //    //horizontal velocty of shot
+    //     idealHorizontalSpeed = shooterrpsget
+    //     //make another table for horizontal speed
+    //     // reverse get angle
+    //     // reverse get speed
+    //    Translation2d shotVec = targetVec.div(dist).times(idealHorizontalSpeed).minus(robotVelVec);
+
+
+    //     return null;
+    // }
+
+    public Time getTime(){
+        
+
+        return null;
+    }
 }
