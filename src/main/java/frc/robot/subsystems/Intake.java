@@ -24,7 +24,7 @@ import static frc.robot.subsystems.Intake.Constants.*;
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        private static final double CURRENT_LIMIT = 50;
+        private static final double CURRENT_LIMIT = 60;
 
         public static final int LEFT_CAN_ID = 9;
         public static final int RIGHT_CAN_ID = 17;
@@ -94,8 +94,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     public Command runRollersCommand() {
         return startEnd(() -> {
-            leftMotor.setControl(voltageRequest.withOutput(6));
-            rightMotor.setControl(voltageRequest.withOutput(6));
+            leftMotor.setControl(voltageRequest.withOutput(12*0.6));
+            rightMotor.setControl(voltageRequest.withOutput(12*0.6));
 
         }, () -> {
             stop();

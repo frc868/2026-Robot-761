@@ -52,6 +52,12 @@ public class Constants {
                                 : BLUE_HUB_POSE;
         }
 
+                public static final Pose2d AUTO_LEFT_SETPOS = new Pose2d(
+                        Units.Meters.of(1.79 ),
+                        Units.Meters.of(5.15),
+                        new Rotation2d(Units.Degrees.of(-20.77)));
+
+
         private static Pose2d flipX(Pose2d pose) {
                 return new Pose2d(
                                 FIELD_CONSTANTS.FIELD_LENGTH_METERS - pose.getX(),

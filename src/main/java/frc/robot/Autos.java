@@ -103,10 +103,10 @@ public class Autos {
 
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(three),
-                                                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45))),
-
-                                superstructure.shootSequenceCommand()
-                                                .withTimeout(5),
+                                                superstructure.prepAutoShootCommand()),
+                                Commands.parallel(
+                                                superstructure.shootAnywhereCommand())
+                                                .withTimeout(6.5),
 
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(four),
@@ -114,9 +114,14 @@ public class Autos {
 
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(five),
-                                                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(45))),
+                                                superstructure.prepAutoShootCommand(),
+                                                Commands.waitSeconds(0.05)),
 
-                                superstructure.shootSequenceCommand());
+                                Commands.parallel(
+                                                superstructure.shootAnywhereCommand()),
+                                drivetrain.driveToPoseCommand(() -> Constants.AUTO_LEFT_SETPOS)
+
+                );
 
                 return new AutoRoutine("LeftNeutral2x", command,
                                 List.of(one, two, three, four, five),
@@ -146,7 +151,7 @@ public class Autos {
                                 Commands.parallel(
                                                 drivetrain.followPathCommand(two),
                                                 arm.setVoltageCommand(() -> Units.Volts.of(-6)).withTimeout(0.5)),
-                                                                                                                   
+
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(three),
                                                 intake.setOverridenSpeedCommand(() -> 1.0)),
@@ -214,8 +219,7 @@ public class Autos {
 
                 Command command = Commands.sequence(
                                 superstructure.deployIntakeCommand(),
-                                superstructure.shootSequenceCommand().withTimeout(5)
-                );
+                                superstructure.shootSequenceCommand().withTimeout(5));
                 return new AutoRoutine("StaticShoot", command,
                                 List.of(ST_SS),
                                 STPose);

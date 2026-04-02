@@ -60,19 +60,44 @@ public class Superstructure {
         });
     }
 
-    public Command shootAnywhereCommand() {
+    public Command prepShootCommand() {
         return Commands.parallel(
-
                 drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
+
                 shooter.spinAtVelocityCommand(
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(
                                 getHubDistance())),
                 pivot.moveToArbitraryPositionCommand(
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
                 intake.runRollersCommand(),
+                feeder.reverseRollersCommand());
+    }
+
+    public Command prepAutoShootCommand() {
+        return Commands.parallel(
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
+                intake.runRollersCommand(),
+                feeder.reverseRollersCommand());
+    }
+
+    public Command shootAnywhereCommand() {
+        return Commands.parallel(
+                drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
+
                 feeder.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
-                bobIntakeCommand().withTimeout(1.5).repeatedly());
+                bobIntakeCommand().withTimeout(1.3).repeatedly(),
+                intake.runRollersCommand(),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
     }
 
     public Command shootSequenceCommand() {
@@ -82,12 +107,13 @@ public class Superstructure {
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                 intake.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
-                bobIntakeCommand().withTimeout(1.5).repeatedly());
+                bobIntakeCommand().withTimeout(1.3).repeatedly());
 
     }
 
     public Command runHopperCommand() {
         return Commands.sequence(
+
                 hopper.setVoltageCommand(() -> Units.Volts.of(7))
                         .withTimeout(0.9),
                 hopper.setVoltageCommand(() -> Units.Volts.of(7))
@@ -97,8 +123,8 @@ public class Superstructure {
 
     public Command bobIntakeCommand() {
         return Commands.sequence(
-                arm.setVoltageCommand(() -> Units.Volts.of(6))
-                        .withTimeout(0.5), // old .35
+                arm.setVoltageCommand(() -> Units.Volts.of(3))
+                        .withTimeout(0.3), // old .35
 
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
                         .withTimeout(0.6),
@@ -154,12 +180,12 @@ public class Superstructure {
     }
 
     public Command retractIntakeCommand() {
-        return arm.setVoltageCommand(() -> Units.Volts.of(8))
-                .withTimeout(0.75);
+        return arm.setVoltageCommand(() -> Units.Volts.of(3))
+                .withTimeout(0.5);
     }
 
     public Command deployIntakeCommand() {
-        return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.37);
+        return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.3);
     }
 
     public boolean isInAnyTrench() {
@@ -226,23 +252,23 @@ public class Superstructure {
 
     // public Angle getThetaSotm(){
 
-    //    Distance d = getHubDistance();
-    //    Time time = getTime();
-    //    Translation2d drivetrainVelocity= drivetrain.drivetrain.getFieldRelativeSpeeds();
-    //    //velocity of robot as vector
-    //    //horizontal velocty of shot
-    //     idealHorizontalSpeed = shooterrpsget
-    //     //make another table for horizontal speed
-    //     // reverse get angle
-    //     // reverse get speed
-    //    Translation2d shotVec = targetVec.div(dist).times(idealHorizontalSpeed).minus(robotVelVec);
+    // Distance d = getHubDistance();
+    // Time time = getTime();
+    // Translation2d drivetrainVelocity=
+    // drivetrain.drivetrain.getFieldRelativeSpeeds();
+    // //velocity of robot as vector
+    // //horizontal velocty of shot
+    // idealHorizontalSpeed = shooterrpsget
+    // //make another table for horizontal speed
+    // // reverse get angle
+    // // reverse get speed
+    // Translation2d shotVec =
+    // targetVec.div(dist).times(idealHorizontalSpeed).minus(robotVelVec);
 
-
-    //     return null;
+    // return null;
     // }
 
-    public Time getTime(){
-        
+    public Time getTime() {
 
         return null;
     }
