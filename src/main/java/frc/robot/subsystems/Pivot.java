@@ -8,8 +8,6 @@ import static edu.wpi.first.units.Units.Volts;
 
 import static frc.robot.subsystems.Pivot.Constants.*;
 
-import java.util.Comparator;
-import java.util.TreeMap;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
@@ -40,8 +38,8 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Superstructure;
 import frc.robot.subsystems.Pivot.Constants.Position;
 
 @LoggedObject
@@ -244,9 +242,9 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.run(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("pivot.moveToArbitraryPosition");
+        }).alongWith(moveToCurrentGoalCommand()).withName("pivot.moveToArbitraryPosition");
     }
 
     @Override

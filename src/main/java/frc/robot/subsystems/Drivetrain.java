@@ -495,7 +495,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
          * @return the command
          */
         public Command standaloneControlledRotateCommand(Supplier<Angle> angle) {
-                return runOnce(() -> {
+                return Commands.run(() -> {
                         if (!isControlledRotationEnabled) {
                                 rotationController.reset(drivetrain.getRotation().getRadians());
                         }
@@ -504,7 +504,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                 rotationController.setGoal(angle.get().in(Radians) + Math.PI);
                         else
                                 rotationController.setGoal(angle.get().in(Radians));
-                }).andThen(run(() -> {
+                }).alongWith(run(() -> {
                         drivetrain.drive(new ChassisSpeeds(0, 0,
                                         rotationController
                                                         .calculate(drivetrain.getRotation().getRadians())));
