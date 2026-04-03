@@ -1,5 +1,7 @@
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Radians;
+
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
@@ -99,7 +101,7 @@ public class Superstructure {
                 pivot.moveToArbitraryPositionCommand(
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
     }
-    
+
     public Command shootAnywhereAutoCommand() {
         return Commands.parallel(
                 drivetrain.standaloneControlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
@@ -147,6 +149,13 @@ public class Superstructure {
                 // if this braeaks then make it setvoltage instead
                 Commands.waitSeconds(0.4)
                         .repeatedly());
+    }
+
+    public Command outTakeCommand() {
+        return Commands.parallel(
+                intake.reverseRollersCommand(),
+                feeder.reverseRollersCommand(),
+                hopper.reverseRollersCommand());
     }
 
     public Pose2d alignStaticShoot() {
@@ -219,11 +228,19 @@ public class Superstructure {
         double distTo0 = Math.abs(robotAngle - 0.0);
         double distTo180 = Math.abs(robotAngle - 180.0);
 
+        Angle angle;
         if (distTo0 <= distTo180) {
-            return Units.Degrees.of(0.0);
+            angle = Units.Degrees.of(0);
         } else {
-            return Units.Degrees.of(180.0);
+            angle = Units.Degrees.of(180);
         }
+
+        if (Utils.shouldFlipValueToRed()) {
+            return Units.Radians.of(angle.in(Radians) + Math.PI);
+        } else {
+            return angle;
+        }
+
     }
 
     @Log

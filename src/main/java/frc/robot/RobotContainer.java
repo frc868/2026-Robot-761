@@ -48,7 +48,7 @@ public class RobotContainer {
   Vision vision = new Vision();
   @Log
   MatchTimer matchTimer = new MatchTimer();
-  
+
   @Log
   Superstructure superstructure = new Superstructure(drivetrain, shooter, arm, pivot, intake, hopper, feeder);
 
@@ -63,8 +63,7 @@ public class RobotContainer {
     DataLogManager.logNetworkTables(true);
     DriverStation.startDataLog(DataLogManager.getLog());
     DataLogManager.start();
-    SignalLogger.enableAutoLogging(false); // TURN BACK WHEN DONE WITH SYSID TESTING
-
+    SignalLogger.enableAutoLogging(true);
     vision.setSimPoseSupplier(drivetrain.drivetrain::getSimPose);
     vision.setPoseEstimator(drivetrain.drivetrain.getPoseEstimator());
     vision.setChassisSpeedsSupplier(drivetrain.drivetrain::getChassisSpeeds);

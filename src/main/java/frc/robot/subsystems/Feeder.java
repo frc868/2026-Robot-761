@@ -174,7 +174,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
             motor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         },
                 () -> stop())
-                .withName("Feeder.spinAtVelocityCommand");
+                .withName("feeder.spinAtVelocityCommand");
     }
 
     @Override
@@ -185,7 +185,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                     motor.setControl(voltageRequest.withOutput(value * 12));
                 },
                 () -> stop())
-                .withName("Feeder.setOverridenSpeedCommand");
+                .withName("feeder.setOverridenSpeedCommand");
     }
 
     @Override
@@ -197,7 +197,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                     motor.setNeutralMode(NeutralModeValue.Brake);
 
                 }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-                .withName("elevator.coastMotors");
+                .withName("feeder.coastMotors");
     }
 
     public Command setVoltageCommand(Supplier<Voltage> voltage) {
@@ -206,7 +206,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
 
         }, () -> {
             stop();
-        }).withName("Feeder.runRollersCommand");
+        }).withName("feeder.runRollersCommand");
     }
 
     public Command runRollersCommand() {
@@ -214,7 +214,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
             motor.setControl(voltageRequest.withOutput(12 * 0.5));
         }, () -> {
             stop();
-        }).withName("Intake.runRollersCommand");
+        }).withName("feeder.runRollersCommand");
     }
 
     public Command reverseRollersCommand() {
@@ -222,7 +222,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
             motor.setControl(voltageRequest.withOutput(12 * -0.5));
         }, () -> {
             stop();
-        }).withName("Intake.reverseRollersCommand");
+        }).withName("feeder.reverseRollersCommand");
     }
 
     /**
@@ -233,7 +233,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.quasistatic(direction).withName("shooter.sysIdQuasistatic");
+        return sysIdRoutine.quasistatic(direction).withName("feeder.sysIdQuasistatic");
     }
 
     /**
@@ -244,6 +244,6 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.dynamic(direction).withName("shooter.sysIdDynamic");
+        return sysIdRoutine.dynamic(direction).withName("feeder.sysIdDynamic");
     }
 }

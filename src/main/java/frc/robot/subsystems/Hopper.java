@@ -84,7 +84,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             motor.setVoltage(voltageSupplier.get().in(Volts));
         }, () -> {
             stop();
-        }).withName("Intake.setVoltageCommand");
+        }).withName("hopper.setVoltageCommand");
     }
 
     public Command runRollersCommand() {
@@ -93,7 +93,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             motor.setControl(voltageRequest.withOutput(6));
         }, () -> {
             stop();
-        }).withName("Intake.runRollersCommand");
+        }).withName("hopper.runRollersCommand");
     }
 
     @Override
@@ -103,7 +103,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
             motor.setControl(voltageRequest.withOutput(-5));
         }, () -> {
             stop();
-        }).withName("Intake.reverseRollersCommand");
+        }).withName("hopper.reverseRollersCommand");
     }
 
     /**
@@ -119,7 +119,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command stopRollersCommand() {
         return run(() -> {
             stop();
-        }).withName("Intake.stopRollersCommand");
+        }).withName("hopper.stopRollersCommand");
     }
 
     /**
@@ -134,6 +134,6 @@ public class Hopper extends SubsystemBase implements BaseIntake {
                     motor.setControl(voltageRequest.withOutput(value));
                 },
                 () -> stop())
-                .withName("Feeder.setOverridenSpeedCommand");
+                .withName("hopper.setOverridenSpeedCommand");
     }
 }
