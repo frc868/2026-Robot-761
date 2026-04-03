@@ -99,6 +99,22 @@ public class Superstructure {
                 pivot.moveToArbitraryPositionCommand(
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
     }
+    
+    public Command shootAnywhereAutoCommand() {
+        return Commands.parallel(
+                drivetrain.standaloneControlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
+
+                feeder.runRollersCommand(),
+                runHopperCommand().withTimeout(1.0).repeatedly(),
+                bobIntakeCommand().withTimeout(1.3).repeatedly(),
+                intake.runRollersCommand(),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+    }
 
     public Command shootSequenceCommand() {
         return Commands.parallel(
@@ -230,10 +246,15 @@ public class Superstructure {
         double dx = hubPose.getX() - robotPosition.getX();
         double dy = hubPose.getY() - robotPosition.getY();
 
-        double deltaD = Math.atan2(dy, dx);
-        System.out.println(deltaD);
+        // atan2 already returns radians
+        double deltaRadians = Math.atan2(dy, dx);
 
-        return Units.Radians.of(deltaD);
+        // Flip if needed
+        if (Utils.shouldFlipValueToRed()) {
+            deltaRadians += Math.PI;
+        }
+
+        return Units.Radians.of(deltaRadians);
     }
 
     public Pose3d getTargetPose() {

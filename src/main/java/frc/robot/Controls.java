@@ -31,6 +31,7 @@ public class Controls {
         joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
                 () -> superstructure.getClosestPointOnShootingArc()));
 
+        joystick.blackThumbButton().whileTrue(superstructure.shootAnywhereAutoCommand());
         joystick.pinkieButton().onTrue(drivetrain.disableControlledRotateCommand());
 
         joystick.triggerSoftPress()
@@ -114,7 +115,8 @@ public class Controls {
             Music music, Superstructure superstructure) {
         CommandXboxController controller = new CommandXboxController(port);
 
-        // controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-20)));
+        controller.a().whileTrue(shooter.spinAtVelocityCommand(()->Units.RotationsPerSecond.of(50)));
+        // controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->U     nits.Degrees.of(-20)));
         // controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-3)));
         // controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-15)));
         // controller.a().onTrue(pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-10)));
@@ -128,12 +130,12 @@ public class Controls {
         //                                 Pivot.pivotTestingAngleDegrees
         //                                         .get()))));
 
-        controller.a().whileTrue(intake.setVoltageCommand(()->Units.Volts.of(9)));
-        controller.b().whileTrue(feeder.runRollersCommand());
-        controller.b().whileTrue(superstructure.runHopperCommand());
+        // controller.a().whileTrue(intake.setVoltageCommand(()->Units.Volts.of(9)));
+        // controller.b().whileTrue(feeder.runRollersCommand());
+        // controller.b().whileTrue(superstructure.runHopperCommand());
 
-        controller.x().onTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
-        controller.y().onTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
+        // controller.x().onTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
+        // controller.y().onTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
 
         // controller.a().or(controller.b())
         // .whileTrue(shooter.spinAtVelocityCommand(

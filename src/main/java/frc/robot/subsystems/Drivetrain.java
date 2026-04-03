@@ -455,15 +455,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond) * .75;
 
                         // if (isControlledRotationEnabled) {
-                        //         thetaSpeed = rotationController.calculate(drivetrain.getRotation().getRadians());
+                        // thetaSpeed =
+                        // rotationController.calculate(drivetrain.getRotation().getRadians());
                         // }
                         if (isControlledRotationEnabled) {
-                        if (rotationController.atGoal()) {
-                        isControlledRotationEnabled = false;
-                        } else {
-                        thetaSpeed = rotationController
-                        .calculate(drivetrain.getRotation().getRadians());
-                        }
+                                if (rotationController.atGoal()) {
+                                        isControlledRotationEnabled = false;
+                                } else {
+                                        thetaSpeed = rotationController
+                                                        .calculate(drivetrain.getRotation().getRadians());
+                                }
                         }
 
                         drivetrain.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);
@@ -482,6 +483,30 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         else
                                 rotationController.setGoal(angle.get().in(Radians));
                 }).withName("drivetrain.controlledRotateCommand");
+        }
+
+        /**
+         * Command to take over drivetrain control and rotate the chassis to a specific
+         * angle.
+         * 
+         * @param angle the angle to rotate to
+         * @return the command
+         */
+        public Command standaloneControlledRotateCommand(Supplier<Angle> angle) {
+                         return runOnce(() -> {
+                        if (!isControlledRotationEnabled) {
+                                rotationController.reset(drivetrain.getRotation().getRadians());
+                        }
+
+                        if (Utils.shouldFlipValueToRed())
+                                rotationController.setGoal(angle.get().in(Radians) + Math.PI);
+                        else
+                                rotationController.setGoal(angle.get().in(Radians));
+                }).andThen(run(() -> {
+                        drivetrain.drive(new ChassisSpeeds(0, 0,
+                                      rotationController
+                                                        .calculate(drivetrain.getRotation().getRadians())));
+                })).withName("drivetrain.standaloneControlledRotate");
         }
 
         @Override

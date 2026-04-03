@@ -33,12 +33,12 @@ public class Autos {
                         Superstructure superstructure)
                         throws IOException, ParseException {
 
-                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("RightNeutral2x", 0);
-                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("RightNeutral2x", 1);
-                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("RightNeutral2x", 2);
+                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LeftCycle1", 0);
+                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LeftCycle1", 1);
+                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LeftCycle1", 2);
 
-                PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("RightNeutral2x", 0);
-                PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("RightNeutral2x", 1);
+                PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LeftCycle2Old", 0);
+                PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LeftCycle2Old", 1);
 
                 one.mirrorPath();
                 two.mirrorPath();
@@ -105,7 +105,7 @@ public class Autos {
                                                 drivetrain.followPathCommand(three),
                                                 superstructure.prepAutoShootCommand()),
                                 Commands.parallel(
-                                                superstructure.shootAnywhereCommand())
+                                                superstructure.shootAnywhereAutoCommand())
                                                 .withTimeout(6.5),
 
                                 Commands.deadline(
@@ -118,9 +118,7 @@ public class Autos {
                                                 Commands.waitSeconds(0.05)),
 
                                 Commands.parallel(
-                                                superstructure.shootAnywhereCommand()),
-                                drivetrain.driveToPoseCommand(() -> Constants.AUTO_LEFT_SETPOS)
-
+                                                superstructure.shootAnywhereAutoCommand())
                 );
 
                 return new AutoRoutine("LeftNeutral2x", command,
