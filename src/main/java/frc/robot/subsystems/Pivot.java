@@ -92,6 +92,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Degrees.of(Utils.interpolate(a.in(Degrees), b.in(Degrees), t)));
         static {
+            DISTANCE_TO_ANGLE.put(Meters.of(1.85), Degrees.of(-8.4));
             DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-10.18));
             DISTANCE_TO_ANGLE.put(Meters.of(2.28), Degrees.of(-11.69));
             DISTANCE_TO_ANGLE.put(Meters.of(2.44), Degrees.of(-13.43));

@@ -58,20 +58,6 @@ public class Constants {
                         new Rotation2d(Units.Degrees.of(-20.77)));
 
 
-        private static Pose2d flipX(Pose2d pose) {
-                return new Pose2d(
-                                FIELD_CONSTANTS.FIELD_LENGTH_METERS - pose.getX(),
-                                pose.getY(),
-                                pose.getRotation().rotateBy(Rotation2d.fromDegrees(180)));
-        }
-
-        private static Pose2d flipY(Pose2d pose) {
-                return new Pose2d(
-                                pose.getX(),
-                                FIELD_CONSTANTS.FIELD_WIDTH_METERS - pose.getY(),
-                                pose.getRotation().unaryMinus());
-        }
-
         // ---- TRENCH CONSTANTS (HARDCODED) ----
         // Assumes FIELD_LENGTH = 16.54175 m
         // Assumes FIELD_WIDTH = 8.0137 m

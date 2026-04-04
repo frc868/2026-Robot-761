@@ -37,14 +37,12 @@ public class Controls {
                 joystick.triggerSoftPress()
                                 .whileTrue(superstructure.prepShootCommand());
 
+                joystick.dialSoftPress().whileTrue(superstructure.outTakeCommand());
                 // run intake after shoot sequence
                 joystick.triggerSoftPress().toggleOnFalse(intake.runRollersCommand());
 
                 joystick.triggerHardPress()
                                 .whileTrue(superstructure.shootAnywhereCommand());
-
-                joystick.flipTriggerIn().toggleOnTrue(drivetrain.turboDriveCommand(() -> -joystick.getY(),
-                                () -> -joystick.getX(), () -> -joystick.getTwist()));
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -74,6 +72,8 @@ public class Controls {
                 joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.6));
 
                 joystick.bottomHatButton().onTrue(superstructure.bobIntakeCommand());
+                joystick.bottomHatUp().whileTrue(superstructure.outTakeCommand());    
+                joystick.bottomHatUp().toggleOnFalse(intake.runRollersCommand());
 
         }
 
@@ -118,27 +118,25 @@ public class Controls {
                         Intake intake, Hopper hopper, Feeder feeder,
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
+                controller.a().whileTrue(superstructure.outTakeCommand());
+                // controller.a().whileTrue(shooter.spinAtVelocityCommand(() ->
+                // Units.RotationsPerSecond.of(50)));
 
-                controller.a().whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(50)));
+                // controller.a().whileTrue(shooter
+                // .spinAtVelocityCommand(() ->
+                // Units.RotationsPerSecond.of(-controller.getLeftY() * 50)));
 
-                controller.b().whileTrue(intake.setOverridenSpeedCommand(() -> 1.0));
-                controller.x().whileTrue(intake.setVoltageCommand(() -> Units.Volts.of(12.0)));
+                // controller.b().whileTrue(intake.setOverridenSpeedCommand(() -> 0.75));
 
+                // controller.b().whileTrue(feeder.runRollersCommand());
+                // controller.b().whileTrue(superstructure.runHopperCommand());
+
+                // controller.leftBumper().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(-20)));
                 // controller.a()
-                // .whileTrue(
-                // shooter.spinAtVelocityCommand(
-                // () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
-                // .alongWith(pivot.moveToArbitraryPositionCommand(
-                // () -> Degrees.of(
-                // Pivot.pivotTestingAngleDegrees
-                // .get()))));
-
-                // controller.a().or(controller.b())
-                // .whileTrue(shooter.spinAtVelocityCommand(
-                // () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
-                // .alongWith(pivot.moveToArbitraryPositionCommand(
-                // () ->
-                // Pivot.Constants.DISTANCE_TO_ANGLE.get(superstructure.getHubDistance()))));
+                //                 .whileTrue(shooter.spinAtVelocityCommand(
+                //                                 () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
+                //                                 .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
+                //                                                 .of(Pivot.pivotTestingAngleDegrees.get()))));
 
                 controller.start().onTrue(Commands.runOnce(SignalLogger::start));
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

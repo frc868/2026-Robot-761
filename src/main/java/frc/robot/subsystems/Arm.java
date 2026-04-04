@@ -60,7 +60,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
         public static final double kG = 0.94;
         public static final double kS = 0;
-        public static final double kV = 6.25;
+        public static final double kV = 7.25;
         public static final double kA = 0.11;
 
         public static final double kP = 100;

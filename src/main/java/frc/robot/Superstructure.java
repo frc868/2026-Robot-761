@@ -155,7 +155,8 @@ public class Superstructure {
         return Commands.parallel(
                 intake.reverseRollersCommand(),
                 feeder.reverseRollersCommand(),
-                hopper.reverseRollersCommand());
+                hopper.reverseRollersCommand(), 
+                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(-10)));
     }
 
     public Pose2d alignStaticShoot() {
