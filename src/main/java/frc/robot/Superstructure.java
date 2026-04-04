@@ -104,7 +104,8 @@ public class Superstructure {
 
     public Command shootAnywhereAutoCommand() {
         return Commands.parallel(
-                drivetrain.standaloneControlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
+                drivetrain.controlledRotateCommand(()->getFaceHubAngle()),
+                drivetrain.teleopDriveCommand(()->0, ()->0, ()->0),
 
                 feeder.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
