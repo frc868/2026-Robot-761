@@ -102,7 +102,7 @@ public class Autos {
                                 Commands.parallel(
                                                 superstructure.shootAnywhereAutoCommand())
                                                 .withTimeout(6.5),
-
+                                intake.reverseRollersCommand().withTimeout(0.25),
 
                                 Commands.deadline(
                                                 drivetrain.followPathCommand(four),
