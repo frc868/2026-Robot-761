@@ -13,7 +13,6 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -35,6 +34,9 @@ public class Superstructure {
     @Log
     public final Trigger isInTrench;
 
+    @Log
+    public final Trigger shooterInitialized;
+
     Superstructure(Drivetrain drivetrain, Shooter shooter, Arm arm, Pivot pivot, Intake intake, Hopper hopper,
             Feeder feeder) {
 
@@ -50,16 +52,9 @@ public class Superstructure {
 
         isInTrench = new Trigger(() -> isInAnyTrench());
 
-    }
+        
+        shooterInitialized = new Trigger(() -> pivot.getInitialized());
 
-    public Command alignTrenchCommand() {
-        return drivetrain.controlledRotateCommand(() -> {
-            double rotation = drivetrain.drivetrain.getRawYaw().in(Units.Degrees);
-
-            double target = (-90.0 < rotation && rotation < 90.0) ? 180.0 : 0.0;
-
-            return Units.Degrees.of(target);
-        });
     }
 
     public Command prepShootCommand() {
@@ -106,7 +101,6 @@ public class Superstructure {
         return Commands.parallel(
                 drivetrain.controlledRotateCommand(()->getFaceHubAngle()),
                 drivetrain.teleopDriveCommand(()->0, ()->0, ()->0),
-
                 feeder.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
                 bobIntakeCommand().withTimeout(1.3).repeatedly(),
@@ -179,7 +173,7 @@ public class Superstructure {
     public Pose2d getClosestPointOnShootingArc() {
 
         Pose2d robotPose = drivetrain.drivetrain.getPose();
-        Pose3d hubPose = getTargetPose();
+        Pose3d hubPose = getHubPose();
 
         Translation2d hub = new Translation2d(
                 hubPose.getX(),
@@ -248,7 +242,7 @@ public class Superstructure {
     @Log
     public Distance getHubDistance() {
         Pose2d robotPosition = drivetrain.drivetrain.getPose();
-        Pose3d hubPose = getTargetPose();
+        Pose3d hubPose = getHubPose();
 
         double dx = Math.abs(hubPose.getX() - robotPosition.getX());
         double dy = Math.abs(hubPose.getY() - robotPosition.getY());
@@ -260,7 +254,7 @@ public class Superstructure {
 
     public Angle getFaceHubAngle() {
         Pose2d robotPosition = drivetrain.drivetrain.getPose();
-        Pose3d hubPose = getTargetPose();
+        Pose3d hubPose = getHubPose();
 
         double dx = hubPose.getX() - robotPosition.getX();
         double dy = hubPose.getY() - robotPosition.getY();
@@ -276,7 +270,7 @@ public class Superstructure {
         return Units.Radians.of(deltaRadians);
     }
 
-    public Pose3d getTargetPose() {
+    public Pose3d getHubPose() {
         Pose3d hubPose = Utils.shouldFlipValueToRed()
                 ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
                 : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
@@ -284,32 +278,4 @@ public class Superstructure {
         return hubPose;
     }
 
-    public Angle getShootAngle() {
-        Distance d = getHubDistance();
-        double a = 12.255 - 8.012 * d.in(Units.Meters);
-        return Units.Degrees.of(a);
-    }
-
-    // public Angle getThetaSotm(){
-
-    // Distance d = getHubDistance();
-    // Time time = getTime();
-    // Translation2d drivetrainVelocity=
-    // drivetrain.drivetrain.getFieldRelativeSpeeds();
-    // //velocity of robot as vector
-    // //horizontal velocty of shot
-    // idealHorizontalSpeed = shooterrpsget
-    // //make another table for horizontal speed
-    // // reverse get angle
-    // // reverse get speed
-    // Translation2d shotVec =
-    // targetVec.div(dist).times(idealHorizontalSpeed).minus(robotVelVec);
-
-    // return null;
-    // }
-
-    public Time getTime() {
-
-        return null;
-    }
 }

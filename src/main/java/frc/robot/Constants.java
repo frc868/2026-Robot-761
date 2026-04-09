@@ -51,11 +51,25 @@ public class Constants {
                                 ? RED_HUB_POSE
                                 : BLUE_HUB_POSE;
         }
-
                 public static final Pose2d AUTO_LEFT_SETPOS = new Pose2d(
                         Units.Meters.of(1.79 ),
                         Units.Meters.of(5.15),
                         new Rotation2d(Units.Degrees.of(-20.77)));
+
+
+        private static Pose2d flipX(Pose2d pose) {
+                return new Pose2d(
+                                FIELD_CONSTANTS.FIELD_LENGTH_METERS - pose.getX(),
+                                pose.getY(),
+                                pose.getRotation().rotateBy(Rotation2d.fromDegrees(180)));
+        }
+
+        private static Pose2d flipY(Pose2d pose) {
+                return new Pose2d(
+                                pose.getX(),
+                                FIELD_CONSTANTS.FIELD_WIDTH_METERS - pose.getY(),
+                                pose.getRotation().unaryMinus());
+        }
 
 
         // ---- TRENCH CONSTANTS (HARDCODED) ----
@@ -93,7 +107,9 @@ public class Constants {
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),
                         new Rotation2d(Units.Degrees.of(-139.67)));
+        
 
+        //STATIC SHOOT POSITIONS
         public static final Pose2d RED_RIGHT = Utils.shouldFlipValueToRed()
                         ? RED_RIGHT_BASE
                         : Reflector.reflectPose2d(RED_RIGHT_BASE, FIELD_CONSTANTS.FIELD_LENGTH_METERS);

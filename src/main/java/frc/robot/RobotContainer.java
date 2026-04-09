@@ -43,8 +43,6 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, leds);
   @Log(groups = "subsystems")
-  ShotCalculator shotCalculator = new ShotCalculator(drivetrain);
-  @Log(groups = "subsystems")
   Vision vision = new Vision();
   @Log
   MatchTimer matchTimer = new MatchTimer();
@@ -97,13 +95,7 @@ public class RobotContainer {
       AutoManager.getInstance().addRoutine(
           Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               superstructure));
-      // AutoManager.getInstance().addRoutine(
-      //     Autos.LEFTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-      //         superstructure));
-      // AutoManager.getInstance().addRoutine(
-      //     Autos.RIGHTADVANCED(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-      //         superstructure));
-
+              
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");
     }

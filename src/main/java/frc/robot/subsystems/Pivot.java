@@ -313,6 +313,15 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return pivotAngle;
     }
 
+    
+    /**
+     * A method to return whether the turret has been zeroed
+     * 
+     * @return true if yes, false otherwise
+     */
+    public boolean getInitialized() {
+        return initialized;
+    }
 
 
 }
