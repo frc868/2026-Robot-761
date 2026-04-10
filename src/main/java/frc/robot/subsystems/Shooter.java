@@ -257,8 +257,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }, () -> {
             leftMotor.setNeutralMode(NeutralModeValue.Brake);
             rightMotor.setNeutralMode(NeutralModeValue.Brake);
-
-            goalVelocity = getVelocity();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
     }
 

@@ -115,24 +115,6 @@ public class Controls {
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
                 controller.a().whileTrue(superstructure.outTakeCommand());
-                // controller.a().whileTrue(shooter.spinAtVelocityCommand(() ->
-                // Units.RotationsPerSecond.of(50)));
-
-                // controller.a().whileTrue(shooter
-                // .spinAtVelocityCommand(() ->
-                // Units.RotationsPerSecond.of(-controller.getLeftY() * 50)));
-
-                // controller.b().whileTrue(intake.setOverridenSpeedCommand(() -> 0.75));
-
-                // controller.b().whileTrue(feeder.runRollersCommand());
-                // controller.b().whileTrue(superstructure.runHopperCommand());
-
-                // controller.leftBumper().whileTrue(pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(-20)));
-                // controller.a()
-                //                 .whileTrue(shooter.spinAtVelocityCommand(
-                //                                 () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
-                //                                 .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
-                //                                                 .of(Pivot.pivotTestingAngleDegrees.get()))));
 
                 controller.start().onTrue(Commands.runOnce(SignalLogger::start));
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

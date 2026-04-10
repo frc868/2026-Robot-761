@@ -95,7 +95,9 @@ public class RobotContainer {
       AutoManager.getInstance().addRoutine(
           Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               superstructure));
-              
+      AutoManager.getInstance().addRoutine(
+          Autos.Depot(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
+              superstructure));
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");
     }
