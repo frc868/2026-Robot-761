@@ -77,7 +77,7 @@ public class Superstructure {
                                 getHubDistance())),
                 pivot.moveToArbitraryPositionCommand(
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
-                intake.runRollersCommand(),
+                        // intake.runRollersCommand(),
                 feeder.reverseRollersCommand());
     }
 
@@ -87,8 +87,8 @@ public class Superstructure {
 
                 feeder.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
-                bobIntakeCommand().withTimeout(1.3).repeatedly(),
-                intake.runRollersCommand(),
+                // bobIntakeCommand().withTimeout(1.3).repeatedly(),
+                // intake.runRollersCommand(),
 
                 shooter.spinAtVelocityCommand(
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(

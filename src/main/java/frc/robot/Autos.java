@@ -74,32 +74,19 @@ public class Autos {
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
-                Commands.deadline(
                         drivetrain.followPathCommand(one),
-                        superstructure.deployIntakeCommand()),
 
-                Commands.deadline(
                         drivetrain.followPathCommand(two),
-                        intake.runRollersCommand()),
 
-                Commands.deadline(
                         drivetrain.followPathCommand(three),
-                        superstructure.prepAutoShootCommand()),
-                Commands.parallel(
-                        superstructure.shootAnywhereAutoCommand())
-                        .withTimeout(5.5),
 
-                Commands.deadline(
+                        Commands.parallel(
+                            drivetrain.teleopDriveCommand(()->0, ()->0, ()->0),
+                            drivetrain.controlledRotateCommand(()->superstructure.getFaceHubAngle())
+                        ).withTimeout(5.5),
                         drivetrain.followPathCommand(four),
-                        intake.runRollersCommand()),
-                intake.reverseRollersCommand().withTimeout(0.25),
-                Commands.deadline(
-                        drivetrain.followPathCommand(five),
-                        superstructure.prepAutoShootCommand(),
-                        Commands.waitSeconds(0.05)),
+                        drivetrain.followPathCommand(five));
 
-                Commands.parallel(
-                        superstructure.shootAnywhereAutoCommand()));
 
         return new AutoRoutine("LeftNeutral2x", command,
                 List.of(one, two, three, four, five),

@@ -50,11 +50,11 @@ public class Intake extends SubsystemBase implements BaseIntake {
         leftMotor.setNeutralMode(NeutralModeValue.Coast);
         rightMotor.setNeutralMode(NeutralModeValue.Coast);
 
-        leftConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        leftConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         leftConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
         leftConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 
-        rightConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        rightConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
         rightConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
         rightConfig.CurrentLimits.StatorCurrentLimitEnable = true;
 

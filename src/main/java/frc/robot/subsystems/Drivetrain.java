@@ -609,7 +609,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         @Override
         public Command followPathCommand(PathPlannerPath path) {
-                return new FollowPathCommand(path, drivetrain::getPose, drivetrain::getChassisSpeeds,
+                return new FollowPathCommand(path, drivetrain::getPrecisePose, drivetrain::getChassisSpeeds,
                                 drivetrain::driveClosedLoop,
                                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                                                 new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
