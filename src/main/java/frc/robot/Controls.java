@@ -3,6 +3,7 @@ package frc.robot;
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.*;
@@ -68,7 +69,7 @@ public class Controls {
                 joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.6));
 
                 joystick.bottomHatButton().onTrue(superstructure.bobIntakeCommand());
-                joystick.bottomHatUp().whileTrue(superstructure.outTakeCommand());    
+                joystick.bottomHatUp().whileTrue(superstructure.outTakeCommand());
                 joystick.bottomHatUp().toggleOnFalse(intake.runRollersCommand());
 
         }
@@ -114,7 +115,12 @@ public class Controls {
                         Intake intake, Hopper hopper, Feeder feeder,
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
-                controller.a().whileTrue(superstructure.outTakeCommand());
+
+                controller.b().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
+                controller.x().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
+
+                controller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.5)));
+                controller.y().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.5)));
 
                 controller.start().onTrue(Commands.runOnce(SignalLogger::start));
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

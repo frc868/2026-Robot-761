@@ -73,13 +73,13 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final class LEFT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
             public static final int CAN_ID = 10;
-            public static final double CURRENT_LIMIT = 80;
+            public static final double CURRENT_LIMIT = 120;
         }
 
         public static final class RIGHT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
             public static final int CAN_ID = 11;
-            public static final double CURRENT_LIMIT = 80;
+            public static final double CURRENT_LIMIT = 120;
         }
 
         public static enum Position {
