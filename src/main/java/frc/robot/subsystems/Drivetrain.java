@@ -347,7 +347,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public Drivetrain() {
                 driveController.setTolerance(0.1, 0.1);
 
-                rotationController.setTolerance(0.05,
+                rotationController.setTolerance(0.02,
                                 0.05);
                 rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 

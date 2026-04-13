@@ -90,25 +90,24 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Degrees.of(Utils.interpolate(a.in(Degrees), b.in(Degrees), t)));
         static {
-            DISTANCE_TO_ANGLE.put(Meters.of(1.85), Degrees.of(-8.4));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-10.18));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.28), Degrees.of(-11.69));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.44), Degrees.of(-13.43));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.67), Degrees.of(-15.72));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.91), Degrees.of(-17.85));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.16), Degrees.of(-19.76));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.36), Degrees.of(-21.08));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.59), Degrees.of(-22.37));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.85), Degrees.of(-23.51));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.12), Degrees.of(-24.35));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.29), Degrees.of(-24.71));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.53), Degrees.of(-24.97));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.85), Degrees.of(-24.89));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.98), Degrees.of(-25));
-            DISTANCE_TO_ANGLE.put(Meters.of(5.17), Degrees.of(-25));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.2), Degrees.of(-10));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.39), Degrees.of(-10));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.62), Degrees.of(-12));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.83), Degrees.of(-15));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-15));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.69), Degrees.of(-18));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.95), Degrees.of(-20));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.23), Degrees.of(-20));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.46), Degrees.of(-20));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.59), Degrees.of(-21));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.82), Degrees.of(-21));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.17), Degrees.of(-22));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.65), Degrees.of(-24));
+            DISTANCE_TO_ANGLE.put(Meters.of(5.12), Degrees.of(-25));
+
         }
     }
-    
+
     public static TunableDouble pivotTestingAngleDegrees = new TunableDouble(
             "pivotTestingAngleDegrees",
             Pivot.Constants.Position.MIN.value.in(Degrees));
@@ -313,7 +312,6 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         return pivotAngle;
     }
 
-    
     /**
      * A method to return whether the turret has been zeroed
      * 
@@ -322,6 +320,5 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
     public boolean getInitialized() {
         return initialized;
     }
-
 
 }

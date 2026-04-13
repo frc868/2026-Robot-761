@@ -77,7 +77,6 @@ public class Superstructure {
                                 getHubDistance())),
                 pivot.moveToArbitraryPositionCommand(
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
-                        // intake.runRollersCommand(),
                 feeder.reverseRollersCommand());
     }
 
@@ -87,8 +86,8 @@ public class Superstructure {
 
                 feeder.runRollersCommand(),
                 runHopperCommand().withTimeout(1.0).repeatedly(),
-                // bobIntakeCommand().withTimeout(1.3).repeatedly(),
-                // intake.runRollersCommand(),
+                bobIntakeCommand().withTimeout(1.3).repeatedly(),
+                intake.runRollersCommand(),
 
                 shooter.spinAtVelocityCommand(
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(
@@ -140,9 +139,7 @@ public class Superstructure {
                         .withTimeout(0.3), // old .35
 
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                        .withTimeout(0.6),
-                // if this braeaks then make it setvoltage instead
-                Commands.waitSeconds(0.4)
+                        .withTimeout(0.5)
                         .repeatedly());
     }
 

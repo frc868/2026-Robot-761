@@ -1,5 +1,8 @@
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 
@@ -66,7 +69,7 @@ public class Controls {
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> superstructure.alignTrenchAngle()));
 
-                joystick.bottomHatLeft().toggleOnTrue(intake.setOverridenSpeedCommand(() -> 0.6));
+                joystick.bottomHatLeft().toggleOnTrue(intake.runRollersCommand());
 
                 joystick.bottomHatButton().onTrue(superstructure.bobIntakeCommand());
                 joystick.bottomHatUp().whileTrue(superstructure.outTakeCommand());
@@ -115,15 +118,25 @@ public class Controls {
                         Intake intake, Hopper hopper, Feeder feeder,
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
-
-                controller.b().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
-                controller.x().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
-
-                controller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.5)));
-                controller.y().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.5)));
+                // controller.a()
+                //                 .whileTrue(shooter.spinAtVelocityCommand(
+                //                                 () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
+                //                                 .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
+                //                                                 .of(Pivot.pivotTestingAngleDegrees.get()))));
+                // controller.a().whileTrue(feeder.reverseRollersCommand());
+                // controller.b().whileTrue(feeder.runRollersCommand());
+                // controller.b().whileTrue(superstructure.runHopperCommand());
+                // controller.b().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW));
+                // controller.x().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
+                
+                // controller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.5)));
+                // controller.y().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.5)));
+                controller.leftTrigger().whileTrue(hopper.runRollersCommand());
+                controller.leftBumper().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(12)));
+                controller.rightBumper().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(-12)));
 
                 controller.start().onTrue(Commands.runOnce(SignalLogger::start));
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
-
+                controller.povLeft().onTrue(pivot.resetPositionCommand());
         }
 }

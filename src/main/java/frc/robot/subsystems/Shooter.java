@@ -88,23 +88,21 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            DISTANCE_TO_RPS.put(Meters.of(1.85), RotationsPerSecond.of(43));
+               DISTANCE_TO_RPS.put(Meters.of(1.2), RotationsPerSecond.of(35));
+            DISTANCE_TO_RPS.put(Meters.of(1.39), RotationsPerSecond.of(35));
+            DISTANCE_TO_RPS.put(Meters.of(1.62), RotationsPerSecond.of(35));
+            DISTANCE_TO_RPS.put(Meters.of(1.83), RotationsPerSecond.of(35));
+            DISTANCE_TO_RPS.put(Meters.of(2.15), RotationsPerSecond.of(35));
+            DISTANCE_TO_RPS.put(Meters.of(2.69), RotationsPerSecond.of(35));
+            DISTANCE_TO_RPS.put(Meters.of(2.95), RotationsPerSecond.of(40));
+            DISTANCE_TO_RPS.put(Meters.of(3.23), RotationsPerSecond.of(40));
+            DISTANCE_TO_RPS.put(Meters.of(3.46), RotationsPerSecond.of(40));
+            DISTANCE_TO_RPS.put(Meters.of(3.59), RotationsPerSecond.of(42));
+            DISTANCE_TO_RPS.put(Meters.of(3.82), RotationsPerSecond.of(42));
+            DISTANCE_TO_RPS.put(Meters.of(4.17), RotationsPerSecond.of(45));
+            DISTANCE_TO_RPS.put(Meters.of(4.65), RotationsPerSecond.of(50));
+            DISTANCE_TO_RPS.put(Meters.of(5.12), RotationsPerSecond.of(60));
 
-            DISTANCE_TO_RPS.put(Meters.of(2.15), RotationsPerSecond.of(43));
-            DISTANCE_TO_RPS.put(Meters.of(2.28), RotationsPerSecond.of(37.5));
-            DISTANCE_TO_RPS.put(Meters.of(2.44), RotationsPerSecond.of(37));
-            DISTANCE_TO_RPS.put(Meters.of(2.67), RotationsPerSecond.of(36.5));
-            DISTANCE_TO_RPS.put(Meters.of(2.91), RotationsPerSecond.of(36));
-            DISTANCE_TO_RPS.put(Meters.of(3.16), RotationsPerSecond.of(37));
-            DISTANCE_TO_RPS.put(Meters.of(3.36), RotationsPerSecond.of(38.4)); // 38
-            DISTANCE_TO_RPS.put(Meters.of(3.59), RotationsPerSecond.of(39.8));// 39.5
-            DISTANCE_TO_RPS.put(Meters.of(3.85), RotationsPerSecond.of(41));
-            DISTANCE_TO_RPS.put(Meters.of(4.12), RotationsPerSecond.of(44.5));
-            DISTANCE_TO_RPS.put(Meters.of(4.29), RotationsPerSecond.of(48));
-            DISTANCE_TO_RPS.put(Meters.of(4.53), RotationsPerSecond.of(52.5));
-            DISTANCE_TO_RPS.put(Meters.of(4.85), RotationsPerSecond.of(60));
-            DISTANCE_TO_RPS.put(Meters.of(4.98), RotationsPerSecond.of(72));
-            DISTANCE_TO_RPS.put(Meters.of(5.17), RotationsPerSecond.of(75));
 
         }
 

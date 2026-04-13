@@ -23,8 +23,8 @@ public class Autos {
         PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 0).mirrorPath();
         PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1).mirrorPath();
         PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2).mirrorPath();
-        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("CycleNeutral", 0).mirrorPath();
-        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("CycleNeutral", 1).mirrorPath();
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0).mirrorPath();
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1).mirrorPath();
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
@@ -74,18 +74,32 @@ public class Autos {
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
+                Commands.deadline(
                         drivetrain.followPathCommand(one),
+                        superstructure.deployIntakeCommand()),
 
+                Commands.deadline(
                         drivetrain.followPathCommand(two),
+                        intake.runRollersCommand()),
 
+                Commands.deadline(
                         drivetrain.followPathCommand(three),
+                        superstructure.prepAutoShootCommand()),
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand())
+                        .withTimeout(5.5),
 
-                        Commands.parallel(
-                            drivetrain.teleopDriveCommand(()->0, ()->0, ()->0),
-                            drivetrain.controlledRotateCommand(()->superstructure.getFaceHubAngle())
-                        ).withTimeout(5.5),
+                Commands.deadline(
                         drivetrain.followPathCommand(four),
-                        drivetrain.followPathCommand(five));
+                        intake.runRollersCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(five),
+                        superstructure.prepAutoShootCommand(),
+                        Commands.waitSeconds(0.05)),
+
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand()));
 
 
         return new AutoRoutine("LeftNeutral2x", command,
