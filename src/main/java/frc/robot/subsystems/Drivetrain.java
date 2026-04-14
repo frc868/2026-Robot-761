@@ -136,10 +136,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                         / SWERVE_CONSTANTS.DRIVE_GEARING;
 
                         SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(6);
-                        SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(1.0);
-                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(50); // Old 10
-                        SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(20 * Math.PI); // Old
-                                                                                                              // 15
+                        SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(2.0); //old 1
+                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(50); 
+                        SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(20 * Math.PI);
+                                                                                                              
 
                         SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
                         SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);

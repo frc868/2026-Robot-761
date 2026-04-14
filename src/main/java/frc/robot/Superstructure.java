@@ -135,11 +135,11 @@ public class Superstructure {
 
     public Command bobIntakeCommand() {
         return Commands.sequence(
-                arm.setVoltageCommand(() -> Units.Volts.of(3))
-                        .withTimeout(0.3), // old .35
+                arm.setVoltageCommand(() -> Units.Volts.of(6))
+                        .withTimeout(0.15), // old .35
 
-                arm.setVoltageCommand(() -> Units.Volts.of(-0.1 * 12))
-                        .withTimeout(0.5)
+                arm.setVoltageCommand(() -> Units.Volts.of(-0.2 * 12))
+                        .withTimeout(0.25)
                         .repeatedly());
     }
 
@@ -203,7 +203,7 @@ public class Superstructure {
     }
 
     public Command deployIntakeCommand() {
-        return arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(0.3);
+        return arm.setVoltageCommand(() -> Units.Volts.of(-4)).withTimeout(0.3);
     }
 
     public boolean isInAnyTrench() {
