@@ -147,8 +147,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);
                         SWERVE_CONSTANTS.STEER_GEARBOX_REPR = DCMotor.getKrakenX44(1);
 
-                        SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01); // TODO
-                        SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);// TODO
+                        SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01); 
+                        SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
                 }
 
                 public static final class FrontLeft {
@@ -205,7 +205,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
                 public static final Distance DRIVETRAIN_RADIUS = Inches.of(15.55634919);
 
-                public static final Mass ROBOT_MASS = Pounds.of(135); // TODO simvalue
+                public static final Mass ROBOT_MASS = Pounds.of(135);
                 public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0); // TODO
 
                 /** The coefficient of friction of the drive wheel on the playing field */
@@ -336,7 +336,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         pigeon, driveMode, KINEMATICS, SWERVE_CONSTANTS, this,
                         DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG, 1);
 
-        // TODO FIGURE WHY THIS HERE
         private SwerveModulePosition[] lastModulePositions = drivetrain.getModulePositions();
         private ChassisSpeeds lastFieldRelativeChassisSpeeds = drivetrain.getChassisSpeeds();
 

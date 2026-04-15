@@ -23,7 +23,7 @@ public class Constants {
                 public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0.4375);
                 public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
         }
-
+        
         public static final class Controls {
                 public static final double DRIVE_SLEW = 3.0;
                 public static final double STEER_SLEW = 6.0;
@@ -34,6 +34,9 @@ public class Constants {
 
         }
 
+        public static final class MISC{
+                public static final double ARM_BOB_TIME = 0.75;
+        }
         public static class FIELD_CONSTANTS {
                 public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
                 public static final Distance FIELD_WIDTH = Units.Inches.of(317.69);

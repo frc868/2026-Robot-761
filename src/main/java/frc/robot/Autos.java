@@ -69,8 +69,8 @@ public class Autos {
         PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
         PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2);
 
-        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("DepotCycle", 0);
-        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("DepotCycle", 1);
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("DepotCycle2", 0);
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("DepotCycle2", 1);
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
@@ -129,14 +129,14 @@ public class Autos {
             Hopper hopper, Feeder feeder,
             Superstructure superstructure)
             throws IOException, ParseException {
-        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Depot", 0);
-        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Depot", 1);
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("CenterDepot", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("CenterDepot", 1);
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence(
                 superstructure.prepShootCommand().withTimeout(0.5),
-                superstructure.shootAnywhereAutoCommand().withTimeout(5),
+                superstructure.shootAnywhereAutoCommand().withTimeout(4),
                 Commands.deadline(
                         drivetrain.followPathCommand(one),
                         intake.runRollersCommand()),
