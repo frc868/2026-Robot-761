@@ -55,7 +55,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
         public static final double LINKAGE_RATIO = 1.03248; // TODO
         public static final double GEAR_RATIO = 23.0;
-        public static final Angle TOLERANCE = Degrees.of(3);
+        public static final Angle TOLERANCE = Degrees.of(5);
 
         public static final double kG = 0.94;
         public static final double kS = 0;
@@ -66,9 +66,9 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final double kI = 0;
         public static final double kD = 0;
 
-        public static final double CRUISE_VELOCITY = 15;
-        public static final double ACCELERATION = 5;
-        public static final double JERK = 1;
+        public static final double CRUISE_VELOCITY = 100;
+        public static final double ACCELERATION = 100;
+        public static final double JERK = 100;
 
         public static final class LEFT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
@@ -85,7 +85,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static enum Position {
             STOW(108),
             MIDDLE(0),
-            DEPLOY(0);
+            DEPLOY(2);
 
             public final Angle value;
 

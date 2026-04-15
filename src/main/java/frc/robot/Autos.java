@@ -69,8 +69,8 @@ public class Autos {
         PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
         PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2);
 
-        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0);
-        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1);
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("DepotCycle", 0);
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("DepotCycle", 1);
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(

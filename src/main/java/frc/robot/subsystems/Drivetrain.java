@@ -93,19 +93,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
                 static {
                         // OLD VALUES
-                        SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
-                        SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4; // .14609 error maybe
-                        SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
-                        // SYSID VALUES
-                        // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.32466 : 0.12;
+                        // SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
                         // SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         // SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.32135 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.62837 : 2.4;
-                        // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.059055 : 0.3;
+                        // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
+                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4; // .14609 error maybe
+                        // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
+                        // SYSID VALUES
+                        SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 23.318 : 0.12;
+                        SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 1 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.33588 : 0.0;
+                        SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.64727 : 2.4;
+                        SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.097304 : 0.3;
 
                         // OLD VALUES
                         // TRY HIGHER KP
