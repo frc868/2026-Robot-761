@@ -121,7 +121,7 @@ public class Superstructure {
                 bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly());
 
     }
-    
+
     public Command bobIntakeCommandClosed() {
         return Commands.sequence(
                 arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW)
@@ -151,6 +151,20 @@ public class Superstructure {
                 feeder.reverseRollersCommand(),
                 hopper.reverseRollersCommand(),
                 shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(-10)));
+    }
+
+    public Command shootSomewhereCommand() {
+        return Commands.parallel(
+                feeder.runRollersCommand(),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
+                intake.setVoltageCommand(() -> Units.Volts.of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
     }
 
     public Pose2d alignStaticShoot() {

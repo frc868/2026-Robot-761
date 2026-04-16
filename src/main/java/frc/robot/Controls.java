@@ -51,7 +51,7 @@ public class Controls {
 
                 // BREAK
 
-                joystick.centerTopHatLeft().toggleOnTrue(superstructure.outTakeCommand());
+                joystick.centerTopHatLeft().whileTrue(superstructure.shootSomewhereCommand());
 
                 joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(12)));
                 // joystick.centerTopHatUp()

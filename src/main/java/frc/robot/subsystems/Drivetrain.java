@@ -344,7 +344,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         /** Initialize the drivetrain */
         public Drivetrain() {
-                driveController.setTolerance(0.1, 0.1);
+                driveController.setTolerance(0.05, 0.05);
 
                 rotationController.setTolerance(0.02,
                                 0.05);
@@ -688,5 +688,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public boolean rotationControllerAtGoal() {
                 return rotationController.atGoal();
         }
+
+            /**
+     * Creates a command that drives the robot chassis to a specific pose. Will
+     * self-cancel upon reaching the desired pose.
+     * 
+     * @param poseSupplier a supplier of the desired pose
+     * @return the command
+     */
+    public Command driveToPoseUntilAtGoalCommand(Supplier<Pose2d> poseSupplier) {
+        return driveToPoseCommand(poseSupplier)
+                .until(() -> Meters.of(poseSupplier.get().minus(drivetrain.getPrecisePose()).getTranslation().getNorm())
+                        .isNear(Meters.zero(), 0.05))
+                .withName("drivetrain.driveToPoseUntilAtGoal");
+    }
 
 }
