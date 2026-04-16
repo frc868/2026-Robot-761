@@ -25,7 +25,8 @@ public class Controls {
                                                 () -> -joystick.getTwist()));
                 // Experiental
                 joystick.centerTopHatButton().whileTrue(
-                                drivetrain.controlledRotateCommand(() -> superstructure.getFaceHubAngle()));
+                                drivetrain.controlledRotateCommand(
+                                                () -> superstructure.getFaceHubAngle(() -> joystick.getStickX())));
 
                 joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
                                 () -> superstructure.getClosestPointOnShootingArc()));
@@ -41,7 +42,7 @@ public class Controls {
                 joystick.triggerSoftPress().toggleOnFalse(intake.runRollersCommand());
 
                 joystick.triggerHardPress()
-                                .whileTrue(superstructure.shootAnywhereCommand());
+                                .whileTrue(superstructure.shootAnywhereCommand(() -> joystick.getStickX()));
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -51,10 +52,10 @@ public class Controls {
                 // BREAK
 
                 joystick.centerTopHatLeft().toggleOnTrue(superstructure.outTakeCommand());
-                
-                joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(12)));
+
+                joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(12)));
                 // joystick.centerTopHatUp()
-                //                 .onTrue(superstructure.retractIntakeCommand());
+                // .onTrue(superstructure.retractIntakeCommand());
 
                 joystick.centerTopHatDown()
                                 .onTrue(superstructure.deployIntakeCommand());
@@ -130,22 +131,20 @@ public class Controls {
                 // controller.x().whileTrue(arm.moveToPositionCommand(() ->
                 // Arm.Constants.Position.STOW));
 
+                controller.y().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
+                controller.a().whileTrue(arm.moveToArbitraryPositionCommand(() -> Degrees.of(50)));
+                controller.b().whileTrue(superstructure.bobIntakeCommandClosed());
+                controller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(controller.getRightY())));
 
-
-                
-                controller.y().whileTrue(arm.moveToPositionCommand(() ->
-                Arm.Constants.Position.DEPLOY));
-                controller.a().whileTrue(arm.moveToArbitraryPositionCommand(()->Degrees.of(50)));
-                controller.b().whileTrue(superstructure.bobIntakeCommandClosed())       ;
-                controller.a().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(controller.getRightY())));
-
-                // c][\ontroller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.5)));
+                // c][\ontroller.a().whileTrue(arm.setVoltageCommand(() ->
+                // Units.Volts.of(1.5)));
                 // controller.y().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.5)));
                 controller.leftTrigger().whileTrue(hopper.runRollersCommand());
-                // controller.leftBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(12)));
-                // controller.rightBumper().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-12)));
+                // controller.leftBumper().whileTrue(arm.setVoltageCommand(() ->
+                // Units.Volts.of(12)));
+                // controller.rightBumper().whileTrue(arm.setVoltageCommand(() ->
+                // Units.Volts.of(-12)));
 
-                
                 controller.start().onTrue(Commands.runOnce(SignalLogger::start));
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
                 controller.povLeft().onTrue(pivot.resetPositionCommand().ignoringDisable(true));
@@ -154,8 +153,6 @@ public class Controls {
                 // controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
-
-                
 
         }
 }

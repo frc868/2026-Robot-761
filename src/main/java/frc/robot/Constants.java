@@ -34,7 +34,8 @@ public class Constants {
 
         }
 
-        public static final class MISC{
+        public static final class MechanismConstants {
+                public static final double INTAKE_SHOOTING_VOLTAGE = 2;
                 public static final double ARM_BOB_TIME = 1.0;
         }
         public static class FIELD_CONSTANTS {
