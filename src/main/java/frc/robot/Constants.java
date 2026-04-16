@@ -37,6 +37,7 @@ public class Constants {
         public static final class MechanismConstants {
                 public static final double INTAKE_SHOOTING_VOLTAGE = 2;
                 public static final double ARM_BOB_TIME = 1.0;
+                public static final double AUTO_SHOOT_TIME = 5.5;
         }
         public static class FIELD_CONSTANTS {
                 public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
@@ -50,10 +51,7 @@ public class Constants {
                                 new Rotation3d());
                 public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84),
                                 Inches.of(72.0),
-                                new Rotation3d());
-                public static final Pose3d HUB_POSE = Utils.shouldFlipValueToRed()
-                                ? RED_HUB_POSE
-                                : BLUE_HUB_POSE;
+                                new Rotation3d());             
         }
                 public static final Pose2d AUTO_LEFT_SETPOS = new Pose2d(
                         Units.Meters.of(1.79 ),

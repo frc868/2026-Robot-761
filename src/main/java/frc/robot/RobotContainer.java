@@ -87,16 +87,11 @@ public class RobotContainer {
   public void configureAuto() {
     try {
       AutoManager.getInstance()
-          .addRoutine(Autos.LeftNeutralDepot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      AutoManager.getInstance().addRoutine(
-          Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              superstructure));
-      AutoManager.getInstance().addRoutine(
-          Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              superstructure));
-      AutoManager.getInstance().addRoutine(
-          Autos.Depot(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
-              superstructure));
+          .addRoutine(Autos.NeutralDepot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure))
+          .addRoutine(Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure))
+          // .addRoutine(Autos.RightNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure))
+          .addRoutine(Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure))
+          .addRoutine(Autos.Depot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");
     }

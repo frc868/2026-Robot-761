@@ -16,7 +16,7 @@ import frc.robot.subsystems.*;
 
 public class Autos {
 
-    public static AutoRoutine LeftNeutralDepot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+    public static AutoRoutine NeutralDepot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure)
             throws IOException, ParseException {
@@ -44,7 +44,7 @@ public class Autos {
                         superstructure.prepAutoShootCommand()),
                 Commands.parallel(
                         superstructure.shootAnywhereAutoCommand())
-                        .withTimeout(5.5),
+                        .withTimeout(Constants.MechanismConstants.AUTO_SHOOT_TIME),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(four),
@@ -59,7 +59,7 @@ public class Autos {
                 Commands.parallel(
                         superstructure.shootAnywhereAutoCommand()));
 
-        return new AutoRoutine("LeftNeutralDepot", command,
+        return new AutoRoutine("NeutralDepot", command,
                 List.of(one, two, three, four, five),
                 STPose);
     }
@@ -92,7 +92,7 @@ public class Autos {
                         superstructure.prepAutoShootCommand()),
                 Commands.parallel(
                         superstructure.shootAnywhereAutoCommand())
-                        .withTimeout(5.5),
+                        .withTimeout(Constants.MechanismConstants.AUTO_SHOOT_TIME),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(four),
@@ -167,7 +167,7 @@ public class Autos {
                         superstructure.shootAnywhereAutoCommand()));
 
         return new AutoRoutine("Depot", command,
-                List.of(one, two),
+                List.of(one, two, three, four, five),
                 STPose);
     }
 
