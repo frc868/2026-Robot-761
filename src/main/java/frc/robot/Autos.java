@@ -34,14 +34,14 @@ public class Autos {
 
                 Commands.deadline(
                         drivetrain.followPathCommand(two),
-                        intake.runRollersCommand()),
+                        intake.runRollersAutoCommand()),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(three),
                         superstructure.prepAutoShootCommand()),
                 Commands.parallel(
                         superstructure.shootAnywhereAutoCommand())
-                        .withTimeout(6.5),
+                        .withTimeout(5.5),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(four),
@@ -59,8 +59,7 @@ public class Autos {
                 List.of(one, two, three, four, five),
                 STPose);
     }
-
-    public static AutoRoutine LeftNeutral2x(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+  public static AutoRoutine LeftNeutralDepot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure)
             throws IOException, ParseException {
@@ -80,7 +79,54 @@ public class Autos {
 
                 Commands.deadline(
                         drivetrain.followPathCommand(two),
+                        intake.runRollersAutoCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(three),
+                        superstructure.prepAutoShootCommand()),
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand())
+                        .withTimeout(5.5),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(four),
                         intake.runRollersCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(five),
+                        superstructure.prepAutoShootCommand(),
+                        Commands.waitSeconds(0.05)),
+
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand()));
+
+
+        return new AutoRoutine("LeftNeutralDepot", command,
+                List.of(one, two, three, four, five),
+                STPose);
+    }
+
+    public static AutoRoutine LeftNeutral2x(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Intake intake, Hopper hopper, Feeder feeder,
+            Superstructure superstructure)
+            throws IOException, ParseException {
+
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2);
+
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0);
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1);
+
+        Pose2d STPose = one.getStartingHolonomicPose().get();
+        Command command = Commands.sequence(
+                Commands.deadline(
+                        drivetrain.followPathCommand(one),
+                        superstructure.deployIntakeCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(two),
+                        intake.runRollersAutoCommand()),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(three),

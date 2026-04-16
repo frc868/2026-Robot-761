@@ -35,7 +35,7 @@ public class Constants {
         }
 
         public static final class MISC{
-                public static final double ARM_BOB_TIME = 0.75;
+                public static final double ARM_BOB_TIME = 1.0;
         }
         public static class FIELD_CONSTANTS {
                 public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);

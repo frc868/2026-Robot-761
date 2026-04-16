@@ -65,7 +65,7 @@ public class Superstructure {
                                                                 getHubDistance())),
                                 pivot.moveToArbitraryPositionCommand(
                                                 () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
-                                intake.runRollersCommand(),
+                                intake.setVoltageCommand(()->Units.Volts.of(2)),
                                 feeder.reverseRollersCommand());
         }
 
@@ -84,9 +84,9 @@ public class Superstructure {
                                 drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
 
                                 feeder.runRollersCommand(),
-                                runHopperCommand().withTimeout(1.0).repeatedly(),
-                                bobIntakeCommand().withTimeout(Constants.MISC.ARM_BOB_TIME).repeatedly(),
-                                intake.runRollersCommand(),
+                hopper.runRollersCommand(),
+                                        bobIntakeCommand().withTimeout(Constants.MISC.ARM_BOB_TIME).repeatedly(),
+                                intake.setVoltageCommand(()->Units.Volts.of(2)),
 
                                 shooter.spinAtVelocityCommand(
                                                 () -> Shooter.Constants.DISTANCE_TO_RPS.get(
@@ -100,9 +100,9 @@ public class Superstructure {
                                 drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
                                 drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0),
                                 feeder.runRollersCommand(),
-                                runHopperCommand().withTimeout(1.0).repeatedly(),
+                                hopper.runRollersCommand(),
                                 bobIntakeCommand().withTimeout(Constants.MISC.ARM_BOB_TIME).repeatedly(),
-                                intake.runRollersCommand(),
+                                intake.setVoltageCommand(()->Units.Volts.of(2)),
 
                                 shooter.spinAtVelocityCommand(
                                                 () -> Shooter.Constants.DISTANCE_TO_RPS.get(
@@ -117,7 +117,7 @@ public class Superstructure {
                                 feeder.runRollersCommand(),
                                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                                 intake.runRollersCommand(),
-                                runHopperCommand().withTimeout(1.0).repeatedly(),
+                                hopper.runRollersCommand(),
                                 bobIntakeCommand().withTimeout(Constants.MISC.ARM_BOB_TIME).repeatedly());
 
         }
@@ -132,23 +132,23 @@ public class Superstructure {
                                                 .repeatedly());
         }
 
-        public Command bobIntakeCommand() {
+        public Command bobIntakeCommandClosed() {
                 return Commands.sequence(
                                 arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW)
-                                                .withTimeout(0.25),
+                                                .withTimeout(1),
 
                                 arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(50))
-                                                .withTimeout(0.25),
+                                                .withTimeout(1),
 
-                                Commands.waitSeconds(0.25)).repeatedly();
+                                Commands.waitSeconds(0.5)).repeatedly();
         }
 
-        public Command bobIntakeOpenLoopCommand() {
+        public Command bobIntakeCommand() {
                 return Commands.sequence(
-                                arm.setVoltageCommand(() -> Units.Volts.of(9))
+                                arm.setVoltageCommand(() -> Units.Volts.of(12))
                                                 .withTimeout(0.25), // old .35
 
-                                arm.setVoltageCommand(() -> Units.Volts.of(-0.3 * 12))
+                                arm.setVoltageCommand(() -> Units.Volts.of(-0.15 * 12))
                                                 .withTimeout(0.25),
                                 Commands.waitSeconds(0.5)
                                                 .repeatedly());

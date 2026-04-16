@@ -73,13 +73,13 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final class LEFT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
             public static final int CAN_ID = 10;
-            public static final double CURRENT_LIMIT = 60;
+            public static final double CURRENT_LIMIT = 80;
         }
 
         public static final class RIGHT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
             public static final int CAN_ID = 11;
-            public static final double CURRENT_LIMIT = 60;
+            public static final double CURRENT_LIMIT = 80;
         }
 
         public static enum Position {
@@ -181,7 +181,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
-                            log.motor("shooterHood_motor")
+                            log.motor("arm_motor")
                                     .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
                                             Volts))
                                     .angularPosition(sysIdPositionMeasure.mut_replace(positionSignal.getValueAsDouble(),
@@ -213,7 +213,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     @Override
     public void resetPosition() {
-        leftMotor.setPosition((Position.STOW.value));
+        leftMotor.setPosition((Position.DEPLOY.value));
     }
 
     @Override
@@ -227,39 +227,39 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         return run(() -> {
             leftMotor.setControl(motionMagicVoltageRequest
                     .withPosition((goalPosition)));
-        }).withName("shooterHood.moveToCurrentGoal");
+        }).withName("arm.moveToCurrentGoal");
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<Position> goalPositionSupplier) {
         return runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToPosition");
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("arm.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("arm.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
         return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
-                .withName("shooterHood.moveToPositionDelta");
+                .withName("arm.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> {
             goalPosition = getPosition();
-        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
+        }).andThen(moveToCurrentGoalCommand()).withName("arm.holdCurrentPosition");
     }
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
+        return runOnce(this::resetPosition).withName("arm.resetPosition");
     }
 
     @Override
@@ -294,7 +294,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             leftMotor.setNeutralMode(NeutralModeValue.Brake);
 
             goalPosition = getPosition();
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("arm.coastMotors");
     }
 
     /**
@@ -305,7 +305,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      * @return the command
      */
     public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.quasistatic(direction).withName("shooterHood.sysIdQuasistatic");
+        return sysIdRoutine.quasistatic(direction).withName("arm.sysIdQuasistatic");
     }
 
     /**
@@ -316,7 +316,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      * @return the command
      */
     public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.dynamic(direction).withName("shooterHood.sysIdDynamic");
+        return sysIdRoutine.dynamic(direction).withName("arm.sysIdDynamic");
     }
 
     public Command setVoltageCommand(Supplier<Voltage> voltageSupplier) {

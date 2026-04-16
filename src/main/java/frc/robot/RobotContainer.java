@@ -86,6 +86,8 @@ public class RobotContainer {
 
   public void configureAuto() {
     try {
+      AutoManager.getInstance()
+          .addRoutine(Autos.LeftNeutralDepot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder,
               superstructure));

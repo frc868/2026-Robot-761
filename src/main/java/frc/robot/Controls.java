@@ -1,7 +1,6 @@
 package frc.robot;
 
 import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
@@ -9,7 +8,6 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 
 public class Controls {
@@ -34,7 +32,7 @@ public class Controls {
 
                 joystick.blackThumbButton().whileTrue(superstructure.shootAnywhereAutoCommand());
                 joystick.pinkieButton().whileTrue(superstructure.outTakeCommand());
-
+                joystick.pinkieButton().toggleOnFalse(intake.runRollersCommand());
                 joystick.triggerSoftPress()
                                 .whileTrue(superstructure.prepShootCommand());
 
@@ -53,9 +51,10 @@ public class Controls {
                 // BREAK
 
                 joystick.centerTopHatLeft().toggleOnTrue(superstructure.outTakeCommand());
-
-                joystick.centerTopHatUp()
-                                .onTrue(superstructure.retractIntakeCommand());
+                
+                joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(12)));
+                // joystick.centerTopHatUp()
+                //                 .onTrue(superstructure.retractIntakeCommand());
 
                 joystick.centerTopHatDown()
                                 .onTrue(superstructure.deployIntakeCommand());
@@ -119,20 +118,26 @@ public class Controls {
                         Intake intake, Hopper hopper, Feeder feeder,
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
-                controller.a()
-                .whileTrue(shooter.spinAtVelocityCommand(
-                () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
-                .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
-                .of(Pivot.pivotTestingAngleDegrees.get()))));
-                controller.a().whileTrue(feeder.reverseRollersCommand());
-                controller.b().whileTrue(feeder.runRollersCommand());
-                controller.b().whileTrue(superstructure.runHopperCommand());
+                // controller.a()
+                // .whileTrue(shooter.spinAtVelocityCommand(
+                // () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
+                // .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
+                // .of(Pivot.pivotTestingAngleDegrees.get()))));
+                // controller.a().whileTrue(feeder.reverseRollersCommand());
+                // controller.b().whileTrue(feeder.runRollersCommand());
+                // controller.b().whileTrue(superstructure.runHopperCommand());
 
-                controller.x().whileTrue(arm.moveToPositionCommand(() ->
-                Arm.Constants.Position.STOW));
+                // controller.x().whileTrue(arm.moveToPositionCommand(() ->
+                // Arm.Constants.Position.STOW));
+
+
+
+                
                 controller.y().whileTrue(arm.moveToPositionCommand(() ->
                 Arm.Constants.Position.DEPLOY));
-
+                controller.a().whileTrue(arm.moveToArbitraryPositionCommand(()->Degrees.of(50)));
+                controller.b().whileTrue(superstructure.bobIntakeCommandClosed())       ;
+                controller.a().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(controller.getRightY())));
 
                 // c][\ontroller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(1.5)));
                 // controller.y().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.5)));
@@ -144,13 +149,13 @@ public class Controls {
                 controller.start().onTrue(Commands.runOnce(SignalLogger::start));
                 controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
                 controller.povLeft().onTrue(pivot.resetPositionCommand().ignoringDisable(true));
-
+                controller.povRight().onTrue(arm.resetPositionCommand().ignoringDisable(true));
                 // controller.a().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
                 // controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));
                 // controller.y().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kReverse));
 
-
+                
 
         }
 }

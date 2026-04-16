@@ -17,6 +17,13 @@
      "exp":"8.0692 m",
      "val":8.0692
     }
+   },
+   "intakeSpeed":{
+    "dimension":"LinVel",
+    "var":{
+     "exp":"0.7 m / s",
+     "val":0.7
+    }
    }
   },
   "poses":{
