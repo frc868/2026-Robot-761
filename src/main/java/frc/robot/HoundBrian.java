@@ -33,10 +33,5 @@ public class HoundBrian {
                 new Trigger(armButton::get).negate().and(DriverStation::isDisabled).onTrue(
                                 arm.resetPositionCommand().ignoringDisable(true));
 
-                new Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
-                                Commands.parallel(
-                                                drivetrain.coastMotorsCommand(),
-                                                pivot.coastMotorsCommand(),
-                                                arm.coastMotorsCommand()).ignoringDisable(true));
         }
 }
