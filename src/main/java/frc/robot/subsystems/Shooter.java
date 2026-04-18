@@ -94,8 +94,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             DISTANCE_TO_RPS.put(Meters.of(1.83), RotationsPerSecond.of(35));
             DISTANCE_TO_RPS.put(Meters.of(2.15), RotationsPerSecond.of(35));
             DISTANCE_TO_RPS.put(Meters.of(2.69), RotationsPerSecond.of(35));
-            DISTANCE_TO_RPS.put(Meters.of(2.95), RotationsPerSecond.of(40));
-            DISTANCE_TO_RPS.put(Meters.of(3.23), RotationsPerSecond.of(40));
+            DISTANCE_TO_RPS.put(Meters.of(2.95), RotationsPerSecond.of(39));//old 40
+            DISTANCE_TO_RPS.put(Meters.of(3.23), RotationsPerSecond.of(39));//old 40
             DISTANCE_TO_RPS.put(Meters.of(3.46), RotationsPerSecond.of(40));
             DISTANCE_TO_RPS.put(Meters.of(3.59), RotationsPerSecond.of(42));
             DISTANCE_TO_RPS.put(Meters.of(3.82), RotationsPerSecond.of(42));
