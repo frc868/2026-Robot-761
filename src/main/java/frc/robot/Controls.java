@@ -43,6 +43,7 @@ public class Controls {
 
                 joystick.triggerHardPress()
                                 .whileTrue(superstructure.shootAnywhereCommand(() -> joystick.getStickX()));
+                joystick.triggerHardPress().onFalse(intake.setVoltageCommand(()->Units.Volts.of(-3)).withTimeout(0.5));
 
                 // BREAK
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -74,9 +75,7 @@ public class Controls {
                 joystick.bottomHatLeft().toggleOnTrue(intake.runRollersCommand());
 
                 joystick.bottomHatButton().onTrue(superstructure.bobIntakeCommand());
-                joystick.bottomHatUp().whileTrue(superstructure.outTakeCommand());
-                joystick.bottomHatUp().toggleOnFalse(intake.runRollersCommand());
-
+                
         }
 
         public static void configureControlsSim(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,

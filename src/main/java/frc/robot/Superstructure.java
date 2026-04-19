@@ -284,11 +284,11 @@ public class Superstructure {
                 double dx = hubPose.getX() - robotPosition.getX();
                 double dy = hubPose.getY() - robotPosition.getY();
                 
-                        double deadband = MathUtil.applyDeadband(adjustment.get(), 0.1);
+                        double deadband = MathUtil.applyDeadband(adjustment.get(), 0.05);
                 // atan2 x      ][\already returns radians
                 double radians = Math.atan2(dy, dx);
                 double degrees = radians * (180 / Math.PI);
-                double degreeAdjustment = deadband * -10;
+                double degreeAdjustment = deadband * -3;
 
                 degrees = degrees + degreeAdjustment;
 
