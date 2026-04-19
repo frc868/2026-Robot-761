@@ -50,9 +50,9 @@ public class Vision extends SubsystemBase implements BaseVision {
                 // front (highest on tower)
                 new Transform3d(
                         new Translation3d(
-                                0.33134504817576,
-                                0.22913578712024,
-                                0.37249096604764),
+                                0.31419,
+                                0.2371,
+                                0.36),
                         new Rotation3d(0, Units.degreesToRadians(-15),
                                 Units.degreesToRadians(65 - 90))),
 
@@ -67,9 +67,9 @@ public class Vision extends SubsystemBase implements BaseVision {
                 // RIGHT
                 new Transform3d(
                         new Translation3d(
-                                0.2947392187972,
-                                -0.31229504817581,
-                                0.27406596604764),
+                                0.28674,
+                                -0.29514,
+                                0.26899),
                         new Rotation3d(0, Units.degreesToRadians(-15),
                                 Units.degreesToRadians(25 - 90))),
         };

@@ -61,7 +61,8 @@ public class Controls {
                                 .onTrue(superstructure.deployIntakeCommand());
 
                 // BREAK
-
+                joystick.centerBottomHatRight()
+                                .whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(30)));
                 joystick.centerBottomHatDown().toggleOnTrue(superstructure.outTakeCommand());
 
                 // BREAK

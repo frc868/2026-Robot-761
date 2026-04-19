@@ -6,6 +6,7 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -244,8 +245,8 @@ public class Superstructure {
                                 Math.cos(drivetrain.drivetrain.getRawYaw().in(Units.Radians)));
 
                 double[] targets = Utils.shouldFlipValueToRed()
-                                ? new double[] { Math.PI, 0.0 } // flipped: 0→π, π→0
-                                : new double[] { 0.0, Math.PI };
+                                ? new double[] { 0.0, Math.PI } // flipped: 0→π, π→0
+                                : new double[] { Math.PI, 0.0 };
 
                 double chosen = targets[0];
                 double minDist = Double.MAX_VALUE;
@@ -282,11 +283,12 @@ public class Superstructure {
 
                 double dx = hubPose.getX() - robotPosition.getX();
                 double dy = hubPose.getY() - robotPosition.getY();
-
-                // atan2 already returns radians
+                
+                        double deadband = MathUtil.applyDeadband(adjustment.get(), 0.1);
+                // atan2 x      ][\already returns radians
                 double radians = Math.atan2(dy, dx);
                 double degrees = radians * (180 / Math.PI);
-                double degreeAdjustment = adjustment.get() * -5;
+                double degreeAdjustment = deadband * -10;
 
                 degrees = degrees + degreeAdjustment;
 
