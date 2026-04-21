@@ -60,11 +60,15 @@ public class Controls {
 
                 joystick.centerTopHatDown()
                                 .onTrue(superstructure.deployIntakeCommand());
-
+                
                 // BREAK
-                joystick.centerBottomHatRight()
-                                .whileTrue(shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(30)));
-                joystick.centerBottomHatDown().toggleOnTrue(superstructure.outTakeCommand());
+             
+                joystick.centerBottomHatUp().onTrue(arm.moveToArbitraryPositionCommand(()->Units.Degrees.of(80)));
+                joystick.centerBottomHatLeft().onTrue(arm.moveToPositionCommand(()->Arm.Constants.Position.DEPLOY));
+                joystick.centerBottomHatDown().onTrue(superstructure.bobIntakeCommandClosed());
+
+                joystick.centerBottomHatRight().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(joystick.getStickX()*2)));
+
 
                 // BREAK
                 joystick.bottomHatRight()
@@ -72,6 +76,10 @@ public class Controls {
                                 .whileTrue(drivetrain.controlledRotateCommand(
                                                 () -> superstructure.alignTrenchAngle()));
 
+
+
+
+                                                
                 joystick.bottomHatLeft().toggleOnTrue(intake.runRollersCommand());
 
                 joystick.bottomHatButton().onTrue(superstructure.bobIntakeCommand());

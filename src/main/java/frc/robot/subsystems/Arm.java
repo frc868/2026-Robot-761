@@ -57,10 +57,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         public static final double GEAR_RATIO = 23.0;
         public static final Angle TOLERANCE = Degrees.of(5);
 
-        public static final double kG = 0.94; //TODO retune kg when possible
+        public static final double kG = 1.05; //TODO retune kg when possible
         public static final double kS = 0.05;
-        public static final double kV = 7.25;
-        public static final double kA = 0.11;
+        public static final double kV = 50.25; //7.25
+        public static final double kA = 4.11;
 
         public static final double kP = 100;
         public static final double kI = 0;

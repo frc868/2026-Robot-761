@@ -130,11 +130,11 @@ public class Superstructure {
 
         public Command bobIntakeCommandClosed() {
                 return Commands.sequence(
-                                arm.moveToPositionCommand(() -> Arm.Constants.Position.STOW)
-                                                .withTimeout(1),
+                                arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY)
+                                                ,
 
-                                arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(50))
-                                                .withTimeout(1),
+                                arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(80))
+                                                ,
 
                                 Commands.waitSeconds(0.5)).repeatedly();
         }
