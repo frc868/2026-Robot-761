@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import frc.robot.subsystems.*;
+import frc.robot.subsystems.LEDs.LEDState;
 
 @LoggedObject
 public class HoundBrian {
@@ -24,13 +25,13 @@ public class HoundBrian {
         public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, LEDs leds) {
 
                 new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                drivetrain.resetGyroCommand().ignoringDisable(true));
+                                drivetrain.resetGyroCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));
 
                 new Trigger(pivotButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                pivot.resetPositionCommand().ignoringDisable(true));
+                                pivot.resetPositionCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));
 
                 new Trigger(armButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                arm.resetPositionCommand().ignoringDisable(true));
+                                arm.resetPositionCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));
 
         }
 }

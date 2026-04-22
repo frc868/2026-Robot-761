@@ -73,8 +73,7 @@ public class Controls {
                 // BREAK
                 joystick.bottomHatRight()
 
-                                .whileTrue(drivetrain.controlledRotateCommand(
-                                                () -> superstructure.alignTrenchAngle()));
+                                .whileTrue(drivetrain.controlledRotateCommand(()->Units.Degrees.of(180)));
 
 
 
