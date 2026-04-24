@@ -17,13 +17,21 @@ public class Constants {
         // 147.67
         // 14.300
         // 5.8
+
+        /**
+         * Robot relative translations for the middle center between the two shooters
+         * relative to the robot using the wpilib coordinate system
+         * @see https://docs.wpilib.org/en/stable/docs/software/basic-programming/coordinate-system.html
+         */
         public static final class Shooter_Offsets {
 
                 public static final Distance SHOOTERX_OFFSET = Units.Inches.of(7.9013);
                 public static final Distance SHOOTERY_OFFSET = Units.Inches.of(0.4375);
                 public static final Distance SHOOTERZ_OFFSET = Units.Inches.of(16.953);
         }
-        
+        /**
+         * All control inputs
+         */
         public static final class Controls {
                 public static final double DRIVE_SLEW = 3.0;
                 public static final double STEER_SLEW = 6.0;
@@ -40,27 +48,25 @@ public class Constants {
                 public static final double AUTO_SHOOT_TIME = 5.5;
                 public static final double SHOOT_ALIGN_TOLERANCE_DEG = 2;
         }
+
         public static class FIELD_CONSTANTS {
+                //Field dimensions as distances
                 public static final Distance FIELD_LENGTH = Units.Inches.of(651.22);
                 public static final Distance FIELD_WIDTH = Units.Inches.of(317.69);
-
+                //Field dimensions as doubles
                 public static final double FIELD_WIDTH_METERS = FIELD_CONSTANTS.FIELD_WIDTH.in(Units.Meters);
                 public static final double FIELD_LENGTH_METERS = FIELD_CONSTANTS.FIELD_LENGTH.in(Units.Meters);
-
+                //Hub pose locations for aligning shoot
                 public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84),
                                 Inches.of(72.0),
                                 new Rotation3d());
                 public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84),
                                 Inches.of(72.0),
-                                new Rotation3d());             
+                                new Rotation3d());
         }
-                public static final Pose2d AUTO_LEFT_SETPOS = new Pose2d(
-                        Units.Meters.of(1.79 ),
-                        Units.Meters.of(5.15),
-                        new Rotation2d(Units.Degrees.of(-20.77)));
 
-
-
+        //just ignore everything below this, its mostly old stuff
+        
         // ---- TRENCH CONSTANTS (HARDCODED) ----
         // Assumes FIELD_LENGTH = 16.54175 m
         // Assumes FIELD_WIDTH = 8.0137 m
@@ -96,9 +102,8 @@ public class Constants {
                         Units.Meters.of(14.3),
                         Units.Meters.of(5.8),
                         new Rotation2d(Units.Degrees.of(-139.67)));
-        
 
-        //STATIC SHOOT POSITIONS
+        // STATIC SHOOT POSITIONS
         public static final Pose2d RED_RIGHT = Utils.shouldFlipValueToRed()
                         ? RED_RIGHT_BASE
                         : Reflector.reflectPose2d(RED_RIGHT_BASE, FIELD_CONSTANTS.FIELD_LENGTH_METERS);

@@ -138,7 +138,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
-                            log.motor("shooter_motors")
+                            log.motor("feeder_motors")
                                     .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
                                             Volts))
                                     .angularPosition(sysIdPositionMeasure.mut_replace(

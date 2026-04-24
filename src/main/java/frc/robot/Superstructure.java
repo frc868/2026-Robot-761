@@ -152,7 +152,7 @@ public class Superstructure {
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
                 intake.setVoltageCommand(() -> Units.Volts
                         .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-                feeder.reverseRollersCommand());
+                feeder.reverseRollersCommand()).withName("superstructure.prepShootCommand");
     }
 
     /**
@@ -170,7 +170,7 @@ public class Superstructure {
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
                 intake.setVoltageCommand(() -> Units.Volts
                         .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-                feeder.reverseRollersCommand());
+                feeder.reverseRollersCommand()).withName("superstructure.prepAutoShootCommand");
     }
 
     /**
@@ -202,7 +202,8 @@ public class Superstructure {
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(
                                 getHubDistance())),
                 pivot.moveToArbitraryPositionCommand(
-                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())))
+                .withName("superstructure.shootAnywhereCommand");
     }
 
     /**
@@ -225,7 +226,8 @@ public class Superstructure {
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(
                                 getHubDistance())),
                 pivot.moveToArbitraryPositionCommand(
-                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())))
+                .withName("superstructure.shootAnywhereAutoCommand");
     }
 
     /**
@@ -240,7 +242,8 @@ public class Superstructure {
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
                 intake.runRollersCommand(),
                 hopper.runRollersCommand(),
-                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly());
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly())
+                .withName("superstructure.shootSequenceCommand");
 
     }
 
@@ -255,7 +258,7 @@ public class Superstructure {
 
                 arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(80)),
 
-                Commands.waitSeconds(0.5)).repeatedly();
+                Commands.waitSeconds(0.5)).repeatedly().withName("superstructure.bobIntakeCommandClosed");
     }
 
     /**
@@ -271,7 +274,8 @@ public class Superstructure {
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.15 * 12))
                         .withTimeout(0.25),
                 Commands.waitSeconds(0.5)
-                        .repeatedly());
+                        .repeatedly())
+                .withName("superstructure.bobIntakeCommand");
 
     }
 
@@ -285,7 +289,8 @@ public class Superstructure {
                 intake.reverseRollersCommand(),
                 feeder.reverseRollersCommand(),
                 hopper.reverseRollersCommand(),
-                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(-10)));
+                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(-10)))
+                .withName("superstructure.outTakeCommand");
     }
 
     /**
@@ -306,7 +311,8 @@ public class Superstructure {
                         () -> Shooter.Constants.DISTANCE_TO_RPS.get(
                                 getHubDistance())),
                 pivot.moveToArbitraryPositionCommand(
-                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())))
+                .withName("superstructure.shootSomewhereCommand");
     }
 
     /**
@@ -401,6 +407,7 @@ public class Superstructure {
     /**
      * Finds the closest way to align the robot to 0 or 180 degrees to go under the
      * trench or just for basic alignment
+     * 
      * @return angle to go to
      */
     public Angle alignTrenchAngle() {
@@ -443,6 +450,7 @@ public class Superstructure {
 
         return Units.Meters.of(distanceTargetPosition);
     }
+
     /**
      * 
      * @param adjustment manual adjustment for the angle
@@ -470,6 +478,7 @@ public class Superstructure {
 
         return Units.Degrees.of(degrees);
     }
+
     /**
      * 
      * @return i sure wonder what this does
@@ -491,6 +500,7 @@ public class Superstructure {
 
         return Units.Radians.of(deltaRadians);
     }
+
     /**
      * 
      * @return this shouldnt need a javadoc

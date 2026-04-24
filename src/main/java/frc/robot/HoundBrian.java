@@ -23,6 +23,7 @@ public class HoundBrian {
         private final DigitalInput coastSwitch = new DigitalInput(6);
 
         public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, LEDs leds) {
+                //triggers that reset position of x subsystem with an led flash
 
                 new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                                 drivetrain.resetGyroCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));

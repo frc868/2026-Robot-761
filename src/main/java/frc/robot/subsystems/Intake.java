@@ -81,7 +81,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
             rightMotor.setControl(voltageRequest.withOutput(voltage.get()));
         }, () -> {
             stop();
-        }).withName("Feeder.runRollersCommand");
+        }).withName("Intake.setVoltageCommand");
     }
 
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
@@ -100,7 +100,7 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
         }, () -> {
             stop();
-        }).withName("Intake.runRollersCommand");
+        }).withName("Intake.runRollersAutoCommand");
     }
 
     public Command runRollersCommand() {

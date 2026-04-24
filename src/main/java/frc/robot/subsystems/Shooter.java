@@ -95,7 +95,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             DISTANCE_TO_RPS.put(Meters.of(2.15), RotationsPerSecond.of(35));
             DISTANCE_TO_RPS.put(Meters.of(2.69), RotationsPerSecond.of(35));
             DISTANCE_TO_RPS.put(Meters.of(2.8), RotationsPerSecond.of(36));
-
             DISTANCE_TO_RPS.put(Meters.of(2.95), RotationsPerSecond.of(38));// old 40
             DISTANCE_TO_RPS.put(Meters.of(3.23), RotationsPerSecond.of(38));// old 40
             DISTANCE_TO_RPS.put(Meters.of(3.46), RotationsPerSecond.of(38.5));
@@ -113,9 +112,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             10.0);
 
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
-            .withUseTimesync(true);
+            .withUseTimesync(false);
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(false);
 
     @Log
     private TalonFX leftMotor = new TalonFX(LEFT_CAN_ID, "canivore");
