@@ -19,7 +19,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import static com.techhounds.houndutil.houndlib.leds.LEDPatterns.*;
 import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 
-@SuppressWarnings("unused")
 
 /**
  * Simple LED section implementation using WPILib AddressableLED.
@@ -32,9 +31,8 @@ public class LEDs extends SubsystemBase {
         // TODO Not finished will have more LEDS
         // Note values can be intertwined, doesn't have to be a just sections, mix and
         // mash section indexes
-        HOPPER_LEFT(0, 25, false),
-        HOPPER_RIGHT(26, 50, false),
-        ALL(0, 50, true);
+        HOPPER_LEFT(0, 32, false),
+        ALL(0, 32, true);
 
         private final int startIdx;
         private final int endIdx;
@@ -72,7 +70,7 @@ public class LEDs extends SubsystemBase {
     }
 
     public static final int PORT = 6;
-    public static final int LENGTH = 50;
+    public static final int LENGTH = 32;
     public static final List<LEDState> DEFAULT_STATES = List.of(LEDState.FIRE);
 
     private AddressableLED leds = new AddressableLED(6);
@@ -86,30 +84,25 @@ public class LEDs extends SubsystemBase {
     public enum LEDState {
         // States
         READY_TO_SHOOT(// make it green
-                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT),
-                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_RIGHT)),
+                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT)),
         AUTO_SHOOT_DISABLED(),
 
         // STATUSES
         CALIB(// Will have more colors for the different sections
                 solid(Color.kRed, LEDSection.HOPPER_LEFT),
 
-                solid(Color.kYellow, LEDSection.HOPPER_LEFT),
-                solid(Color.kRed, LEDSection.HOPPER_RIGHT)),
+                solid(Color.kYellow, LEDSection.HOPPER_LEFT)),
 
         MANUAL_DRIVING_OVERRIDE(
-                breathe(Color.kRed, 0.5, 0, 255, LEDSection.HOPPER_LEFT),
-                breathe(Color.kRed, 0.5, 0, 255, LEDSection.HOPPER_RIGHT)),
+                breathe(Color.kRed, 0.5, 0, 255, LEDSection.HOPPER_LEFT)),
         LOCK_TO_LINE_OVERRIDE(
-                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.HOPPER_LEFT),
-                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.HOPPER_RIGHT)),
+                breathe(Color.kYellow, 0.5, 0, 255, LEDSection.HOPPER_LEFT)),
 
         HOUNDBRIAN_CLICK(solid(Color.kYellow, LEDSection.ALL)),
 
         // Will have more Uninitialized things bc we haven't finished all the sections
         DRIVETRAIN_UNINITIALIZED(
-                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT),
-                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_RIGHT)),
+                breathe(Color.kRed, 3, 0, 255, LEDSection.HOPPER_LEFT)),
 
         READY_TO_SCORE(solid(Color.kGreen, LEDSection.ALL)),
 
@@ -119,14 +112,9 @@ public class LEDs extends SubsystemBase {
                         List.of(Color.kBlack, Color.kDarkBlue, Color.kBlue, Color.kGreen,
                                 Color.kLightGreen,
                                 Color.kWhite),
-                        LEDSection.HOPPER_LEFT),
-                fire2012Palette(0.8, 0.4,
-                        List.of(Color.kBlack, Color.kDarkBlue, Color.kBlue, Color.kGreen,
-                                Color.kLightGreen,
-                                Color.kWhite),
-                        LEDSection.HOPPER_RIGHT)),
+                        LEDSection.HOPPER_LEFT));
 
-        GOLD_WAVE(wave(new Color("#FBBF05"), 25, 10, 50, 150, LEDSection.ALL));
+        // GOLD_WAVE(wave(new Color("#FBBF05"), 25, 10, 50, 150, LEDSection.ALL));
 
         private List<Consumer<AddressableLEDBuffer>> bufferConsumers;
 
@@ -149,7 +137,7 @@ public class LEDs extends SubsystemBase {
         loadingNotifier = new Notifier(() -> updateLoadingLEDs());
         loadingNotifier.startPeriodic(0.02);
 
-        setDefaultCommand(requestStateCommand(LEDState.FIRE));
+        setDefaultCommand(updateBufferCommand());
     }
 
     /**

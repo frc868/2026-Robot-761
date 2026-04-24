@@ -92,8 +92,8 @@ public class RobotContainer {
           .addRoutine(Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      AutoManager.getInstance()
-          .addRoutine(Autos.DepotNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      // AutoManager.getInstance()
+      //     .addRoutine(Autos.DepotNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.NeutralDepot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance().addRoutine(
