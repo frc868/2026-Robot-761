@@ -79,8 +79,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double kV = 4.75;
         public static final double kA = 0.22;
 
-        public static final double kP = 75
-        ; //TODO lower kp
+        public static final double kP = 75; //TODO lower kp
         public static final double kI = 0;
         public static final double kD = 0;
 
@@ -179,7 +178,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         // setDefaultCommand(moveToCurrentGoalCommand());
 
-        music.addInstrument(motor, 8);
+        music.addInstrument(motor, 7);
 
     }
 

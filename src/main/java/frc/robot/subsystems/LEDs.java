@@ -149,7 +149,7 @@ public class LEDs extends SubsystemBase {
         loadingNotifier = new Notifier(() -> updateLoadingLEDs());
         loadingNotifier.startPeriodic(0.02);
 
-        setDefaultCommand(updateBufferCommand());
+        setDefaultCommand(requestStateCommand(LEDState.FIRE));
     }
 
     /**

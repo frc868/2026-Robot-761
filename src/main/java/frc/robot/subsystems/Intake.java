@@ -61,7 +61,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
 
-        music.addInstrument(leftMotor, 3);
+        music.addInstrument(leftMotor, 6);
+        music.addInstrument(rightMotor, 7);
 
     }
 
@@ -94,17 +95,18 @@ public class Intake extends SubsystemBase implements BaseIntake {
 
     public Command runRollersAutoCommand() {
         return startEnd(() -> {
-            leftMotor.setControl(voltageRequest.withOutput(12*1));
-            rightMotor.setControl(voltageRequest.withOutput(12*1));
+            leftMotor.setControl(voltageRequest.withOutput(12 * 1));
+            rightMotor.setControl(voltageRequest.withOutput(12 * 1));
 
         }, () -> {
             stop();
         }).withName("Intake.runRollersCommand");
     }
+
     public Command runRollersCommand() {
         return startEnd(() -> {
-            leftMotor.setControl(voltageRequest.withOutput(12*0.8));
-            rightMotor.setControl(voltageRequest.withOutput(12*0.8));
+            leftMotor.setControl(voltageRequest.withOutput(12 * 0.8));
+            rightMotor.setControl(voltageRequest.withOutput(12 * 0.8));
 
         }, () -> {
             stop();

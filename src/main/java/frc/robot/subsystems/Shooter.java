@@ -203,7 +203,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Override
     public void periodic() {
         shooterTestingVelocityRPS.get();
-
     }
 
     /** Update simulation specific stuff */

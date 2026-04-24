@@ -1,7 +1,9 @@
 package frc.robot;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
+import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
@@ -14,316 +16,491 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.subsystems.*;
+import frc.robot.subsystems.Arm;
+import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Hopper;
+import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.Pivot;
+import frc.robot.subsystems.Shooter;
 
 @LoggedObject
 public class Superstructure {
-        private final Drivetrain drivetrain;
-        private final Shooter shooter;
-        private final Arm arm;
-        private final Pivot pivot;
-        private final Intake intake;
-        private final Hopper hopper;
-        private final Feeder feeder;
+    private final Drivetrain drivetrain;
+    private final Shooter shooter;
+    private final Arm arm;
+    private final Pivot pivot;
+    private final Intake intake;
+    private final Hopper hopper;
+    private final Feeder feeder;
 
-        @Log
-        public final Trigger isReadyToShoot;
+    @Log
+    public final Trigger isReadyToShoot;
 
-        @Log
-        public final Trigger isInTrench;
+    @Log
+    public final Trigger isInTrench;
 
-        @Log
-        public final Trigger shooterInitialized;
+    @Log
+    public final Trigger shooterInitialized;
 
-        Superstructure(Drivetrain drivetrain, Shooter shooter, Arm arm, Pivot pivot, Intake intake, Hopper hopper,
-                        Feeder feeder) {
+    @Log
+    public final Trigger isAllianceHubActive;
 
-                this.drivetrain = drivetrain;
-                this.shooter = shooter;
-                this.arm = arm;
-                this.pivot = pivot;
-                this.intake = intake;
-                this.hopper = hopper;
-                this.feeder = feeder;
+    @Log
+    public final Trigger isAlignedToShoot;
 
-                isReadyToShoot = drivetrain.isAtGoal;
+    Superstructure(Drivetrain drivetrain, Shooter shooter, Arm arm, Pivot pivot, Intake intake, Hopper hopper,
+            Feeder feeder) {
 
-                isInTrench = new Trigger(() -> isInAnyTrench());
+        this.drivetrain = drivetrain;
+        this.shooter = shooter;
+        this.arm = arm;
+        this.pivot = pivot;
+        this.intake = intake;
+        this.hopper = hopper;
+        this.feeder = feeder;
 
-                shooterInitialized = new Trigger(() -> pivot.getInitialized());
+        isReadyToShoot = drivetrain.isAtGoal;
 
-        }
+        isInTrench = new Trigger(() -> isInAnyTrench());
 
-        public Command prepShootCommand() {
-                return Commands.parallel(
-                                drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
+        shooterInitialized = new Trigger(() -> pivot.getInitialized());
 
-                                shooter.spinAtVelocityCommand(
-                                                () -> Shooter.Constants.DISTANCE_TO_RPS.get(
-                                                                getHubDistance())),
-                                pivot.moveToArbitraryPositionCommand(
-                                                () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
-                                intake.setVoltageCommand(() -> Units.Volts
-                                                .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-                                feeder.reverseRollersCommand());
-        }
+        isAlignedToShoot = new Trigger(() -> EqualsUtil.epsilonEquals(drivetrain.drivetrain.getRotation().getDegrees(),
+                getFaceHubAngle().in(Units.Degrees), Constants.MechanismConstants.SHOOT_ALIGN_TOLERANCE_DEG));
 
-        public Command prepAutoShootCommand() {
-                return Commands.parallel(
-                                shooter.spinAtVelocityCommand(
-                                                () -> Shooter.Constants.DISTANCE_TO_RPS.get(
-                                                                getHubDistance())),
-                                pivot.moveToArbitraryPositionCommand(
-                                                () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
-                                intake.setVoltageCommand(() -> Units.Volts
-                                                .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-                                feeder.reverseRollersCommand());
-        }
+        // Lifted directly from 868 which was lifted from wpilib docs
+        isAllianceHubActive = new Trigger(() -> { // TODO needs overrides if we want to use it
+            Optional<Alliance> alliance = DriverStation.getAlliance();
+            // If we have no alliance, we cannot be enabled, therefore no hub.
+            if (alliance.isEmpty()) {
+                return false;
+            }
+            // Hub is always enabled in autonomous.
+            if (DriverStation.isAutonomousEnabled()) {
+                return true;
+            }
+            // At this point, if we're not teleop enabled, there is no hub.
+            if (!DriverStation.isTeleopEnabled()) {
+                return false;
+            }
 
-        public Command shootAnywhereCommand(Supplier<Double> adjustment) {
-                return Commands.parallel(
-                                drivetrain.controlledRotateCommand(() -> getFaceHubAngle(adjustment)).repeatedly(),
-
-                                feeder.runRollersCommand(),
-                                hopper.runRollersCommand(),
-                                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
-                                intake.setVoltageCommand(() -> Units.Volts
-                                                .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-
-                                shooter.spinAtVelocityCommand(
-                                                () -> Shooter.Constants.DISTANCE_TO_RPS.get(
-                                                                getHubDistance())),
-                                pivot.moveToArbitraryPositionCommand(
-                                                () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
-        }
-
-        public Command shootAnywhereAutoCommand() {
-                return Commands.parallel(
-                                drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
-                                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0),
-                                feeder.runRollersCommand(),
-                                hopper.runRollersCommand(),
-                                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
-                                intake.setVoltageCommand(() -> Units.Volts
-                                                .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-
-                                shooter.spinAtVelocityCommand(
-                                                () -> Shooter.Constants.DISTANCE_TO_RPS.get(
-                                                                getHubDistance())),
-                                pivot.moveToArbitraryPositionCommand(
-                                                () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
-        }
-
-        public Command shootSequenceCommand() {
-                return Commands.parallel(
-                                // Commands.waitUntil(isReadyToShoot),
-                                feeder.runRollersCommand(),
-                                shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
-                                intake.runRollersCommand(),
-                                hopper.runRollersCommand(),
-                                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly());
-
-        }
-
-        public Command bobIntakeCommandClosed() {
-                return Commands.sequence(
-                                arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY)
-                                                ,
-
-                                arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(80))
-                                                ,
-
-                                Commands.waitSeconds(0.5)).repeatedly();
-        }
-
-        public Command bobIntakeCommand() {
-                return Commands.sequence(
-                                arm.setVoltageCommand(() -> Units.Volts.of(12))
-                                                .withTimeout(0.25), // old .35
-
-                                arm.setVoltageCommand(() -> Units.Volts.of(-0.15 * 12))
-                                                .withTimeout(0.25),
-                                Commands.waitSeconds(0.5)
-                                                .repeatedly());
-
-        }
-
-        public Command outTakeCommand() {
-                return Commands.parallel(
-                                intake.reverseRollersCommand(),
-                                feeder.reverseRollersCommand(),
-                                hopper.reverseRollersCommand(),
-                                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(-10)));
-        }
-
-        public Command shootSomewhereCommand() {
-                return Commands.parallel(
-                                feeder.runRollersCommand(),
-                                hopper.runRollersCommand(),
-                                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
-                                intake.setVoltageCommand(() -> Units.Volts
-                                                .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-
-                                shooter.spinAtVelocityCommand(
-                                                () -> Shooter.Constants.DISTANCE_TO_RPS.get(
-                                                                getHubDistance())),
-                                pivot.moveToArbitraryPositionCommand(
-                                                () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
-        }
-
-        public Pose2d alignStaticShoot() {
-
-                boolean isRed = Utils.shouldFlipValueToRed();
-
-                Pose2d pose1 = isRed ? Constants.RED_LEFT : Constants.BLUE_LEFT;
-                Pose2d pose2 = isRed ? Constants.RED_RIGHT : Constants.BLUE_RIGHT;
-                Pose2d currentPose = drivetrain.drivetrain.getPose();
-
-                double distToPose1 = currentPose.getTranslation().getDistance(pose1.getTranslation());
-                double distToPose2 = currentPose.getTranslation().getDistance(pose2.getTranslation());
-
-                Pose2d chosenPose = (distToPose1 <= distToPose2) ? pose1 : pose2;
-
-                return chosenPose;
-        }
-
-        public Pose2d getClosestPointOnShootingArc() {
-
-                Pose2d robotPose = drivetrain.drivetrain.getPose();
-                Pose3d hubPose = getHubPose();
-
-                Translation2d hub = new Translation2d(
-                                hubPose.getX(),
-                                hubPose.getY());
-
-                // Use one of your preset points to define the radius
-                Translation2d referencePoint = Utils.shouldFlipValueToRed()
-                                ? Constants.RED_RIGHT_BASE.getTranslation()
-                                : Constants.BLUE_RIGHT.getTranslation();
-
-                double radius = hub.getDistance(referencePoint);
-                // Vector from hub to robot
-                Translation2d robotToHub = robotPose.getTranslation().minus(hub);
-
-                // Normalize and scale to arc radius
-                Translation2d projected = robotToHub
-                                .div(robotToHub.getNorm()) // normalize
-                                .times(radius) // scale to arc
-                                .plus(hub); // move back to field coords
-
-                // Make robot face the hub
-                Rotation2d heading = hub.minus(projected).getAngle();
-
-                return new Pose2d(projected, heading);
-        }
-
-        public Command retractIntakeCommand() {
-                return arm.setVoltageCommand(() -> Units.Volts.of(3))
-                                .withTimeout(0.7);
-        }
-
-        public Command deployIntakeCommand() {
-                return arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.3);
-        }
-
-        public boolean isInAnyTrench() {
-                Pose2d pose = drivetrain.drivetrain.getPose();
-
-                return Constants.RED_LEFT_TRENCH.isInRect(pose)
-                                || Constants.RED_RIGHT_TRENCH.isInRect(pose)
-                                || Constants.BLUE_RIGHT_TRENCH.isInRect(pose)
-                                || Constants.BLUE_LEFT_TRENCH.isInRect(pose);
-        }
-
-        // Copy pasted by yours truely, chatgpt
-        public Angle alignTrenchAngle() {
-                double robotRadians = Math.atan2(
-                                Math.sin(drivetrain.drivetrain.getRawYaw().in(Units.Radians)),
-                                Math.cos(drivetrain.drivetrain.getRawYaw().in(Units.Radians)));
-
-                double[] targets = Utils.shouldFlipValueToRed()
-                                ? new double[] { 0.0, Math.PI } // flipped: 0→π, π→0
-                                : new double[] { Math.PI, 0.0 };
-
-                double chosen = targets[0];
-                double minDist = Double.MAX_VALUE;
-
-                for (double target : targets) {
-                        double dist = Math.abs(Math.atan2(
-                                        Math.sin(robotRadians - target),
-                                        Math.cos(robotRadians - target)));
-                        if (dist < minDist) {
-                                minDist = dist;
-                                chosen = target;
-                        }
+            // We're teleop enabled, compute.
+            double matchTime = DriverStation.getMatchTime();
+            String gameData = DriverStation.getGameSpecificMessage();
+            // If we have no game data, we cannot compute, assume hub is active, as its
+            // likely early in teleop.
+            if (gameData.isEmpty()) {
+                return true;
+            }
+            boolean redInactiveFirst = false;
+            switch (gameData.charAt(0)) {
+                case 'R' -> redInactiveFirst = true;
+                case 'B' -> redInactiveFirst = false;
+                default -> {
+                    // If we have invalid game data, assume hub is active.
+                    return true;
                 }
+            }
 
-                return Units.Radians.of(chosen);
+            // Shift was is active for blue if red won auto, or red if blue won auto.
+            boolean shift1Active = switch (alliance.get()) {
+                case Red -> !redInactiveFirst;
+                case Blue -> redInactiveFirst;
+            };
+
+            if (matchTime > 130) {
+                // Transition shift, hub is active.
+                return true;
+            } else if (matchTime > 105) {
+                // Shift 1
+                return shift1Active;
+            } else if (matchTime > 80) {
+                // Shift 2
+                return !shift1Active;
+            } else if (matchTime > 55) {
+                // Shift 3
+                return shift1Active;
+            } else if (matchTime > 30) {
+                // Shift 4
+                return !shift1Active;
+            } else {
+                // End game, hub always active.
+                return true;
+            }
+        });
+    }
+
+    /**
+     * Creates a command that gets all subsystems ready to shoot
+     * 
+     * @return the command
+     */
+    public Command prepShootCommand() {
+        return Commands.parallel(
+                drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+                feeder.reverseRollersCommand());
+    }
+
+    /**
+     * Creates a command that gets the robot ready to shoot during auto, only
+     * difference is the lack of drivetrain alignment
+     * 
+     * @return the command
+     */
+    public Command prepAutoShootCommand() {
+        return Commands.parallel(
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+                feeder.reverseRollersCommand());
+    }
+
+    /**
+     * Command that runs everything to shoot during teleop
+     * 
+     * @param adjustment stickX adjustment to adjust robot angle manually if the
+     *                   shooting is off
+     * @return the command
+     */
+    public Command shootAnywhereCommand(Supplier<Double> adjustment) {
+        return Commands.parallel(
+                // make drivetrain wheel lock unless its not within rotation tolerance
+
+                Commands.either(
+                        drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
+                        drivetrain.wheelLockCommand().repeatedly(),
+                        () -> isAlignedToShoot.getAsBoolean()),
+
+                // drivetrain.controlledRotateCommand(() ->
+                // getFaceHubAngle(adjustment)).repeatedly(),
+
+                feeder.runRollersCommand(),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+    }
+
+    /**
+     * Creates a command that runs everything to shoot during auto, esentially the
+     * same thing as teleop except it runs teleopdrive on its own
+     * 
+     * @return the commmand
+     */
+    public Command shootAnywhereAutoCommand() {
+        return Commands.parallel(
+                drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
+                drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0),
+                feeder.runRollersCommand(),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+    }
+
+    /**
+     * runs a command to run everything to simply shoot, no spinup, good for
+     * shooting at people (with gracious proffesionalism)
+     * 
+     * @return
+     */
+    public Command shootSequenceCommand() {
+        return Commands.parallel(
+                feeder.runRollersCommand(),
+                shooter.spinAtVelocityCommand(() -> Shooter.Constants.NORMAL_SPEED),
+                intake.runRollersCommand(),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly());
+
+    }
+
+    /**
+     * experimental command to bob the intake in a closed loop
+     * 
+     * @return the command
+     */
+    public Command bobIntakeCommandClosed() {
+        return Commands.sequence(
+                arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY),
+
+                arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(80)),
+
+                Commands.waitSeconds(0.5)).repeatedly();
+    }
+
+    /**
+     * primary bobintake commmand which is currently open loop
+     * 
+     * @return the command
+     */
+    public Command bobIntakeCommand() {
+        return Commands.sequence(
+                arm.setVoltageCommand(() -> Units.Volts.of(12))
+                        .withTimeout(0.25), // old .35
+
+                arm.setVoltageCommand(() -> Units.Volts.of(-0.15 * 12))
+                        .withTimeout(0.25),
+                Commands.waitSeconds(0.5)
+                        .repeatedly());
+
+    }
+
+    /**
+     * runs a command to reverse everything to "spit" out balls
+     * 
+     * @return the command
+     */
+    public Command outTakeCommand() {
+        return Commands.parallel(
+                intake.reverseRollersCommand(),
+                feeder.reverseRollersCommand(),
+                hopper.reverseRollersCommand(),
+                shooter.spinAtVelocityCommand(() -> Units.RotationsPerSecond.of(-10)));
+    }
+
+    /**
+     * runs a command to shootwhere which is kinda broken cuz of distance stuff but
+     * who cares
+     * 
+     * @return the command
+     */
+    public Command shootSomewhereCommand() {
+        return Commands.parallel(
+                feeder.runRollersCommand(),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+
+                shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_RPS.get(
+                                getHubDistance())),
+                pivot.moveToArbitraryPositionCommand(
+                        () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())));
+    }
+
+    /**
+     * 
+     * @return a pose for preset shooting positions
+     */
+    public Pose2d alignStaticShoot() {
+
+        boolean isRed = Utils.shouldFlipValueToRed();
+
+        Pose2d pose1 = isRed ? Constants.RED_LEFT : Constants.BLUE_LEFT;
+        Pose2d pose2 = isRed ? Constants.RED_RIGHT : Constants.BLUE_RIGHT;
+        Pose2d currentPose = drivetrain.drivetrain.getPose();
+
+        double distToPose1 = currentPose.getTranslation().getDistance(pose1.getTranslation());
+        double distToPose2 = currentPose.getTranslation().getDistance(pose2.getTranslation());
+
+        Pose2d chosenPose = (distToPose1 <= distToPose2) ? pose1 : pose2;
+
+        return chosenPose;
+    }
+
+    /**
+     * 
+     * @return read the name
+     */
+    public Pose2d getClosestPointOnShootingArc() {
+
+        Pose2d robotPose = drivetrain.drivetrain.getPose();
+        Pose3d hubPose = getHubPose();
+
+        Translation2d hub = new Translation2d(
+                hubPose.getX(),
+                hubPose.getY());
+
+        // Use one of your preset points to define the radius
+        Translation2d referencePoint = Utils.shouldFlipValueToRed()
+                ? Constants.RED_RIGHT_BASE.getTranslation()
+                : Constants.BLUE_RIGHT.getTranslation();
+
+        double radius = hub.getDistance(referencePoint);
+        // Vector from hub to robot
+        Translation2d robotToHub = robotPose.getTranslation().minus(hub);
+
+        // Normalize and scale to arc radius
+        Translation2d projected = robotToHub
+                .div(robotToHub.getNorm()) // normalize
+                .times(radius) // scale to arc
+                .plus(hub); // move back to field coords
+
+        // Make robot face the hub
+        Rotation2d heading = hub.minus(projected).getAngle();
+
+        return new Pose2d(projected, heading);
+    }
+
+    /**
+     * creates a command that retracts intake with open loop
+     * 
+     * @return the command
+     */
+    public Command retractIntakeCommand() {
+        return arm.setVoltageCommand(() -> Units.Volts.of(3))
+                .withTimeout(0.7);
+    }
+
+    /**
+     * creates a command that deploys intake with open loop
+     * 
+     * @return the command
+     */
+    public Command deployIntakeCommand() {
+        return arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.3);
+    }
+
+    /**
+     * experimental trigger for detecting if the drivetrain is in the trench to auto
+     * align
+     * 
+     * @return read the dang name
+     */
+    public boolean isInAnyTrench() {
+        Pose2d pose = drivetrain.drivetrain.getPose();
+
+        return Constants.RED_LEFT_TRENCH.isInRect(pose)
+                || Constants.RED_RIGHT_TRENCH.isInRect(pose)
+                || Constants.BLUE_RIGHT_TRENCH.isInRect(pose)
+                || Constants.BLUE_LEFT_TRENCH.isInRect(pose);
+    }
+
+    // Copy pasted by yours truely, chatgpt
+    /**
+     * Finds the closest way to align the robot to 0 or 180 degrees to go under the
+     * trench or just for basic alignment
+     * @return angle to go to
+     */
+    public Angle alignTrenchAngle() {
+        double robotRadians = drivetrain.drivetrain.getRotation().getRadians();
+
+        double target0 = 0.0;
+        double target180 = Math.PI;
+
+        double distTo0 = Math.abs(Math.atan2(
+                Math.sin(robotRadians - target0),
+                Math.cos(robotRadians - target0)));
+
+        double distTo180 = Math.abs(Math.atan2(
+                Math.sin(robotRadians - target180),
+                Math.cos(robotRadians - target180)));
+        double chosen;
+        if (Utils.shouldFlipValueToRed()) {
+            chosen = (distTo0 < distTo180) ? target180 : target0;
+        } else {
+            chosen = (distTo0 < distTo180) ? target0 : target180;
+
         }
 
-        @Log
-        public Distance getHubDistance() {
-                Pose2d robotPosition = drivetrain.drivetrain.getPose();
-                Pose3d hubPose = getHubPose();
+        return Units.Radians.of(chosen);
+    }
 
-                double dx = Math.abs(hubPose.getX() - robotPosition.getX());
-                double dy = Math.abs(hubPose.getY() - robotPosition.getY());
+    @Log
+    /**
+     * 
+     * @return take a guess
+     */
+    public Distance getHubDistance() {
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
+        Pose3d hubPose = getHubPose();
 
-                double distanceTargetPosition = Math.hypot(dx, dy);
+        double dx = Math.abs(hubPose.getX() - robotPosition.getX());
+        double dy = Math.abs(hubPose.getY() - robotPosition.getY());
 
-                return Units.Meters.of(distanceTargetPosition);
+        double distanceTargetPosition = Math.hypot(dx, dy);
+
+        return Units.Meters.of(distanceTargetPosition);
+    }
+    /**
+     * 
+     * @param adjustment manual adjustment for the angle
+     * @return guess
+     */
+    public Angle getFaceHubAngle(Supplier<Double> adjustment) {
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
+        Pose3d hubPose = getHubPose();
+
+        double dx = hubPose.getX() - robotPosition.getX();
+        double dy = hubPose.getY() - robotPosition.getY();
+
+        double deadband = MathUtil.applyDeadband(adjustment.get(), 0.05);
+        // atan2 x ][\already returns radians
+        double radians = Math.atan2(dy, dx);
+        double degrees = radians * (180 / Math.PI);
+        double degreeAdjustment = deadband * -3;
+
+        degrees = degrees + degreeAdjustment;
+
+        // Flip if needed
+        if (Utils.shouldFlipValueToRed()) {
+            degrees += 180;
         }
 
-        public Angle getFaceHubAngle(Supplier<Double> adjustment) {
-                Pose2d robotPosition = drivetrain.drivetrain.getPose();
-                Pose3d hubPose = getHubPose();
+        return Units.Degrees.of(degrees);
+    }
+    /**
+     * 
+     * @return i sure wonder what this does
+     */
+    public Angle getFaceHubAngle() {
+        Pose2d robotPosition = drivetrain.drivetrain.getPose();
+        Pose3d hubPose = getHubPose();
 
-                double dx = hubPose.getX() - robotPosition.getX();
-                double dy = hubPose.getY() - robotPosition.getY();
-                
-                        double deadband = MathUtil.applyDeadband(adjustment.get(), 0.05);
-                // atan2 x      ][\already returns radians
-                double radians = Math.atan2(dy, dx);
-                double degrees = radians * (180 / Math.PI);
-                double degreeAdjustment = deadband * -3;
+        double dx = hubPose.getX() - robotPosition.getX();
+        double dy = hubPose.getY() - robotPosition.getY();
 
-                degrees = degrees + degreeAdjustment;
+        // atan2 already returns radians
+        double deltaRadians = Math.atan2(dy, dx);
 
-                // Flip if needed
-                if (Utils.shouldFlipValueToRed()) {
-                        degrees += 180;
-                }
-
-                return Units.Degrees.of(degrees);
+        // Flip if needed
+        if (Utils.shouldFlipValueToRed()) {
+            deltaRadians += Math.PI;
         }
 
-        public Angle getFaceHubAngle() {
-                Pose2d robotPosition = drivetrain.drivetrain.getPose();
-                Pose3d hubPose = getHubPose();
+        return Units.Radians.of(deltaRadians);
+    }
+    /**
+     * 
+     * @return this shouldnt need a javadoc
+     */
+    public Pose3d getHubPose() {
+        Pose3d hubPose = Utils.shouldFlipValueToRed()
+                ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
+                : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
 
-                double dx = hubPose.getX() - robotPosition.getX();
-                double dy = hubPose.getY() - robotPosition.getY();
-
-                // atan2 already returns radians
-                double deltaRadians = Math.atan2(dy, dx);
-
-                // Flip if needed
-                if (Utils.shouldFlipValueToRed()) {
-                        deltaRadians += Math.PI;
-                }
-
-                return Units.Radians.of(deltaRadians);
-        }
-
-        public Pose3d getHubPose() {
-                Pose3d hubPose = Utils.shouldFlipValueToRed()
-                                ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
-                                : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
-
-                return hubPose;
-        }
+        return hubPose;
+    }
 
 }
