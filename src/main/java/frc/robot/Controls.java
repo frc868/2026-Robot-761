@@ -1,6 +1,7 @@
 package frc.robot;
 
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
@@ -53,7 +54,7 @@ public class Controls {
         // BREAK
 
         joystick.centerTopHatLeft().whileTrue(superstructure.shootSomewhereCommand());
-
+        joystick.centerTopHatRight().whileTrue(arm.setVoltageCommand(()->Units.Volts.of(-12)));
         joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(12)));
         // joystick.centerTopHatUp()
         // .onTrue(superstructure.retractIntakeCommand());
@@ -62,13 +63,21 @@ public class Controls {
                 .onTrue(superstructure.deployIntakeCommand());
 
         // BREAK
+//       joystick.bottomHatLeft()
+//         .whileTrue(shooter.spinAtVelocityCommand(
+//         () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
+//         .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
+//         .of(Pivot.pivotTestingAngleDegrees.get()))));
+//         joystick.bottomHatLeft().whileTrue(feeder.reverseRollersCommand());
+//         joystick.bottomHatRight().whileTrue(feeder.runRollersCommand());
+//         joystick.bottomHatRight().whileTrue(hopper.runRollersCommand());
 
-        joystick.centerBottomHatUp().onTrue(arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(80)));
-        joystick.centerBottomHatLeft().onTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
-        joystick.centerBottomHatDown().onTrue(superstructure.bobIntakeCommandClosed());
+        // joystick.centerBottomHatUp().onTrue(arm.moveToArbitraryPositionCommand(() -> Units.Degrees.of(80)));
+        // joystick.centerBottomHatLeft().onTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
+        // joystick.centerBottomHatDown().onTrue(superstructure.bobIntakeCommandClosed());
 
-        joystick.centerBottomHatRight()
-                .whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(joystick.getStickX() * 2)));
+        // joystick.centerBottomHatRight()
+        //         .whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(joystick.getStickX() * 2)));
 
         // BREAK
         joystick.bottomHatUp().whileTrue(drivetrain.controlledRotateCommand(() -> Units.Degrees.of(180)));

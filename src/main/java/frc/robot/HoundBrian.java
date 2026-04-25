@@ -26,13 +26,13 @@ public class HoundBrian {
                 //triggers that reset position of x subsystem with an led flash
 
                 new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                drivetrain.resetGyroCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));
+                                drivetrain.resetGyroCommand().ignoringDisable(true));
 
                 new Trigger(pivotButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                pivot.resetPositionCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));
+                                pivot.resetPositionCommand().ignoringDisable(true));
 
                 new Trigger(armButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                arm.resetPositionCommand().ignoringDisable(true).alongWith(leds.requestStateCommand(LEDState.HOUNDBRIAN_CLICK).withTimeout(0.5)));
+                                arm.resetPositionCommand().ignoringDisable(true));
 
         }
 }

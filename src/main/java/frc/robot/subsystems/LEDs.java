@@ -19,7 +19,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import static com.techhounds.houndutil.houndlib.leds.LEDPatterns.*;
 import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
 
-
 /**
  * Simple LED section implementation using WPILib AddressableLED.
  * Defaults to PWM port 0; change as needed in the constructor.
@@ -27,6 +26,19 @@ import com.techhounds.houndutil.houndlib.leds.BaseLEDSection;
  */
 @LoggedObject
 public class LEDs extends SubsystemBase {
+
+    public static final int PORT = 6;
+    public static final int LENGTH = 32;
+    public static final List<LEDState> DEFAULT_STATES = List.of(LEDState.FIRE);
+
+    private AddressableLED leds = new AddressableLED(6);
+    private AddressableLEDBuffer buffer = new AddressableLEDBuffer(LENGTH);
+    /** Notifier thread for displaying when the robot code is initializing. */
+    private final Notifier loadingNotifier;
+
+    private List<LEDState> activeLEDStates = new ArrayList<>();
+    private final Drivetrain drivetrain;
+
     public static enum LEDSection implements BaseLEDSection {
         // TODO Not finished will have more LEDS
         // Note values can be intertwined, doesn't have to be a just sections, mix and
@@ -69,18 +81,6 @@ public class LEDs extends SubsystemBase {
         }
     }
 
-    public static final int PORT = 6;
-    public static final int LENGTH = 32;
-    public static final List<LEDState> DEFAULT_STATES = List.of(LEDState.FIRE);
-
-    private AddressableLED leds = new AddressableLED(6);
-    private AddressableLEDBuffer buffer = new AddressableLEDBuffer(LENGTH);
-    /** Notifier thread for displaying when the robot code is initializing. */
-    private final Notifier loadingNotifier;
-
-    private List<LEDState> activeLEDStates = new ArrayList<>();
-    private final Drivetrain drivetrain;
-
     public enum LEDState {
         // States
         READY_TO_SHOOT(// make it green
@@ -89,9 +89,7 @@ public class LEDs extends SubsystemBase {
 
         // STATUSES
         CALIB(// Will have more colors for the different sections
-                solid(Color.kRed, LEDSection.HOPPER_LEFT),
-
-                solid(Color.kYellow, LEDSection.HOPPER_LEFT)),
+                solid(Color.kRed, LEDSection.HOPPER_LEFT)),
 
         MANUAL_DRIVING_OVERRIDE(
                 breathe(Color.kRed, 0.5, 0, 255, LEDSection.HOPPER_LEFT)),
