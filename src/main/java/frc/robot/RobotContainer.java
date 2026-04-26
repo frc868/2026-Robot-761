@@ -80,8 +80,8 @@ public class RobotContainer {
           0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
     }
 
-    // Controls.configureControlsXbox(
-    //     1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
+    Controls.configureControlsXbox(
+        1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
   }
 
   public void configureAuto() {

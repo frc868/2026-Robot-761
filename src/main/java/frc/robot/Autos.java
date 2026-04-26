@@ -362,12 +362,12 @@ public class Autos {
             Superstructure superstructure)
             throws IOException, ParseException {
 
-        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 0);
-        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 1);
-        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 2);
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 0).mirrorPath();
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 1).mirrorPath();
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 2).mirrorPath();
 
-        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0);
-        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1);
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0).mirrorPath();
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1).mirrorPath();
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(

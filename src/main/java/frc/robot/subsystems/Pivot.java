@@ -79,7 +79,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double kV = 4.75;
         public static final double kA = 0.22;
 
-        public static final double kP = 75; //TODO lower kp
+        public static final double kP = 50; //TODO lower kp
         public static final double kI = 0;
         public static final double kD = 0;
 
@@ -90,20 +90,37 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Degrees.of(Utils.interpolate(a.in(Degrees), b.in(Degrees), t)));
         static {
-            DISTANCE_TO_ANGLE.put(Meters.of(1.2), Degrees.of(-5));
-            DISTANCE_TO_ANGLE.put(Meters.of(1.39), Degrees.of(-5));
+                        DISTANCE_TO_ANGLE.put(Meters.of(1.20), Degrees.of(-10));
+
+            DISTANCE_TO_ANGLE.put(Meters.of(1.39), Degrees.of(-10));
             DISTANCE_TO_ANGLE.put(Meters.of(1.62), Degrees.of(-10));
-            DISTANCE_TO_ANGLE.put(Meters.of(1.83), Degrees.of(-15));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-17));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.69), Degrees.of(-18));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.95), Degrees.of(-20));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.23), Degrees.of(-20));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.46), Degrees.of(-20));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.59), Degrees.of(-21));
-            DISTANCE_TO_ANGLE.put(Meters.of(3.82), Degrees.of(-21));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.17), Degrees.of(-22));
-            DISTANCE_TO_ANGLE.put(Meters.of(4.65), Degrees.of(-24));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.83), Degrees.of(-12));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-12));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.69), Degrees.of(-15));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.88), Degrees.of(-18));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.25), Degrees.of(-20));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.52), Degrees.of(-20));
+            DISTANCE_TO_ANGLE.put(Meters.of(3.75), Degrees.of(-20));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.02), Degrees.of(-21));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.31), Degrees.of(-21));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.49), Degrees.of(-22));
+            DISTANCE_TO_ANGLE.put(Meters.of(4.76), Degrees.of(-23));
             DISTANCE_TO_ANGLE.put(Meters.of(5.12), Degrees.of(-25));
+
+            //            DISTANCE_TO_ANGLE.put(Meters.of(1.2), Degrees.of(-5));
+            // DISTANCE_TO_ANGLE.put(Meters.of(1.39), Degrees.of(-5));
+            // DISTANCE_TO_ANGLE.put(Meters.of(1.62), Degrees.of(-10));
+            // DISTANCE_TO_ANGLE.put(Meters.of(1.83), Degrees.of(-15));
+            // DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-17));
+            // DISTANCE_TO_ANGLE.put(Meters.of(2.69), Degrees.of(-18));
+            // DISTANCE_TO_ANGLE.put(Meters.of(2.95), Degrees.of(-20));
+            // DISTANCE_TO_ANGLE.put(Meters.of(3.23), Degrees.of(-20));
+            // DISTANCE_TO_ANGLE.put(Meters.of(3.46), Degrees.of(-20));
+            // DISTANCE_TO_ANGLE.put(Meters.of(3.59), Degrees.of(-21));
+            // DISTANCE_TO_ANGLE.put(Meters.of(3.82), Degrees.of(-21));
+            // DISTANCE_TO_ANGLE.put(Meters.of(4.17), Degrees.of(-22));
+            // DISTANCE_TO_ANGLE.put(Meters.of(4.65), Degrees.of(-24));
+            // DISTANCE_TO_ANGLE.put(Meters.of(5.12), Degrees.of(-25));
 
         }
     }
