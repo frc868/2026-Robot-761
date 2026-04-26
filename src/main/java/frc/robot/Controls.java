@@ -134,22 +134,22 @@ public class Controls {
             Intake intake, Hopper hopper, Feeder feeder,
             Music music, Superstructure superstructure) {
         CommandXboxController controller = new CommandXboxController(port);
-        // controller.a()
-        // .whileTrue(shooter.spinAtVelocityCommand(
-        // () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
-        // .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
-        // .of(Pivot.pivotTestingAngleDegrees.get()))));
-        // controller.a().whileTrue(feeder.reverseRollersCommand());
-        // controller.b().whileTrue(feeder.runRollersCommand());
-        // controller.b().whileTrue(superstructure.runHopperCommand());
+        controller.a()
+        .whileTrue(shooter.spinAtVelocityCommand(
+        () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
+        .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
+        .of(Pivot.pivotTestingAngleDegrees.get()))));
+        controller.a().whileTrue(feeder.reverseRollersCommand());
+        controller.b().whileTrue(feeder.runRollersCommand());
+        controller.b().whileTrue(hopper.runRollersCommand());
 
         // controller.x().whileTrue(arm.moveToPositionCommand(() ->
         // Arm.Constants.Position.STOW));
 
-        controller.y().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
-        controller.a().whileTrue(arm.moveToArbitraryPositionCommand(() -> Degrees.of(50)));
-        controller.b().whileTrue(superstructure.bobIntakeCommandClosed());
-        controller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(controller.getRightY())));
+        // controller.y().whileTrue(arm.moveToPositionCommand(() -> Arm.Constants.Position.DEPLOY));
+        // controller.a().whileTrue(arm.moveToArbitraryPositionCommand(() -> Degrees.of(50)));
+        // controller.b().whileTrue(superstructure.bobIntakeCommandClosed());
+        // controller.a().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(controller.getRightY())));
 
         // c][\ontroller.a().whileTrue(arm.setVoltageCommand(() ->
         // Units.Volts.of(1.5)));

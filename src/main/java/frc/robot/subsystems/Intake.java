@@ -24,7 +24,7 @@ import static frc.robot.subsystems.Intake.Constants.*;
 public class Intake extends SubsystemBase implements BaseIntake {
     public final class Constants {
 
-        private static final double CURRENT_LIMIT = 75;
+        private static final double CURRENT_LIMIT = 65;
 
         public static final int LEFT_CAN_ID = 9;
         public static final int RIGHT_CAN_ID = 17;

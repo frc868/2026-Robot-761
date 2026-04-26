@@ -357,4 +357,53 @@ public class Autos {
                 STPose);
     }
 
+    public static AutoRoutine SingleSwipe(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Intake intake, Hopper hopper, Feeder feeder,
+            Superstructure superstructure)
+            throws IOException, ParseException {
+
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("SingleSwipe", 2);
+
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0);
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1);
+
+        Pose2d STPose = one.getStartingHolonomicPose().get();
+        Command command = Commands.sequence(
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(one),
+                        superstructure.deployIntakeCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(two),
+                        intake.runRollersAutoCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(three),
+
+                        superstructure.prepAutoShootCommand()),
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand())
+                        .withTimeout(Constants.MechanismConstants.AUTO_SHOOT_TIME),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(four),
+                        intake.runRollersCommand(),
+                        arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(1)),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(five),
+
+                        superstructure.prepAutoShootCommand(),
+                        Commands.waitSeconds(0.05)),
+
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand()));
+
+        return new AutoRoutine("SingleSwipe", command,
+                List.of(one, two, three, four, five),
+                STPose);
+    }
 }

@@ -168,9 +168,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         leftMotor.getConfigurator().apply(motorsConfig);
 
         rightMotor = new TalonFX(RIGHT_CAN_ID, "canivore");
+
+        motorsConfig.MotorOutput
+                .withInverted(InvertedValue.CounterClockwise_Positive);
         rightMotor.getConfigurator().apply(motorsConfig);
 
-        rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
+        // rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
 
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();
@@ -228,6 +231,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Override
     public void setVoltage(Voltage voltage) {
         leftMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
+                rightMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
+
+    }
+    public void stop(){
+        leftMotor.stopMotor();
+        rightMotor.stopMotor();
     }
 
     @Override
@@ -235,13 +244,15 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return runEnd(() -> {
             goalVelocity = goalVelocitySupplier.get();
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
-        }, () -> leftMotor.stopMotor());
+                        rightMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
+
+        }, () -> stop());
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> leftMotor.stopMotor());
+                () -> stop());
     }
 
     @Override

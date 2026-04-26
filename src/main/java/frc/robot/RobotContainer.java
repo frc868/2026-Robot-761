@@ -102,6 +102,8 @@ public class RobotContainer {
           Autos.DelayNeutralTrench(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.FollowTurret(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance()
+          .addRoutine(Autos.SingleSwipe(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

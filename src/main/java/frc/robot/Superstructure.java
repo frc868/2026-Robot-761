@@ -184,13 +184,13 @@ public class Superstructure {
         return Commands.parallel(
                 // make drivetrain wheel lock unless its not within rotation tolerance
 
-                Commands.either(
-                        drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
-                        drivetrain.wheelLockCommand().repeatedly(),
-                        () -> isAlignedToShoot.getAsBoolean()),
+                // Commands.either(
+                        // drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
+                        // drivetrain.wheelLockCommand().repeatedly(),
+                        // () -> isAlignedToShoot.getAsBoolean()),
 
-                // drivetrain.controlledRotateCommand(() ->
-                // getFaceHubAngle(adjustment)).repeatedly(),
+                drivetrain.controlledRotateCommand(() ->
+                getFaceHubAngle(adjustment)).repeatedly(),
 
                 feeder.runRollersCommand(),
                 hopper.runRollersCommand(),
@@ -385,7 +385,7 @@ public class Superstructure {
      * @return the command
      */
     public Command deployIntakeCommand() {
-        return arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.3);
+        return arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.5);
     }
 
     /**
