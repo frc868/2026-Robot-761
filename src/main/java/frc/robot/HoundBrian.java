@@ -5,10 +5,10 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import frc.robot.subsystems.*;
-import frc.robot.subsystems.LEDs.LEDState;
 
 @LoggedObject
 public class HoundBrian {
@@ -31,8 +31,9 @@ public class HoundBrian {
                 new Trigger(pivotButton::get).negate().and(DriverStation::isDisabled).onTrue(
                                 pivot.resetPositionCommand().ignoringDisable(true));
 
-                new Trigger(armButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                                arm.resetPositionCommand().ignoringDisable(true));
-
+             new Trigger(armButton::get).negate().and(DriverStation::isDisabled)
+                .onTrue(arm.resetPositionCommand().alongWith(
+                        Commands.runOnce(() -> leds.setSolid(0, 255, 0), leds).withTimeout(0.75)
+                                .ignoringDisable(true)));
         }
 }

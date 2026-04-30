@@ -48,7 +48,7 @@ public class RobotContainer {
   Feeder feeder = new Feeder(music);
 
   @Log(groups = "subsystems")
-  LEDs leds = new LEDs(drivetrain);
+  LEDs leds = new LEDs(6, 32);
   @Log(groups = "subsystems")
   HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, leds);
   @Log(groups = "subsystems")
@@ -110,11 +110,16 @@ public class RobotContainer {
           .addRoutine(Autos.FollowTurretRight(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.FollowTurretLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-
-
-          //OLD
+      // Single side
       AutoManager.getInstance()
-          .addRoutine(Autos.DepotNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+          .addRoutine(Autos.DepotTrenchNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+
+      // NEED TO EDIT IF USING IN MATCH
+      AutoManager.getInstance().addRoutine(
+          Autos.SingleSwipeDelayLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+
+      // OLD
+
       AutoManager.getInstance()
           .addRoutine(Autos.NeutralDepot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance().addRoutine(
