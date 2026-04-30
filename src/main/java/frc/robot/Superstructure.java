@@ -273,7 +273,7 @@ public class Superstructure {
 
                 arm.setVoltageCommand(() -> Units.Volts.of(-0.15 * 12))
                         .withTimeout(0.25),
-                Commands.waitSeconds(0.5)
+                Commands.waitSeconds(0.4)
                         .repeatedly())
                 .withName("superstructure.bobIntakeCommand");
 
@@ -385,7 +385,7 @@ public class Superstructure {
      * @return the command
      */
     public Command deployIntakeCommand() {
-        return arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.5);
+        return arm.setVoltageCommand(() -> Units.Volts.of(-5)).withTimeout(0.75);
     }
 
     /**

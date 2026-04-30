@@ -18,7 +18,16 @@ import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.robot.subsystems.*;
+import frc.robot.subsystems.Arm;
+import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Hopper;
+import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.LEDs;
+import frc.robot.subsystems.Music;
+import frc.robot.subsystems.Pivot;
+import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.Vision;
 
 public class RobotContainer {
 
@@ -80,8 +89,9 @@ public class RobotContainer {
           0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
     }
 
-    Controls.configureControlsXbox(
-        1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
+    // Controls.configureControlsXbox(
+    // 1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
+    // superstructure);
   }
 
   public void configureAuto() {
@@ -89,21 +99,29 @@ public class RobotContainer {
       AutoManager.getInstance()
           .addRoutine(Autos.RightNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
-          .addRoutine(Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      AutoManager.getInstance()
           .addRoutine(Autos.LeftNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      // AutoManager.getInstance()
-      //     .addRoutine(Autos.DepotNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance()
+          .addRoutine(Autos.StaticShoot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance().addRoutine(
+          Autos.DelayNeutralTrenchRight(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance().addRoutine(
+          Autos.DelayNeutralTrenchLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance()
+          .addRoutine(Autos.FollowTurretRight(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance()
+          .addRoutine(Autos.FollowTurretLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+
+
+          //OLD
+      AutoManager.getInstance()
+          .addRoutine(Autos.DepotNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.NeutralDepot(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance().addRoutine(
           Autos.LeftNeutral2xDelay(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      AutoManager.getInstance().addRoutine(
-          Autos.DelayNeutralTrench(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+
       AutoManager.getInstance()
-          .addRoutine(Autos.FollowTurret(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      AutoManager.getInstance()
-          .addRoutine(Autos.SingleSwipe(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+          .addRoutine(Autos.SingleSwipeLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
 
     } catch (IOException | ParseException e) {
       throw new RuntimeException("Could not create trajectories.");

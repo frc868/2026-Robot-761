@@ -44,7 +44,7 @@ public class Constants {
 
         public static final class MechanismConstants {
                 public static final double INTAKE_SHOOTING_VOLTAGE = 2;
-                public static final double ARM_BOB_TIME = 1.0;
+                public static final double ARM_BOB_TIME = 0.9;
                 public static final double AUTO_SHOOT_TIME = 5.5;
                 public static final double SHOOT_ALIGN_TOLERANCE_DEG = 2;
         }
