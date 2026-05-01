@@ -63,6 +63,7 @@ public class Controls {
                 .onTrue(superstructure.deployIntakeCommand());
 
         // BREAK
+        // joystick.bottomHatLeft().whileTrue(shooter.spinAtVelocityCommand(()->Units.RotationsPerSecond.of(35)));
 //       joystick.bottomHatLeft()
 //         .whileTrue(shooter.spinAtVelocityCommand(
 //         () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))

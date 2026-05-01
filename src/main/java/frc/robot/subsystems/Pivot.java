@@ -79,7 +79,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double kV = 4.75;
         public static final double kA = 0.22;
 
-        public static final double kP = 50; //TODO lower kp
+        public static final double kP = 40; //TODO lower kp old 50
         public static final double kI = 0;
         public static final double kD = 0;
 
@@ -92,10 +92,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         static {
                         DISTANCE_TO_ANGLE.put(Meters.of(1.20), Degrees.of(-10));
 
-            DISTANCE_TO_ANGLE.put(Meters.of(1.39), Degrees.of(-10));
-            DISTANCE_TO_ANGLE.put(Meters.of(1.62), Degrees.of(-10));
-            DISTANCE_TO_ANGLE.put(Meters.of(1.83), Degrees.of(-12));
-            DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-12));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.39), Degrees.of(-12.5));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.62), Degrees.of(-13));
+            DISTANCE_TO_ANGLE.put(Meters.of(1.83), Degrees.of(-13));
+            DISTANCE_TO_ANGLE.put(Meters.of(2.15), Degrees.of(-13));
             DISTANCE_TO_ANGLE.put(Meters.of(2.69), Degrees.of(-15));
             DISTANCE_TO_ANGLE.put(Meters.of(2.88), Degrees.of(-18));
             DISTANCE_TO_ANGLE.put(Meters.of(3.25), Degrees.of(-20));

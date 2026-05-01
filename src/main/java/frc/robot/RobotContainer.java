@@ -110,14 +110,11 @@ public class RobotContainer {
           .addRoutine(Autos.FollowTurretRight(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.FollowTurretLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-      // Single side
-      AutoManager.getInstance()
-          .addRoutine(Autos.DepotTrenchNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
 
-      // NEED TO EDIT IF USING IN MATCH
       AutoManager.getInstance().addRoutine(
-          Autos.SingleSwipeDelayLeft(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
-
+          Autos.DepotTrenchNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance()
+          .addRoutine(Autos.DepotBumpNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       // OLD
 
       AutoManager.getInstance()

@@ -26,7 +26,7 @@
     {"x":{"exp":"1.9267888069152832 m", "val":1.9267888069152832}, "y":{"exp":"5.067759037017822 m", "val":5.067759037017822}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":29, "split":true, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
     {"x":{"exp":"0.5524293780326843 m", "val":0.5524293780326843}, "y":{"exp":"4.925126552581787 m", "val":4.925126552581787}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":84, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
     {"x":{"exp":"0.5332552790641785 m", "val":0.5332552790641785}, "y":{"exp":"6.42233419418335 m", "val":6.42233419418335}, "heading":{"exp":"270 deg", "val":4.71238898038469}, "intervals":27, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"depotShoot.x", "val":1.4286370277404783}, "y":{"exp":"depotShoot.y", "val":6.530081272125244}, "heading":{"exp":"depotShoot.heading", "val":5.567600313861911}, "intervals":18, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"1.707218050956726 m", "val":1.707218050956726}, "y":{"exp":"5.998464107513428 m", "val":5.998464107513428}, "heading":{"exp":"318 deg", "val":5.550147021341968}, "intervals":18, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
