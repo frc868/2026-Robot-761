@@ -47,6 +47,7 @@ public class Constants {
                 public static final double ARM_BOB_TIME = 0.9;
                 public static final double AUTO_SHOOT_TIME = 5.5;
                 public static final double SHOOT_ALIGN_TOLERANCE_DEG = 2;
+                public static final double SHOOT_MULITPLIER = 1;
         }
 
         public static class FIELD_CONSTANTS {

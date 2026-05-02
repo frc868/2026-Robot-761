@@ -15,6 +15,55 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
+   public static AutoRoutine OPRoboticsAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Intake intake, Hopper hopper, Feeder feeder,
+            Superstructure superstructure)
+            throws IOException, ParseException {
+
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCEDDELAY", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCEDDELAY", 1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCEDDELAY", 2);
+
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("DepotCycle2", 0);
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("DepotCycle2", 1);
+
+        Pose2d STPose = one.getStartingHolonomicPose().get();
+        Command command = Commands.sequence(
+                Commands.waitSeconds(4.5),
+                Commands.deadline(
+                        drivetrain.followPathCommand(one),
+                        superstructure.deployIntakeCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(two),
+                        intake.runRollersAutoCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(three),
+
+                        superstructure.prepAutoShootCommand()),
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand())
+                        .withTimeout(4.9),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(four),
+                        intake.runRollersCommand(),
+                        arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(1)),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(five),
+
+                        superstructure.prepAutoShootCommand(),
+                        Commands.waitSeconds(0.05)),
+
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand()));
+
+        return new AutoRoutine("OPRoboticsAuto", command,
+                List.of(one, two, three, four, five),
+                STPose);
+    }
 
     public static AutoRoutine NeutralDepot(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
@@ -69,16 +118,16 @@ public class Autos {
             Superstructure superstructure)
             throws IOException, ParseException {
 
-        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 0);
-        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 1);
-        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED", 2);
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCEDDELAY", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCEDDELAY", 1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCEDDELAY", 2);
 
         PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 0);
         PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("LEFTADVANCED2", 1);
 
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
-                Commands.waitSeconds(3),
+                Commands.waitSeconds(1),
                 Commands.deadline(
                         drivetrain.followPathCommand(one),
                         superstructure.deployIntakeCommand()),

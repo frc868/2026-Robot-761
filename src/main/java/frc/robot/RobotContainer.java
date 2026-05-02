@@ -89,9 +89,9 @@ public class RobotContainer {
           0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
     }
 
-    // Controls.configureControlsXbox(
-    // 1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
-    // superstructure);
+    Controls.configureControlsXbox(
+    1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
+    superstructure);
   }
 
   public void configureAuto() {
@@ -115,6 +115,8 @@ public class RobotContainer {
           Autos.DepotTrenchNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.DepotBumpNeutral(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+      AutoManager.getInstance()
+          .addRoutine(Autos.OPRoboticsAuto(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       // OLD
 
       AutoManager.getInstance()

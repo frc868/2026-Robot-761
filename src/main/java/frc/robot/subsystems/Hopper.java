@@ -90,7 +90,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
 
     public Command runRollersCommand() {
         return startEnd(() -> {
-            motor.setControl(voltageRequest.withOutput(10));
+            motor.setControl(voltageRequest.withOutput(12));
         }, () -> {
             stop();
         }).withName("hopper.runRollersCommand");

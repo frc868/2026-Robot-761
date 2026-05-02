@@ -314,7 +314,36 @@ public class Superstructure {
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())))
                 .withName("superstructure.shootSomewhereCommand");
     }
+    public Command passingCommand() {
+        return feeder.reverseRollersCommand().withTimeout(0.25).andThen(Commands.parallel(
+            drivetrain.controlledRotateCommand(()->Units.Degrees.of(180)),
+                feeder.setVoltageCommand(()->Units.Volts.of(12)),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
 
+                shooter.setOverridenSpeedCommand(()->1.0),
+                pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-25))))
+
+
+                .withName("superstructure.passingCommand");
+    }
+       public Command passingOldCommand() {
+        return feeder.reverseRollersCommand().withTimeout(0.25).andThen(Commands.parallel(
+            drivetrain.controlledRotateCommand(()->Units.Degrees.of(180)),
+                feeder.setVoltageCommand(()->Units.Volts.of(12)),
+                hopper.runRollersCommand(),
+                bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
+                intake.setVoltageCommand(() -> Units.Volts
+                        .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
+
+                shooter.setOverridenSpeedCommand(()->1.0),
+                pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-25))))
+
+
+                .withName("superstructure.passingCommand");
+    }
     /**
      * 
      * @return a pose for preset shooting positions

@@ -211,7 +211,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
 
     public Command runRollersCommand() {
         return startEnd(() -> {
-            motor.setControl(voltageRequest.withOutput(12 * 0.5));
+            motor.setControl(voltageRequest.withOutput(10));//.5
         }, () -> {
             stop();
         }).withName("feeder.runRollersCommand");
