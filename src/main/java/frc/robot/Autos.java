@@ -15,6 +15,22 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
+        public static AutoRoutine practiceAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Intake intake, Hopper hopper, Feeder feeder,
+            Superstructure superstructure) 
+            throws IOException, ParseException {
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",2);
+        Pose2d STPose = one.getStartingHolonomicPose().get();
+        Command command = Commands.sequence(
+                //TODO need to add commands to run during practice auto, currently just follows the path
+        );
+        return new AutoRoutine("PracticeAuto", command,
+                List.of(one, two, three),
+                STPose);
+
+        }
    public static AutoRoutine OPRoboticsAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure)
