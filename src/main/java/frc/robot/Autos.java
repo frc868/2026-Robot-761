@@ -19,18 +19,33 @@ public class Autos {
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure) 
             throws IOException, ParseException {
+                
         PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",0);
         PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",1);
         PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",2);
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
-                //TODO need to add commands to run during practice auto, currently just follows the path
+                Commands.deadline(
+                        drivetrain.followPathCommand(one),
+                        superstructure.deployIntakeCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(two),
+                        intake.runRollersAutoCommand()),
+                
+                Commands.deadline(
+                        drivetrain.followPathCommand(three),
+                        superstructure.prepAutoShootCommand()),
+
+                Commands.deadline(
+                        superstructure.shootAnywhereAutoCommand()).withTimeout(5)
         );
-        return new AutoRoutine("PracticeAuto", command,
+        return new AutoRoutine("practiceAuto", command,
                 List.of(one, two, three),
                 STPose);
 
         }
+
    public static AutoRoutine OPRoboticsAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure)
