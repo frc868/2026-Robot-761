@@ -265,7 +265,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 config.MountPose.MountPoseYaw = 0.0;
 
                 gyro.getConfigurator().apply(config);
-                gyro.setYaw(0.0);
                 return gyro;
         }
 
