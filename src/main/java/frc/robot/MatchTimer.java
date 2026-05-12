@@ -1,8 +1,9 @@
 package frc.robot;
 
-import com.techhounds.houndutil.houndlib.robots.HoundRobot;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import edu.wpi.first.wpilibj.DriverStation;
 
 import static frc.robot.MatchTimer.Constants.*;
 
@@ -27,7 +28,7 @@ public class MatchTimer {
 
     @Log
     public MatchPhase getPhase() {
-        double t = HoundRobot.matchTimer.get();
+        double t = DriverStation.getMatchTime();
 
         if (t == 0)
             return MatchPhase.GOOD_LUCK;
@@ -50,7 +51,7 @@ public class MatchTimer {
     }
 
     public double getTimeToNextPhase() {
-        double t = HoundRobot.matchTimer.get();
+        double t = DriverStation.getMatchTime();
 
         if (t < 20)
             return 20 - t;

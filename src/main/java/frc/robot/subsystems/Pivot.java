@@ -20,8 +20,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -40,6 +38,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
 import frc.robot.subsystems.Pivot.Constants.Position;
 
 @LoggedObject
@@ -87,8 +86,8 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
         public static final double ACCELERATION = 2.5;
 
         public static final InterpolatingTreeMap<Distance, Angle> DISTANCE_TO_ANGLE = new InterpolatingTreeMap<>(
-                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> Degrees.of(Utils.interpolate(a.in(Degrees), b.in(Degrees), t)));
+                (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Degrees.of(MathUtil.interpolate(a.in(Degrees), b.in(Degrees), t)));
         static {
             DISTANCE_TO_ANGLE.put(Meters.of(1.20), Degrees.of(-10));
 
@@ -296,7 +295,10 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+        return MathUtil.isNear(
+                goalPosition.in(Degrees),
+                getPosition().in(Degrees),
+                TOLERANCE.in(Degrees));
     }
 
     @Override

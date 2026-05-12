@@ -3,7 +3,6 @@ package frc.robot;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
@@ -71,7 +70,7 @@ public class Superstructure {
 
         shooterInitialized = new Trigger(() -> pivot.getInitialized());
 
-        isAlignedToShoot = new Trigger(() -> EqualsUtil.epsilonEquals(drivetrain.drivetrain.getRotation().getDegrees(),
+        isAlignedToShoot = new Trigger(() -> MathUtil.isNear(drivetrain.drivetrain.getRotation().getDegrees(),
                 getFaceHubAngle().in(Units.Degrees), Constants.MechanismConstants.SHOOT_ALIGN_TOLERANCE_DEG));
 
         // Lifted directly from 868 which was lifted from wpilib docs
@@ -350,7 +349,7 @@ public class Superstructure {
      */
     public Pose2d alignStaticShoot() {
 
-        boolean isRed = Utils.shouldFlipValueToRed();
+        boolean isRed = Utils.isRobotRedAlliance();
 
         Pose2d pose1 = isRed ? Constants.RED_LEFT : Constants.BLUE_LEFT;
         Pose2d pose2 = isRed ? Constants.RED_RIGHT : Constants.BLUE_RIGHT;
@@ -378,7 +377,7 @@ public class Superstructure {
                 hubPose.getY());
 
         // Use one of your preset points to define the radius
-        Translation2d referencePoint = Utils.shouldFlipValueToRed()
+        Translation2d referencePoint = Utils.isRobotRedAlliance()
                 ? Constants.RED_RIGHT_BASE.getTranslation()
                 : Constants.BLUE_RIGHT.getTranslation();
 
@@ -424,12 +423,12 @@ public class Superstructure {
      * @return read the dang name
      */
     public boolean isInAnyTrench() {
-        Pose2d pose = drivetrain.drivetrain.getPose();
-
-        return Constants.RED_LEFT_TRENCH.isInRect(pose)
-                || Constants.RED_RIGHT_TRENCH.isInRect(pose)
-                || Constants.BLUE_RIGHT_TRENCH.isInRect(pose)
-                || Constants.BLUE_LEFT_TRENCH.isInRect(pose);
+        Translation2d pose = drivetrain.drivetrain.getPose().getTranslation();
+        
+        return Constants.RED_LEFT_TRENCH.intersects(pose)
+                || Constants.RED_RIGHT_TRENCH.intersects(pose)
+                || Constants.BLUE_RIGHT_TRENCH.intersects(pose)
+                || Constants.BLUE_LEFT_TRENCH.intersects(pose);
     }
 
     // Copy pasted by yours truely, chatgpt
@@ -453,7 +452,7 @@ public class Superstructure {
                 Math.sin(robotRadians - target180),
                 Math.cos(robotRadians - target180)));
         double chosen;
-        if (Utils.shouldFlipValueToRed()) {
+        if (Utils.isRobotRedAlliance()) {
             chosen = (distTo0 < distTo180) ? target180 : target0;
         } else {
             chosen = (distTo0 < distTo180) ? target0 : target180;
@@ -501,7 +500,7 @@ public class Superstructure {
         degrees = degrees + degreeAdjustment;
 
         // Flip if needed
-        if (Utils.shouldFlipValueToRed()) {
+        if (Utils.isRobotRedAlliance()) {
             degrees += 180;
         }
 
@@ -523,7 +522,7 @@ public class Superstructure {
         double deltaRadians = Math.atan2(dy, dx);
 
         // Flip if needed
-        if (Utils.shouldFlipValueToRed()) {
+        if (Utils.isRobotRedAlliance()) {
             deltaRadians += Math.PI;
         }
 
@@ -535,7 +534,7 @@ public class Superstructure {
      * @return this shouldnt need a javadoc
      */
     public Pose3d getHubPose() {
-        Pose3d hubPose = Utils.shouldFlipValueToRed()
+        Pose3d hubPose = Utils.isRobotRedAlliance()
                 ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
                 : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
 

@@ -16,13 +16,9 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -84,8 +80,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final AngularVelocity NORMAL_SPEED = Units.RotationsPerSecond.of(45);
 
         public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_RPS = new InterpolatingTreeMap<>(
-                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
+                (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> RadiansPerSecond.of(MathUtil.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
             DISTANCE_TO_RPS.put(Meters.of(1.2), RotationsPerSecond.of(35 * frc.robot.Constants.MechanismConstants.SHOOT_MULITPLIER));
@@ -315,6 +311,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getVelocity(), goalVelocity, TOLERANCE);
+        return MathUtil.isNear(getVelocity().in(RotationsPerSecond), goalVelocity.in(RotationsPerSecond), TOLERANCE.in(RotationsPerSecond));
     }
 }

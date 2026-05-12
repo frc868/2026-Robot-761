@@ -97,7 +97,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         // SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
                         // SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
                         // SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4; // .14609 error maybe
+                        // SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4; // .14609
+                        // error maybe
                         // SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
                         // SYSID VALUES
                         SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 23.318 : 0.12;
@@ -136,10 +137,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                         / SWERVE_CONSTANTS.DRIVE_GEARING;
 
                         SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = MetersPerSecond.of(6);
-                        SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(2.0); //old 1
-                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(50); 
+                        SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = MetersPerSecondPerSecond.of(2.0); // old 1
+                        SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(50);
                         SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(20 * Math.PI);
-                                                                                                              
 
                         SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
                         SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -147,7 +147,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);
                         SWERVE_CONSTANTS.STEER_GEARBOX_REPR = DCMotor.getKrakenX44(1);
 
-                        SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01); 
+                        SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01);
                         SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
                 }
 
@@ -479,7 +479,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                 rotationController.reset(drivetrain.getRotation().getRadians());
                         }
                         isControlledRotationEnabled = true;
-                        if (Utils.shouldFlipValueToRed())
+                        if (Utils.isRobotRedAlliance())
                                 rotationController.setGoal(angle.get().in(Radians) + Math.PI);
                         else
                                 rotationController.setGoal(angle.get().in(Radians));
@@ -499,7 +499,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                 rotationController.reset(drivetrain.getRotation().getRadians());
                         }
 
-                        if (Utils.shouldFlipValueToRed())
+                        if (Utils.isRobotRedAlliance())
                                 rotationController.setGoal(angle.get().in(Radians) + Math.PI);
                         else
                                 rotationController.setGoal(angle.get().in(Radians));
@@ -579,7 +579,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler
                                         + driveController.calculate(
                                                         driveToPoseDistance, 0.0);
-                        if (Utils.shouldFlipValueToRed()) {
+                        if (Utils.isRobotRedAlliance()) {
                                 driveToPoseScalar *= -1;
                         }
                         if (driveController.atGoal())
@@ -612,7 +612,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                                 drivetrain::driveClosedLoop,
                                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                                                 new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
-                                ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
+                                ROBOT_CONFIG, () -> Utils.isRobotRedAlliance(), this)
                                 .andThen(() -> drivetrain.stop()).withName("drivetrain.followPathCommand");
         }
 
@@ -635,10 +635,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 });
         }
 
-        @Override
+        @Override //TODO QUESTIONABLE
         public Command resetGyroCommand() {
                 return runOnce(() -> {
-                        drivetrain.resetGyro();
+                        pigeon.setYaw(0);
                 });
         }
 
@@ -689,18 +689,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 return rotationController.atGoal();
         }
 
-            /**
-     * Creates a command that drives the robot chassis to a specific pose. Will
-     * self-cancel upon reaching the desired pose.
-     * 
-     * @param poseSupplier a supplier of the desired pose
-     * @return the command
-     */
-    public Command driveToPoseUntilAtGoalCommand(Supplier<Pose2d> poseSupplier) {
-        return driveToPoseCommand(poseSupplier)
-                .until(() -> Meters.of(poseSupplier.get().minus(drivetrain.getPrecisePose()).getTranslation().getNorm())
-                        .isNear(Meters.zero(), 0.05))
-                .withName("drivetrain.driveToPoseUntilAtGoal");
-    }
+        /**
+         * Creates a command that drives the robot chassis to a specific pose. Will
+         * self-cancel upon reaching the desired pose.
+         * 
+         * @param poseSupplier a supplier of the desired pose
+         * @return the command
+         */
+        public Command driveToPoseUntilAtGoalCommand(Supplier<Pose2d> poseSupplier) {
+                return driveToPoseCommand(poseSupplier)
+                                .until(() -> Meters
+                                                .of(poseSupplier.get().minus(drivetrain.getPrecisePose())
+                                                                .getTranslation().getNorm())
+                                                .isNear(Meters.zero(), 0.05))
+                                .withName("drivetrain.driveToPoseUntilAtGoal");
+        }
+
+        @Override
+        public void resetGyro() {
+                // TODO Auto-generated method stub
+                throw new UnsupportedOperationException("Unimplemented method 'resetGyro'");
+        }
 
 }

@@ -15,7 +15,6 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 
 import edu.wpi.first.units.measure.Angle;
@@ -282,7 +281,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+        return MathUtil.isNear(getPosition().in(Degrees), goalPosition.in(Degrees), TOLERANCE.in(Degrees));
     }
 
     @Override
