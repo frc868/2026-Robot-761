@@ -97,7 +97,7 @@ public class RobotContainer {
   public void configureAuto() {
     try {
     AutoManager.getInstance()
-        .addRoutine(Autos.practiceAuto(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
+        .addRoutine(Autos.Suthirth_practiceAuto(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()
           .addRoutine(Autos.RightNeutral2x(drivetrain, shooter, pivot, arm, intake, hopper, feeder, superstructure));
       AutoManager.getInstance()

@@ -15,7 +15,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
-        public static AutoRoutine practiceAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+// This is my (Suthirth's) practice auto, it is not meant to be used in competition but it travels to the depot collects balls and then shoots them
+        public static AutoRoutine Suthirth_practiceAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure) 
             throws IOException, ParseException {
@@ -40,7 +41,7 @@ public class Autos {
                 Commands.deadline(
                         superstructure.shootAnywhereAutoCommand()).withTimeout(5)
         );
-        return new AutoRoutine("practiceAuto", command,
+        return new AutoRoutine("Suthirth_practiceAuto", command,
                 List.of(one, two, three),
                 STPose);
 
