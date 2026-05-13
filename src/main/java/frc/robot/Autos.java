@@ -20,9 +20,9 @@ public class Autos {
             Superstructure superstructure) 
             throws IOException, ParseException {
                 
-        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",0);
-        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",1);
-        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice",2);
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice", 1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice", 2);
         Pose2d STPose = one.getStartingHolonomicPose().get();
         Command command = Commands.sequence(
                 Commands.deadline(
@@ -45,8 +45,61 @@ public class Autos {
                 STPose);
 
         }
+        public static AutoRoutine practiceAuto2(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Intake intake, Hopper hopper, Feeder feeder,
+            Superstructure superstructure) 
+            throws IOException, ParseException {
+                
+        PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Jackinthebox", 0);
+        PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Jackinthebox", 1);
+        PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("Jackinthebox", 2);
 
-   public static AutoRoutine OPRoboticsAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+        PathPlannerPath four = PathPlannerPath.fromChoreoTrajectory("Jackinthebox2", 0);
+        PathPlannerPath five = PathPlannerPath.fromChoreoTrajectory("Jackinthebox2", 1);
+        PathPlannerPath six = PathPlannerPath.fromChoreoTrajectory("Jackinthebox2", 2);
+                Pose2d STPose = one.getStartingHolonomicPose().get();
+        Command command = Commands.sequence(
+                Commands.waitSeconds(4.5),
+                Commands.deadline(
+                        drivetrain.followPathCommand(one),
+                        superstructure.deployIntakeCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(two),
+                        intake.runRollersAutoCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(three),
+
+                        superstructure.prepAutoShootCommand()),
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand())
+                        .withTimeout(4.9),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(four),
+                        arm.setVoltageCommand(() -> Units.Volts.of(-2)).withTimeout(1)),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(five),
+                        intake.runRollersCommand()),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(six),
+                        
+                        superstructure.prepAutoShootCommand()),
+                Commands.parallel(
+                        superstructure.shootAnywhereAutoCommand()));
+
+        return new AutoRoutine("OPRoboticsAuto", command,
+                List.of(one, two, three, four, five),
+                STPose);
+
+        }
+
+
+        
+     public static AutoRoutine OPRoboticsAuto(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
             Superstructure superstructure)
             throws IOException, ParseException {
