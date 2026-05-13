@@ -1,6 +1,7 @@
 package frc.robot;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 
 import com.pathplanner.lib.path.PathPlannerPath;
@@ -45,6 +46,33 @@ public class Autos {
                 List.of(one, two, three),
                 STPose);
 
+        }
+// This is my (Suthirth's) second practice auto, it does a sweep under the trench through the left side and then comes back over the bump and shoots
+        public static AutoRoutine Suthirth_practiceAuto2(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
+            Intake intake, Hopper hopper, Feeder feeder,
+            Superstructure superstructure) 
+            throws IOException, ParseException {
+        
+                PathPlannerPath one = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice2", 0);
+                PathPlannerPath two = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice2", 1);
+                PathPlannerPath three = PathPlannerPath.fromChoreoTrajectory("Suthirth_Practice2", 2);
+                Pose2d STPose = one.getStartingHolonomicPose().get();
+                Command command = Commands.sequence(
+                        Commands.deadline(
+                                drivetrain.followPathCommand(one),
+                                superstructure.deployIntakeCommand()),
+                        Commands.deadline(
+                                drivetrain.followPathCommand(two),
+                                intake.runRollersAutoCommand()),
+                        Commands.deadline(
+                                drivetrain.followPathCommand(three),
+                                superstructure.prepAutoShootCommand()),
+                        Commands.deadline(
+                                superstructure.shootAnywhereAutoCommand()).withTimeout(5)
+                );
+                return new AutoRoutine("Suthirth_practiceAuto2", command,
+                        List.of(one, two, three),
+                        STPose);
         }
         public static AutoRoutine practiceAuto2(Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
             Intake intake, Hopper hopper, Feeder feeder,
