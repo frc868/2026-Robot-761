@@ -18,6 +18,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -130,6 +131,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(false);
 
+    private final TorqueCurrentFOC torqueCurrent = new TorqueCurrentFOC(0);
+    
     @Log
     private TalonFX leftMotor = new TalonFX(LEFT_CAN_ID, "canivore");
 

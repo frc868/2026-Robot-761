@@ -9,8 +9,8 @@ import java.util.function.Supplier;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.simulation.VisionSystemSim;
 
-import com.techhounds.houndutil.houndlib.AprilTagPhotonCamera;
-import com.techhounds.houndutil.houndlib.AprilTagPhotonCamera.PhotonCameraConstants;
+import com.techhounds.houndutil.houndlib.vision.*;
+import com.techhounds.houndutil.houndlib.vision.AprilTagPhotonCamera.PhotonCameraConstants;
 import com.techhounds.houndutil.houndlib.TriConsumer;
 import com.techhounds.houndutil.houndlib.subsystems.BaseVision;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -74,17 +74,6 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Units.degreesToRadians(25 - 90))),
         };
 
-        /** The constants for all cameras */
-        public static final PhotonCameraConstants CAMERA_CONSTANTS = new PhotonCameraConstants();
-        static {
-            CAMERA_CONSTANTS.WIDTH = 1600;
-            CAMERA_CONSTANTS.HEIGHT = 1304;
-            CAMERA_CONSTANTS.FOV = 92.0;
-            CAMERA_CONSTANTS.FPS = 30.0; // TODO
-            CAMERA_CONSTANTS.AVG_LATENCY = 30;
-            CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
-        }
-
         /**
          * The standard deviations (x, y, theta) for vision measurements with multiple
          * AprilTags
@@ -108,7 +97,17 @@ public class Vision extends SubsystemBase implements BaseVision {
 
         /** The layout of the AprilTags on the field */
         public static final AprilTagFieldLayout field = AprilTagFieldLayout
-                .loadField(AprilTagFields.k2026RebuiltWelded);
+                .loadField(AprilTagFields.k2026RebuiltAndymark);
+
+        public static final PhotonCameraConstants CAMERA_CONSTANTS = new PhotonCameraConstants();
+        static {
+            CAMERA_CONSTANTS.WIDTH = 1600;
+            CAMERA_CONSTANTS.HEIGHT = 1304;
+            CAMERA_CONSTANTS.FOV = 92.0;
+            CAMERA_CONSTANTS.FPS = 30.0; // TODO
+            CAMERA_CONSTANTS.AVG_LATENCY = 30;
+            CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
+        }
     }
 
     /**
@@ -147,9 +146,8 @@ public class Vision extends SubsystemBase implements BaseVision {
     private final VisionSystemSim sim = new VisionSystemSim("main");
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
-    private final AprilTagPhotonCamera camFront = new AprilTagPhotonCamera("Front_Cam", ROBOT_TO_CAMS[0],
+ private final AprilTagPhotonCamera camFront = new AprilTagPhotonCamera("Front_Cam", ROBOT_TO_CAMS[1],
             CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
-
     /** A ThriftyCam on the back left of the robot, facing left */
     private final AprilTagPhotonCamera camLeft = new AprilTagPhotonCamera("Left_Cam", ROBOT_TO_CAMS[1],
             CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO

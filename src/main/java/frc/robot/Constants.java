@@ -82,7 +82,7 @@ public class Constants {
         public static final Rectangle2d RED_RIGHT_TRENCH = new Rectangle2d(
                         new Translation2d(13.0815, 8.0196), // top-left stays same
                         new Translation2d(10.8108 - 0.25, 6.7849 - 0.25) // bottom-right expanded toward
-                                                                                    // inside
+                                                                         // inside
         );
 
         // RED LEFT TRENCH (mirror across Y)
