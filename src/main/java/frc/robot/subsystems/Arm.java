@@ -51,27 +51,36 @@ import static frc.robot.subsystems.Arm.Constants.*;
 public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     public static final class Constants {
-
+        /**
+         * Ratio for the linkage on the intake to make the position what its supposed to
+         * be, it turned out to be relatively a straight line even though it was a curve
+         */
         public static final double LINKAGE_RATIO = 1.03248; // TODO
+        /** wow its the gear ratio */
         public static final double GEAR_RATIO = 23.0;
+        /** tolerance for pid that lowkey didnt even work */
         public static final Angle TOLERANCE = Degrees.of(5);
 
-        public static final double kG = 1.05; //TODO retune kg when possible
+        // All the pid values
+        public static final double kG = 1.05; // TODO retune kg when possible
         public static final double kS = 0.05;
-        public static final double kV = 50.25; //7.25
+        public static final double kV = 50.25; // 7.25
         public static final double kA = 4.11;
 
         public static final double kP = 100;
         public static final double kI = 0;
         public static final double kD = 0;
 
+        // Max values for trapezoidal motion
         public static final double CRUISE_VELOCITY = 100;
         public static final double ACCELERATION = 100;
         public static final double JERK = 100;
 
+        // Constants for left motor
         public static final class LEFT_MOTOR {
             public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
             public static final int CAN_ID = 10;
+            // You can set current limit really high
             public static final double CURRENT_LIMIT = 80;
         }
 
@@ -81,6 +90,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
             public static final double CURRENT_LIMIT = 80;
         }
 
+        // enum for different positions to go to used for movetopositioncommand
         public static enum Position {
             STOW(108),
             MIDDLE(0),
@@ -95,6 +105,7 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
 
     }
 
+    // I copy pasted this from quinn
     /** A signal containing the angle of the hood */
     private final StatusSignal<Angle> positionSignal;
     /** A signal containing the velocity of the hood */
@@ -110,13 +121,19 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
      */
     private boolean initialized = false;
     @Log
+    /**
+     * The storing of the goalPosition so you can see it in houndutil, everything is
+     * pretty much making the motor go to that position stored as Unit
+     */
     private Angle goalPosition = Position.STOW.value;
-
+    // Motor objects, remember to set the canbus its on but systemcore probably
+    // gonna change that either way.
     @Log
     private final TalonFX leftMotor = new TalonFX(LEFT_MOTOR.CAN_ID, "canivore");
     @Log
     private final TalonFX rightMotor = new TalonFX(RIGHT_MOTOR.CAN_ID, "canivore");
-
+    // One motor configuration can be used for 2 motors except you have to remember
+    // to set inversion of the other afterwards.
     private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
     /**
@@ -137,13 +154,13 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
     public Arm(Music music) {
-
+        // Set inversion
         motorConfig.MotorOutput.Inverted = LEFT_MOTOR.INVERTED_VALUE;
-
+        // Enable current limits, this should be off in sim
         motorConfig.CurrentLimits
                 .withStatorCurrentLimit(Constants.LEFT_MOTOR.CURRENT_LIMIT)
                 .withStatorCurrentLimitEnable(true);
-
+        // Neutralmode
         motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
         motorConfig.Slot0.kS = kS;
@@ -153,27 +170,30 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         motorConfig.Slot0.kP = kP;
         motorConfig.Slot0.kI = kI;
         motorConfig.Slot0.kD = kD;
+        // Type of gravity which is elevator or arm, otherwise theres no gravity which
+        // is like for things like shooters or drivetrain where gravity is just the
+        // weight pretty much
         motorConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
         motorConfig.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
         motorConfig.MotionMagic.MotionMagicAcceleration = ACCELERATION;
         motorConfig.MotionMagic.MotionMagicJerk = JERK;
-
+        //The sensed rotations of the motor to 
         motorConfig.Feedback.SensorToMechanismRatio = (GEAR_RATIO / LINKAGE_RATIO); // TODO FIX
 
         leftMotor.getConfigurator().apply(motorConfig);
         rightMotor.getConfigurator().apply(motorConfig);
 
-        // lead is left
+        // lead is left, dont use followers they suck
         rightMotor.setControl(new Follower(LEFT_MOTOR.CAN_ID, MotorAlignmentValue.Opposed));
 
         positionSignal = leftMotor.getPosition();
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();
         voltageSignal = leftMotor.getMotorVoltage();
-
+        //Register the signals in the signalmanager
         SignalManager.register("canivore", positionSignal, velocitySignal, accelerationSignal, voltageSignal);
-
+        //Copy paste the sysids routine if applicable
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3),
                         (state) -> SignalLogger.writeString("state", state.toString())),
@@ -189,8 +209,10 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
                                             RotationsPerSecond));
                         },
                         this));
+                        //this shouldnt be commented out if using pid, for 2026 we didn't cuz it didnt work good
         // setDefaultCommand(moveToCurrentGoalCommand());
 
+        //add motors and give them orchestra classes in the music subsystem
         music.addInstrument(leftMotor, 2);
         music.addInstrument(rightMotor, 3);
 
