@@ -149,7 +149,7 @@ public class Feeder extends SubsystemBase implements BaseFlywheel {
                         },
                         this));
 
-        music.addInstrument(motor, 4);
+        music.addInstrument(motor);
     }
 
     public void stop() {

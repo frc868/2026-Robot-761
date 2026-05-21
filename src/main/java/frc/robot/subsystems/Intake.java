@@ -61,8 +61,8 @@ public class Intake extends SubsystemBase implements BaseIntake {
         leftMotor.getConfigurator().apply(leftConfig);
         rightMotor.getConfigurator().apply(rightConfig);
 
-        music.addInstrument(leftMotor, 6);
-        music.addInstrument(rightMotor, 7);
+        music.addInstrument(leftMotor);
+        music.addInstrument(rightMotor);
 
     }
 

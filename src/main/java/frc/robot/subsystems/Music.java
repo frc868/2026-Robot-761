@@ -2,46 +2,44 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.Orchestra;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.wpilibj2.command.Command;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+@LoggedObject
 public class Music extends SubsystemBase {
 
     private ArrayList<String> songList = new ArrayList<>();
     private int number = 0;
-
+    private String selectedSong;
     private final List<Orchestra> orchestras = new ArrayList<>();
 
     public Music() {
-        // Initialize orchestras
-        for (int i = 0; i <= 8; i++) {
-            orchestras.add(new Orchestra());
-        }
+        // Initialize orchestras, add one for each motor
 
-        // Add songs
-        songList.add("music/pirate.chrp");
-        songList.add("music/mario_theme.chrp");
-        songList.add("music/megalovania.chrp");
-        songList.add("music/chill_music.chrp");
-        songList.add("music/star_wars_2.chrp");
-        songList.add("music/star_wars_1.chrp");
-        songList.add("music/rickroll.chrp");
-        songList.add("music/imperial_march.chrp");
-        songList.add("music/megalovania2.chrp");
-        songList.add("music/national_anthem.chrp");
+        File musicFolder = new File("music");
+
+        // Go through the folder music, the default for this stuff in within the deploy
+        // folder so it goes from deploy folder to music folder and then goes through
+        // everything and adds all the songs to the list
+        for (File file : musicFolder.listFiles()) {
+            if (file.isFile()) {
+                songList.add(file.getPath());
+            }
+        }
 
     }
 
-    public void addInstrument(TalonFX motor, int orchestraIndex) {
-        if (orchestraIndex < 0 || orchestraIndex >= orchestras.size()) {
-            throw new IllegalArgumentException("Invalid orchestra index: " + orchestraIndex);
-        }
-        orchestras.get(orchestraIndex).addInstrument(motor);
+    public void addInstrument(TalonFX motor) {
+        Orchestra orchestra = new Orchestra();
+        orchestra.addInstrument(motor);
+        orchestras.add(orchestra);
     }
 
     /**
@@ -55,21 +53,21 @@ public class Music extends SubsystemBase {
             number += increment;
             number = Math.max(0, Math.min(number, songList.size() - 1));
 
-            String song = songList.get(number);
+            selectedSong = songList.get(number);
 
             // Load the song in all orchestras
             for (Orchestra o : orchestras) {
-                o.loadMusic(song);
+                o.loadMusic(selectedSong);
             }
 
             System.out.println("Song " + number);
-            System.out.println("Selected song is " + song);
+            System.out.println("Selected song is " + selectedSong);
         }).ignoringDisable(true);
     }
 
     public Command playCommand() {
         return runOnce(() -> {
-            System.out.println("Playing " + songList.get(number));
+            System.out.println("Playing " + selectedSong);
             for (Orchestra o : orchestras) {
                 o.play();
             }

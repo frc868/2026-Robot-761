@@ -195,7 +195,7 @@ public class Pivot extends SubsystemBase implements BasePivot<Position> {
 
         // setDefaultCommand(moveToCurrentGoalCommand());
 
-        music.addInstrument(motor, 7);
+        music.addInstrument(motor);
 
     }
 

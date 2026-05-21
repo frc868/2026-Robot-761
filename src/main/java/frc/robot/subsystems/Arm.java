@@ -213,8 +213,8 @@ public class Arm extends SubsystemBase implements BasePivot<Position> {
         // setDefaultCommand(moveToCurrentGoalCommand());
 
         //add motors and give them orchestra classes in the music subsystem
-        music.addInstrument(leftMotor, 2);
-        music.addInstrument(rightMotor, 3);
+        music.addInstrument(leftMotor);
+        music.addInstrument(rightMotor);
 
     }
 

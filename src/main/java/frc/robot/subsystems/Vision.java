@@ -41,7 +41,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The robot's vision subsystem for x, y positioning */
 @LoggedObject
-public class Vision extends SubsystemBase implements BaseVision {
+public class Vision extends SubsystemBase implements BaseVision{
     public static final class Constants {
         /**
          * The transformations from the center of the robot to each camera's lens center

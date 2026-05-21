@@ -103,7 +103,7 @@ public class RobotContainer {
                     hopper, feeder, superstructure).mirrorRoutine());
 
 
-                    // AutoManager.getInstance()
+            // AutoManager.getInstance()
             // .addRoutine(Autos.RightNeutral2x(drivetrain, shooter, pivot, arm, intake,
             // hopper, feeder,
             // superstructure));

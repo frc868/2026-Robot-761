@@ -214,8 +214,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                                             RotationsPerSecond));
                         },
                         this));
-        music.addInstrument(leftMotor, 0);
-        music.addInstrument(rightMotor, 1);
+        music.addInstrument(leftMotor);
+        music.addInstrument(rightMotor);
 
     }
 
