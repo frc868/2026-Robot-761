@@ -184,12 +184,11 @@ public class Superstructure {
                 // make drivetrain wheel lock unless its not within rotation tolerance
 
                 // Commands.either(
-                        // drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
-                        // drivetrain.wheelLockCommand().repeatedly(),
-                        // () -> isAlignedToShoot.getAsBoolean()),
+                // drivetrain.controlledRotateCommand(() -> getFaceHubAngle()).repeatedly(),
+                // drivetrain.wheelLockCommand().repeatedly(),
+                // () -> isAlignedToShoot.getAsBoolean()),
 
-                drivetrain.controlledRotateCommand(() ->
-                getFaceHubAngle(adjustment)).repeatedly(),
+                drivetrain.controlledRotateCommand(() -> getFaceHubAngle(adjustment)).repeatedly(),
 
                 feeder.runRollersCommand(),
                 hopper.runRollersCommand(),
@@ -313,36 +312,37 @@ public class Superstructure {
                         () -> Pivot.Constants.DISTANCE_TO_ANGLE.get(getHubDistance())))
                 .withName("superstructure.shootSomewhereCommand");
     }
+
     public Command passingCommand() {
         return feeder.reverseRollersCommand().withTimeout(0.25).andThen(Commands.parallel(
-            drivetrain.controlledRotateCommand(()->Units.Degrees.of(180)),
-                feeder.setVoltageCommand(()->Units.Volts.of(12)),
+                drivetrain.controlledRotateCommand(() -> Units.Degrees.of(180)),
+                feeder.setVoltageCommand(() -> Units.Volts.of(12)),
                 hopper.runRollersCommand(),
                 bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
                 intake.setVoltageCommand(() -> Units.Volts
                         .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
 
-                shooter.setOverridenSpeedCommand(()->1.0),
-                pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-25))))
-
+                shooter.setOverridenSpeedCommand(() -> 1.0),
+                pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(-25))))
 
                 .withName("superstructure.passingCommand");
     }
-       public Command passingOldCommand() {
+
+    public Command passingOldCommand() {
         return feeder.reverseRollersCommand().withTimeout(0.25).andThen(Commands.parallel(
-            drivetrain.controlledRotateCommand(()->Units.Degrees.of(180)),
-                feeder.setVoltageCommand(()->Units.Volts.of(12)),
+                drivetrain.controlledRotateCommand(() -> Units.Degrees.of(180)),
+                feeder.setVoltageCommand(() -> Units.Volts.of(12)),
                 hopper.runRollersCommand(),
                 bobIntakeCommand().withTimeout(Constants.MechanismConstants.ARM_BOB_TIME).repeatedly(),
                 intake.setVoltageCommand(() -> Units.Volts
                         .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
 
-                shooter.setOverridenSpeedCommand(()->1.0),
-                pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(-25))))
-
+                shooter.setOverridenSpeedCommand(() -> 1.0),
+                pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(-25))))
 
                 .withName("superstructure.passingCommand");
     }
+
     /**
      * 
      * @return a pose for preset shooting positions
@@ -424,7 +424,7 @@ public class Superstructure {
      */
     public boolean isInAnyTrench() {
         Translation2d pose = drivetrain.drivetrain.getPose().getTranslation();
-        
+
         return Constants.RED_LEFT_TRENCH.intersects(pose)
                 || Constants.RED_RIGHT_TRENCH.intersects(pose)
                 || Constants.BLUE_RIGHT_TRENCH.intersects(pose)
@@ -534,11 +534,9 @@ public class Superstructure {
      * @return this shouldnt need a javadoc
      */
     public Pose3d getHubPose() {
-        Pose3d hubPose = Utils.isRobotRedAlliance()
+        return Utils.isRobotRedAlliance()
                 ? Constants.FIELD_CONSTANTS.RED_HUB_POSE
                 : Constants.FIELD_CONSTANTS.BLUE_HUB_POSE;
-
-        return hubPose;
     }
 
 }

@@ -147,14 +147,14 @@ public class Vision extends SubsystemBase implements BaseVision{
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
  private final AprilTagPhotonCamera camFront = new AprilTagPhotonCamera("Front_Cam", ROBOT_TO_CAMS[1],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+            CAMERA_CONSTANTS, 0.2, 0.1); // TODO
     /** A ThriftyCam on the back left of the robot, facing left */
     private final AprilTagPhotonCamera camLeft = new AprilTagPhotonCamera("Left_Cam", ROBOT_TO_CAMS[1],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+            CAMERA_CONSTANTS, 0.2, 0.1); // TODO
     /** A ThriftyCam on the back left of the robot, facing left */
 
     private final AprilTagPhotonCamera camRight = new AprilTagPhotonCamera("Right_Cam", ROBOT_TO_CAMS[2],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+            CAMERA_CONSTANTS, 0.2, 0.1); // TODO
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {

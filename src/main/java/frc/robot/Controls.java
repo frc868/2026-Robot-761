@@ -28,8 +28,8 @@ public class Controls {
                 // Experiental
                 joystick.centerTopHatButton().whileTrue(
                                 drivetrain.controlledRotateCommand(
-                                                () -> superstructure
-                                                                .getFaceHubAngle(() -> joystick.getStickX() * 10.0)));
+                                                () -> superstructure.getFaceHubAngle(
+                                                                () -> joystick.getStickX() * 10.0)));
 
                 joystick.redButton().whileTrue(drivetrain.driveToPoseCommand(
                                 () -> superstructure.getClosestPointOnShootingArc()));
