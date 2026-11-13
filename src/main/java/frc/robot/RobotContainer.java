@@ -64,7 +64,7 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureBindings();
-        configureAuto();
+        // configureAuto();
 
         LoggingManager.getInstance().registerObject(this);
         DataLogManager.logNetworkTables(true);
@@ -82,16 +82,18 @@ public class RobotContainer {
 
     private void configureBindings() {
         if (RobotBase.isReal()) {
-            Controls.configureControls(
-                    0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
+            // Controls.configureControls(
+            //         0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
+            Controls.configureOutreachControls(0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
+                    superstructure);
         } else {
             Controls.configureControlsSim(
                     0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
         }
 
-        Controls.configureControlsXbox(
-                1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
-                superstructure);
+        // Controls.configureControlsXbox(
+        //         1, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
+        //         superstructure);
     }
 
     public void configureAuto() {
@@ -101,7 +103,6 @@ public class RobotContainer {
 
             AutoManager.getInstance().addRoutine(Autos.OPRoboticsAuto(drivetrain, shooter, pivot, arm, intake,
                     hopper, feeder, superstructure).mirrorRoutine());
-
 
             // AutoManager.getInstance()
             // .addRoutine(Autos.RightNeutral2x(drivetrain, shooter, pivot, arm, intake,

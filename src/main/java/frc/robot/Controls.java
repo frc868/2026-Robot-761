@@ -7,12 +7,50 @@ import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilConstellationAlpha;
 
 import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.*;
 
 public class Controls {
+
+        public static void configureOutreachControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
+                        Arm arm,
+                        Intake intake, Hopper hopper, Feeder feeder,
+                        Music music, Superstructure superstructure) {
+
+                CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
+
+                drivetrain.setDefaultCommand(
+                                drivetrain.teleopDriveCommand(
+                                                () -> -joystick.getY() * 0.7,
+                                                () -> -joystick.getX() * 0.7,
+                                                () -> -joystick.getTwist() * 0.7));
+
+                joystick.pinkieButton().toggleOnFalse(intake.setVoltageCommand(() -> Units.Volts.of(6)));
+
+                joystick.triggerSoftPress()
+                                .whileTrue(superstructure.shootSomewhereCommand(0.5));
+
+                joystick.triggerHardPress()
+                                .whileTrue(superstructure.prepShootSomewhereCommand(0.2));
+                joystick.triggerHardPress()
+                                .onFalse(intake.setVoltageCommand(() -> Units.Volts.of(-3)).withTimeout(0.5));
+                // GYRO RESET
+                joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
+
+                // BREAK
+
+                joystick.centerTopHatDown().onTrue(music.playCommand());
+                joystick.centerTopHatUp().onTrue(music.stopCommand());
+                joystick.centerTopHatLeft().onTrue(music.incrementSongCommand(-1));
+                joystick.centerTopHatRight().onTrue(music.incrementSongCommand(1));
+
+                // joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() ->
+                // Units.Volts.of(4)));
+
+                // joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(()->Units.Volts.of(6)));
+
+        }
 
         public static void configureControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot, Arm arm,
                         Intake intake, Hopper hopper, Feeder feeder,
@@ -56,7 +94,6 @@ public class Controls {
 
                 // BREAK
 
-                joystick.centerTopHatLeft().whileTrue(superstructure.shootSomewhereCommand());
                 joystick.centerTopHatRight().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-12)));
                 joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(12)));
                 // joystick.centerTopHatUp()
@@ -167,7 +204,7 @@ public class Controls {
                 // c][\ontroller.a().whileTrue(arm.setVoltageCommand(() ->
                 // Units.Volts.of(1.5)));
                 // controller.y().whileTrue(arm.setVoltageCommand(() -> Units.Volts.of(-1.5)));
-                controller.leftTrigger().whileTrue(hopper.runRollersCommand());
+                // controller.leftTrigger().whileTrue(hopper.runRollersCommand());
                 // controller.leftBumper().whileTrue(arm.setVoltageCommand(() ->
                 // Units.Volts.of(12)));
                 // controller.rightBumper().whileTrue(arm.setVoltageCommand(() ->

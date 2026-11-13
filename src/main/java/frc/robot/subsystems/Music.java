@@ -19,20 +19,18 @@ public class Music extends SubsystemBase {
     private int number = 0;
     private String selectedSong;
     private final List<Orchestra> orchestras = new ArrayList<>();
-
+    private final Orchestra complexOrchestra = new Orchestra();
     public Music() {
         // Initialize orchestras, add one for each motor
 
-        File musicFolder = new File("music");
+        String[] songs = { "mario_theme", "imperial_march", "megalovania2", "national_anthem", "pirate",
+                "rickroll", "jingle_bells" };
 
-        // Go through the folder music, the default for this stuff in within the deploy
-        // folder so it goes from deploy folder to music folder and then goes through
-        // everything and adds all the songs to the list
-        for (File file : musicFolder.listFiles()) {
-            if (file.isFile()) {
-                songList.add(file.getPath());
-            }
+        for (String song : songs) {
+            songList.add("music/" + song + ".chrp");
         }
+
+        songList.add("music/mario_theme.chrp");
 
     }
 
@@ -40,6 +38,18 @@ public class Music extends SubsystemBase {
         Orchestra orchestra = new Orchestra();
         orchestra.addInstrument(motor);
         orchestras.add(orchestra);
+
+
+        complexOrchestra.addInstrument(motor);
+
+    }
+
+    public Command complexOrchestraTestCommand() {
+        return runOnce(() -> {
+            System.out.println("Playing complexOrchestraTest");
+            complexOrchestra.loadMusic("all_i_want_for_christmas.chrp");
+            complexOrchestra.play();
+        }).ignoringDisable(true);
     }
 
     /**
