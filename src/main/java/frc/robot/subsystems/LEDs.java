@@ -1,10 +1,14 @@
 package frc.robot.subsystems;
 
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
 import edu.wpi.first.wpilibj.AddressableLED;
 import edu.wpi.first.wpilibj.AddressableLEDBuffer;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+@LoggedObject
 public class LEDs extends SubsystemBase {
 
     private final AddressableLED led;
@@ -134,5 +138,31 @@ public class LEDs extends SubsystemBase {
         for (int i = 0; i < length; i++) {
             buffer.setRGB(i, r, g, b);
         }
+    }
+
+    // Solid color command
+    public Command solidCommand(int r, int g, int b) {
+        return runOnce(() -> setSolid(r, g, b));
+    }
+
+    // Rainbow command (runs continuously)
+    public Command rainbowCommand() {
+                    System.out.println("HIHFIDSOFJLSIDFJ");
+
+        return runEnd(
+                this::setRainbow,
+                this::setOff);
+    }
+
+    // Blink command (runs continuously)
+    public Command blinkCommand(int r, int g, int b, double interval) {
+        return runEnd(
+                () -> setBlink(r, g, b, interval),
+                this::setOff);
+    }
+
+    // Turn LEDs off
+    public Command offCommand() {
+        return runOnce(this::setOff);
     }
 }

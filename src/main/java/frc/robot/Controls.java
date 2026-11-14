@@ -10,13 +10,12 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.*;
-
 public class Controls {
 
         public static void configureOutreachControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
                         Arm arm,
                         Intake intake, Hopper hopper, Feeder feeder,
-                        Music music, Superstructure superstructure) {
+                        Music music, Superstructure superstructure, LEDs leds) {
 
                 CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
 
@@ -33,8 +32,7 @@ public class Controls {
 
                 joystick.triggerHardPress()
                                 .whileTrue(superstructure.prepShootSomewhereCommand(0.2));
-                joystick.triggerHardPress()
-                                .onFalse(intake.setVoltageCommand(() -> Units.Volts.of(-3)).withTimeout(0.5));
+
                 // GYRO RESET
                 joystick.topRightHatDown().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
 
@@ -45,7 +43,10 @@ public class Controls {
                 joystick.centerTopHatLeft().onTrue(music.incrementSongCommand(-1));
                 joystick.centerTopHatRight().onTrue(music.incrementSongCommand(1));
 
-                // joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(() ->
+                joystick.centerTopHatButton().onTrue(music.complexOrchestraTestCommand());
+
+                joystick.bottomHatRight().onTrue(leds.rainbowCommand()); // joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(()
+                                                                         // ->
                 // Units.Volts.of(4)));
 
                 // joystick.bottomHatLeft().toggleOnTrue(intake.setVoltageCommand(()->Units.Volts.of(6)));

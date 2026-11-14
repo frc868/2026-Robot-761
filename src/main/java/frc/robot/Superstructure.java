@@ -301,23 +301,21 @@ public class Superstructure {
          */
         public Command shootSomewhereCommand(double speed) {
                 return Commands.parallel(
+                                bobIntakeCommand(),
                                 feeder.setOverridenSpeedCommand(() -> -0.5),
                                 hopper.setOverridenSpeedCommand(() -> 0.5),
                                 intake.setVoltageCommand(() -> Units.Volts.of(
                                                 Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
-                                shooter.setOverridenSpeedCommand(() -> 0.6),
-                                pivot.moveToArbitraryPositionCommand(() -> Units.Degrees.of(15)))
+                                shooter.setOverridenSpeedCommand(() -> 0.45))
                                 .withName("superstructure.shootSomewhereCommand");
         }
 
         public Command prepShootSomewhereCommand(double speed) {
                 return Commands.parallel(
                                 // drivetrain.controlledRotateCommand(() -> getFaceHubAngle()),
+                
+                                shooter.setOverridenSpeedCommand(() -> 0.45),
 
-                                                               shooter.setOverridenSpeedCommand(() -> 0.6),
-
-                                                                pivot.moveToArbitraryPositionCommand(()->Units.Degrees.of(15))
-,
                                 intake.setVoltageCommand(() -> Units.Volts
                                                 .of(Constants.MechanismConstants.INTAKE_SHOOTING_VOLTAGE)),
                                 hopper.setOverridenSpeedCommand(() -> 0.5),

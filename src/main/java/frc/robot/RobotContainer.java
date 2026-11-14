@@ -85,7 +85,7 @@ public class RobotContainer {
             // Controls.configureControls(
             //         0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);
             Controls.configureOutreachControls(0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music,
-                    superstructure);
+                    superstructure, leds);
         } else {
             Controls.configureControlsSim(
                     0, drivetrain, shooter, pivot, arm, intake, hopper, feeder, music, superstructure);

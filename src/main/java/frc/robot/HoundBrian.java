@@ -6,6 +6,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import frc.robot.subsystems.*;
@@ -20,6 +21,8 @@ public class HoundBrian {
         @Log
         private final DigitalInput armButton = new DigitalInput(2);
         @Log
+        private final DigitalInput ledButton = new DigitalInput(3);
+
         private final DigitalInput coastSwitch = new DigitalInput(6);
 
         public HoundBrian(Drivetrain drivetrain, Arm arm, Pivot pivot, LEDs leds) {
@@ -35,5 +38,10 @@ public class HoundBrian {
                                 .onTrue(arm.resetPositionCommand().alongWith(
                                                 Commands.runOnce(() -> leds.setSolid(0, 255, 0), leds).withTimeout(0.75)
                                                                 .ignoringDisable(true)));
+
+                new Trigger(ledButton::get)
+                                .negate()
+                                .and(DriverStation::isDisabled)
+                                .whileTrue(leds.rainbowCommand());
         }
 }
