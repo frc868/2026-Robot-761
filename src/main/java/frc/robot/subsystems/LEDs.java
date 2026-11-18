@@ -1,26 +1,18 @@
-package frc.robot.subsystems;
 
-import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj.AddressableLED;
 import edu.wpi.first.wpilibj.AddressableLEDBuffer;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-@LoggedObject
 public class LEDs extends SubsystemBase {
 
     private final AddressableLED led;
     private final AddressableLEDBuffer buffer;
-
-    private int length;
-    private Mode currentMode = Mode.OFF;
-
-    private double lastToggleTime = 0;
-    private boolean blinkState = false;
-
-    private int rainbowHue = 0;
+    private final int length;
 
     public enum Mode {
         OFF,
@@ -28,6 +20,19 @@ public class LEDs extends SubsystemBase {
         BLINK,
         RAINBOW
     }
+
+    private Mode mode = Mode.OFF;
+
+    // Solid color
+    private int red, green, blue;
+
+    // Blinking
+    private double blinkInterval = 0.5;
+    private double lastBlinkTime = 0;
+    private boolean blinkState = false;
+
+    // Rainbow
+    private int rainbowHue = 0;
 
     public LEDs(int port, int length) {
         this.length = length;
@@ -41,128 +46,142 @@ public class LEDs extends SubsystemBase {
     }
 
     // =========================
-    // PUBLIC CONTROL METHODS
+    // LED CONTROL
     // =========================
 
     public void setOff() {
-        currentMode = Mode.OFF;
-    }
-
-    public void setSolid(int r, int g, int b) {
-        currentMode = Mode.SOLID;
-        for (int i = 0; i < length; i++) {
-            buffer.setRGB(i, r, g, b);
-        }
+        mode = Mode.OFF;
+        setAll(0, 0, 0);
         led.setData(buffer);
     }
 
-    public void setBlink(int r, int g, int b, double intervalSeconds) {
-        currentMode = Mode.BLINK;
-        this.blinkR = r;
-        this.blinkG = g;
-        this.blinkB = b;
-        this.blinkInterval = intervalSeconds;
+    public void setSolid(int r, int g, int b) {
+        mode = Mode.SOLID;
+
+        red = clamp(r);
+        green = clamp(g);
+        blue = clamp(b);
+
+        setAll(red, green, blue);
+        led.setData(buffer);
+    }
+
+    public void setBlink(int r, int g, int b, double interval) {
+        mode = Mode.BLINK;
+
+        red = clamp(r);
+        green = clamp(g);
+        blue = clamp(b);
+
+        blinkInterval = Math.max(0.02, interval);
+        lastBlinkTime = Timer.getFPGATimestamp();
+        blinkState = true;
+
+        setAll(red, green, blue);
+        led.setData(buffer);
     }
 
     public void setRainbow() {
-        currentMode = Mode.RAINBOW;
+        mode = Mode.RAINBOW;
+        rainbowHue = 0;
     }
 
     // =========================
-    // INTERNAL STATE FOR MODES
+    // COMMANDS
     // =========================
 
-    private int blinkR, blinkG, blinkB;
-    private double blinkInterval = 0.5;
+    public Command solidCommand(int r, int g, int b) {
+        return Commands.runOnce(
+            () -> setSolid(r, g, b), this
+        ).ignoringDisable(true);
+    }
+
+    public Command offCommand() {
+        return Commands.runOnce(
+            this::setOff, this
+        ).ignoringDisable(true);
+    }
+
+    public Command blinkCommand(int r, int g, int b, double interval) {
+        return Commands.startEnd(
+            () -> setBlink(r, g, b, interval),
+            this::setOff,
+            this
+        ).ignoringDisable(true);
+    }
+
+    public Command rainbowCommand() {
+        return Commands.startEnd(
+            this::setRainbow,
+            this::setOff,
+            this
+        ).ignoringDisable(true);
+    }
 
     // =========================
-    // PERIODIC LOOP
+    // PERIODIC
     // =========================
 
     @Override
     public void periodic() {
-        switch (currentMode) {
+        switch (mode) {
             case OFF:
-                setAllRGB(0, 0, 0);
-                break;
-
             case SOLID:
-                // already set, do nothing
                 break;
 
             case BLINK:
-                handleBlink();
+                updateBlink();
                 break;
 
             case RAINBOW:
-                handleRainbow();
+                updateRainbow();
                 break;
         }
-
-        led.setData(buffer);
     }
 
     // =========================
-    // MODE IMPLEMENTATIONS
+    // ANIMATIONS
     // =========================
 
-    private void handleBlink() {
+    private void updateBlink() {
         double time = Timer.getFPGATimestamp();
 
-        if (time - lastToggleTime > blinkInterval) {
+        if (time - lastBlinkTime >= blinkInterval) {
             blinkState = !blinkState;
-            lastToggleTime = time;
-        }
+            lastBlinkTime = time;
 
-        if (blinkState) {
-            setAllRGB(blinkR, blinkG, blinkB);
-        } else {
-            setAllRGB(0, 0, 0);
+            if (blinkState) {
+                setAll(red, green, blue);
+            } else {
+                setAll(0, 0, 0);
+            }
+
+            led.setData(buffer);
         }
     }
 
-    private void handleRainbow() {
+    private void updateRainbow() {
         for (int i = 0; i < length; i++) {
             int hue = (rainbowHue + (i * 180 / length)) % 180;
             buffer.setHSV(i, hue, 255, 128);
         }
 
         rainbowHue = (rainbowHue + 3) % 180;
+
+        led.setData(buffer);
     }
 
     // =========================
-    // HELPER
+    // HELPERS
     // =========================
 
-    private void setAllRGB(int r, int g, int b) {
+    private void setAll(int r, int g, int b) {
         for (int i = 0; i < length; i++) {
             buffer.setRGB(i, r, g, b);
         }
     }
 
-    // Solid color command
-    public Command solidCommand(int r, int g, int b) {
-        return runOnce(() -> setSolid(r, g, b));
-    }
-
-    // Rainbow command (runs continuously)
-    public Command rainbowCommand() {
-                    System.out.println("HIHFIDSOFJLSIDFJ");
-
-        return runEnd(
-                this::setRainbow,
-                this::setOff);
-    }
-
-    // Blink command (runs continuously)
-    public Command blinkCommand(int r, int g, int b, double interval) {
-        return runEnd(
-                () -> setBlink(r, g, b, interval),
-                this::setOff);
-    }
-
-    // Turn LEDs off
-    public Command offCommand() {
-        return runOnce(this::setOff);
+    private int clamp(int value) {
+        return Math.max(0, Math.min(255, value));
     }
 }

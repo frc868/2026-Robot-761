@@ -48,7 +48,9 @@ public class RobotContainer {
     Feeder feeder = new Feeder(music);
 
     @Log(groups = "subsystems")
-    LEDs leds = new LEDs(6, 32);
+private final LEDs leds = new LEDs(6, 32);
+
+
     @Log(groups = "subsystems")
     HoundBrian houndbrian = new HoundBrian(drivetrain, arm, pivot, leds);
     @Log(groups = "subsystems")

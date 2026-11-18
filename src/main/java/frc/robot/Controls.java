@@ -10,6 +10,7 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.*;
+
 public class Controls {
 
         public static void configureOutreachControls(int port, Drivetrain drivetrain, Shooter shooter, Pivot pivot,
@@ -38,14 +39,15 @@ public class Controls {
 
                 // BREAK
 
-                joystick.centerTopHatDown().onTrue(music.playCommand());
-                joystick.centerTopHatUp().onTrue(music.stopCommand());
-                joystick.centerTopHatLeft().onTrue(music.incrementSongCommand(-1));
-                joystick.centerTopHatRight().onTrue(music.incrementSongCommand(1));
+                joystick.centerTopHatDown().onTrue(music.playCommand().ignoringDisable(true));
+                joystick.centerTopHatUp().onTrue(music.stopCommand().ignoringDisable(true));
+                joystick.centerTopHatLeft().onTrue(music.incrementSongCommand(-1).ignoringDisable(true));
+                joystick.centerTopHatRight().onTrue(music.incrementSongCommand(1).ignoringDisable(true));
 
-                joystick.centerTopHatButton().onTrue(music.complexOrchestraTestCommand());
+                joystick.redButton().onTrue(music.complexOrchestraTestCommand());
 
-                joystick.bottomHatRight().onTrue(leds.rainbowCommand()); // joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(()
+                joystick.blackThumbButton().whileTrue(leds.rainbowCommand());
+                // joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(()
                                                                          // ->
                 // Units.Volts.of(4)));
 
