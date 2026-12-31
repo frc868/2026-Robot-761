@@ -19,14 +19,15 @@ public class Controls {
                         Music music, Superstructure superstructure, LEDs leds) {
 
                 CommandVirpilConstellationAlpha joystick = new CommandVirpilConstellationAlpha(port);
+                // CommandXboxController controller = new CommandXboxController(1);
 
                 drivetrain.setDefaultCommand(
                                 drivetrain.teleopDriveCommand(
-                                                () -> -joystick.getY() * 0.7,
-                                                () -> -joystick.getX() * 0.7,
-                                                () -> -joystick.getTwist() * 0.7));
+                                                () -> -joystick.getY() * 0.55,
+                                                () -> -joystick.getX() * 0.55,
+                                                () -> -joystick.getTwist() * 0.55));
 
-                joystick.pinkieButton().toggleOnFalse(intake.setVoltageCommand(() -> Units.Volts.of(6)));
+                joystick.redButton().toggleOnFalse(intake.setVoltageCommand(() -> Units.Volts.of(6)));
 
                 joystick.triggerSoftPress()
                                 .whileTrue(superstructure.shootSomewhereCommand(0.5));
@@ -44,9 +45,8 @@ public class Controls {
                 joystick.centerTopHatLeft().onTrue(music.incrementSongCommand(-1).ignoringDisable(true));
                 joystick.centerTopHatRight().onTrue(music.incrementSongCommand(1).ignoringDisable(true));
 
-                joystick.redButton().onTrue(music.complexOrchestraTestCommand());
+                // joystick.redButton().onTrue(music.complexOrchestraTestCommand());
 
-                joystick.blackThumbButton().whileTrue(leds.rainbowCommand());
                 // joystick.centerTopHatUp().whileTrue(arm.setVoltageCommand(()
                                                                          // ->
                 // Units.Volts.of(4)));
@@ -181,17 +181,19 @@ public class Controls {
                         Intake intake, Hopper hopper, Feeder feeder,
                         Music music, Superstructure superstructure) {
                 CommandXboxController controller = new CommandXboxController(port);
-                controller.a()
-                                .whileTrue(shooter.spinAtVelocityCommand(
-                                                () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
-                                                .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
-                                                                .of(Pivot.pivotTestingAngleDegrees.get()))));
-                controller.a().whileTrue(feeder.reverseRollersCommand());
-                controller.b().whileTrue(feeder.runRollersCommand());
-                controller.b().whileTrue(hopper.runRollersCommand());
 
-                controller.x().whileTrue(shooter.setOverridenSpeedCommand(() -> 1.0));
-                controller.y().whileTrue(feeder.setOverridenSpeedCommand(() -> 1.0));
+                
+                // controller.a()
+                //                 .whileTrue(shooter.spinAtVelocityCommand(
+                //                                 () -> RotationsPerSecond.of(Shooter.shooterTestingVelocityRPS.get()))
+                //                                 .alongWith(pivot.moveToArbitraryPositionCommand(() -> Degrees
+                //                                                 .of(Pivot.pivotTestingAngleDegrees.get()))));
+                // controller.a().whileTrue(feeder.reverseRollersCommand());
+                // controller.b().whileTrue(feeder.runRollersCommand());
+                // controller.b().whileTrue(hopper.runRollersCommand());
+
+                // controller.x().whileTrue(shooter.setOverridenSpeedCommand(() -> 1.0));
+                // controller.y().whileTrue(feeder.setOverridenSpeedCommand(() -> 1.0));
 
                 // controller.x().whileTrue(arm.moveToPositionCommand(() ->
                 // Arm.Constants.Position.STOW));
@@ -213,10 +215,10 @@ public class Controls {
                 // controller.rightBumper().whileTrue(arm.setVoltageCommand(() ->
                 // Units.Volts.of(-12)));
 
-                controller.start().onTrue(Commands.runOnce(SignalLogger::start));
-                controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
-                controller.povLeft().onTrue(pivot.resetPositionCommand().ignoringDisable(true));
-                controller.povRight().onTrue(arm.resetPositionCommand().ignoringDisable(true));
+                // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
+                // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
+                // controller.povLeft().onTrue(pivot.resetPositionCommand().ignoringDisable(true));
+                // controller.povRight().onTrue(arm.resetPositionCommand().ignoringDisable(true));
                 // controller.a().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kForward));
                 // controller.b().whileTrue(drivetrain.sysIdDriveDynamicCommand(Direction.kReverse));
                 // controller.x().whileTrue(drivetrain.sysIdDriveQuasistaticCommand(Direction.kForward));

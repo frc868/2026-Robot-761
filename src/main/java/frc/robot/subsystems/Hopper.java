@@ -41,7 +41,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final class MOTOR {
             private static final int CAN_ID = 12;
             private static final double CURRENT_LIMIT = 40;
-            private static final InvertedValue INVERTED = InvertedValue.Clockwise_Positive;
+            private static final InvertedValue INVERTED = InvertedValue.CounterClockwise_Positive;
         }
     }
 

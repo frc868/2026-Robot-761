@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Volts;
+
 import java.io.IOException;
 
 import org.json.simple.parser.ParseException;
@@ -17,6 +19,7 @@ import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Arm;
 import frc.robot.subsystems.Drivetrain;
@@ -79,6 +82,8 @@ private final LEDs leds = new LEDs(6, 32);
         vision.setHeadingSupplier(drivetrain.drivetrain::getRotation);
         vision.setVisionMeasurementConsumer(drivetrain.drivetrain::addVisionMeasurement);
         vision.setPreciseVisionMeasurementConsumer(drivetrain.drivetrain::addPreciseVisionMeasurement);
+
+        RobotController.setBrownoutVoltage(Volts.of(6.0));
 
     }
 
